@@ -1,0 +1,51 @@
+import { Cpe } from '../data/models';
+
+/** Probability as a percentage; extremes shown as bounds so near-100% scores stay distinguishable from 100%. */
+export function fmtScore(v: number | null): string {
+  if (v === null) return 'No score';
+  const pct = v * 100;
+  if (pct >= 99.95 && pct < 100) return '>99.9%';
+  if (pct > 0 && pct < 0.1) return '<0.1%';
+  return pct.toFixed(1) + '%';
+}
+
+export function sevLabel(sev: string | null): string {
+  return sev ? sev.charAt(0).toUpperCase() + sev.slice(1) : 'Unrated';
+}
+
+/** Only http(s) links are rendered as links; anything else (javascript:, data:, ftp:) is shown as text or dropped. */
+export function isSafeUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const unescapeCpe = (s: string) => s.replace(/\\(.)/g, '$1');
+
+export interface ProductRow {
+  vendor: string;
+  product: string;
+  versions: string;
+  part: string;
+}
+
+/** Turn a CPE 2.3 match into a readable row. Returns null when the string is not a CPE 2.3 name. */
+export function cpeToRow(m: Cpe): ProductRow | null {
+  const f = m.c.split(/(?<!\\):/);
+  if (f.length < 6 || f[0] !== 'cpe' || f[1] !== '2.3') return null;
+  const partNames: Record<string, string> = { a: 'Application', o: 'Operating system', h: 'Hardware' };
+  const version = unescapeCpe(f[5]);
+  const start = m.si ? `from ${m.si}` : m.sx ? `after ${m.sx}` : '';
+  const end = m.ee ? `before ${m.ee}` : m.ei ? `up to and including ${m.ei}` : '';
+  let versions = [start, end].filter(Boolean).join(' ');
+  if (!versions) versions = version === '*' ? 'All versions' : version === '-' ? 'Not applicable' : version;
+  return { vendor: unescapeCpe(f[3]), product: unescapeCpe(f[4]), versions, part: partNames[f[2]] ?? f[2] };
+}
+
+/** True for ids shaped like CVE-YYYY-NNNN+ (used to reject junk in the URL before any lookup). */
+export function isCveId(id: string): boolean {
+  return /^CVE-\d{4}-\d{4,}$/.test(id);
+}

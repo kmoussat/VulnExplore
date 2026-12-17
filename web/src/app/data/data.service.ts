@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { isSafeUrl } from '../shared/format';
 import { EpssShard, KevItem, KevRow, Manifest, NvdShard } from './models';
 
 export type LoadState = { status: 'idle' | 'loading' | 'ready' } | { status: 'error'; message: string };
@@ -18,6 +19,10 @@ export class DataService {
   readonly state = signal<LoadState>({ status: 'idle' });
   readonly manifest = signal<Manifest | null>(null);
   readonly rows = signal<KevRow[]>([]);
+
+  find(cve: string): KevRow | undefined {
+    return this.rows().find((r) => r.cve === cve);
+  }
 
   async load(): Promise<void> {
     if (this.state().status === 'loading' || this.state().status === 'ready') {
@@ -48,9 +53,9 @@ export class DataService {
         const score = epss[cve];
         const rec = nvd[cve] ?? null;
         const best = rec && rec.best !== null ? rec.cvss[rec.best] : null;
-        const refs = [...(rec?.refs ?? [])];
+        const refs = (rec?.refs ?? []).filter((r) => isSafeUrl(r.u));
         for (const u of item.refs) {
-          if (!refs.some((r) => r.u === u)) refs.push({ u });
+          if (isSafeUrl(u) && !refs.some((r) => r.u === u)) refs.push({ u });
         }
         return {
           ...item,

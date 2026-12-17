@@ -19,6 +19,12 @@ public sources --> pipeline (Python, GitHub Actions, daily)
 - **Data layout (planned, version prefix lets us evolve it):** `/data/v1/manifest.json`, `/data/v1/index/*.json` (sharded), `/data/v1/cve/<year>/<id>.json`.
 - **Inventory:** manual entry and SBOM/manifest upload (CycloneDX, SPDX, package-lock, requirements.txt), stored in IndexedDB, matched client-side against OSV/CPE data.
 
+## Routes
+- `/` known exploited vulnerabilities table (search, filters, sort, inline details).
+- `/cve/:id` detail page for one CVE. Lazy-loaded. Ids that are not CVE-shaped are rejected before any lookup; a well-formed CVE outside the data set gets a clear "not in the data set" page with links to NVD and CVE.org. Unknown paths redirect to `/`.
+- Deep links work on hosting because `firebase.json` rewrites every non-file path to `index.html`; `ng serve` does the same locally.
+- Only http(s) links from upstream data are ever rendered as links (`shared/format.ts: isSafeUrl`), and all external links use `rel="noopener noreferrer"`.
+
 ## Out of scope for now
 Accounts, a runtime backend, emailed alerts, native Android (Trusted Web Activity wrapper comes after the PWA is solid).
 

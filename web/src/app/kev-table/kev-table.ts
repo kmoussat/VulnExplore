@@ -1,10 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ClrDatagridModule, ClrDatagridSortOrder } from '@clr/angular';
+import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
+import { fmtScore, sevLabel } from '../shared/format';
 
 @Component({
   selector: 'app-kev-table',
-  imports: [ClrDatagridModule],
+  imports: [ClrDatagridModule, RouterLink],
   templateUrl: './kev-table.html',
   styleUrl: './kev-table.scss',
 })
@@ -48,18 +50,8 @@ export class KevTable implements OnInit {
     void this.data.load();
   }
 
-  /** EPSS as a percentage; extremes are shown as bounds so near-100% scores stay distinguishable from 100%. */
-  protected fmtScore(v: number | null): string {
-    if (v === null) return 'No score';
-    const pct = v * 100;
-    if (pct >= 99.95 && pct < 100) return '>99.9%';
-    if (pct > 0 && pct < 0.1) return '<0.1%';
-    return pct.toFixed(1) + '%';
-  }
-
-  protected sevLabel(sev: string | null): string {
-    return sev ? sev.charAt(0).toUpperCase() + sev.slice(1) : 'Unrated';
-  }
+  protected readonly fmtScore = fmtScore;
+  protected readonly sevLabel = sevLabel;
 
   protected errorMessage(): string {
     const s = this.data.state();

@@ -51,7 +51,7 @@
       <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc">EPSS</clr-dg-column>
 
       <clr-dg-row *clrDgItems="let r of filtered()" [clrDgItem]="r">
-        <clr-dg-cell><span class="ve-cve">{{ r.cve }}</span></clr-dg-cell>
+        <clr-dg-cell><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></clr-dg-cell>
         <clr-dg-cell>{{ r.vendor }}</clr-dg-cell>
         <clr-dg-cell>{{ r.product }}</clr-dg-cell>
         <clr-dg-cell>{{ r.name }}</clr-dg-cell>
@@ -84,6 +84,7 @@
 
         <clr-dg-row-detail *clrIfExpanded>
           <div class="ve-detail">
+            <p><a [routerLink]="['/cve', r.cve]">Open full page for {{ r.cve }}</a></p>
             <p>{{ r.nvd?.desc || r.desc }}</p>
             <dl>
               @if (r.nvd; as n) {

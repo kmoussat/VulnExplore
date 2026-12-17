@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { KevTable } from './kev-table';
 import { DataService } from '../data/data.service';
 import { KevRow } from '../data/models';
+import { provideRouter } from '@angular/router';
 
 // jsdom has no ResizeObserver/IntersectionObserver, which the Clarity datagrid constructs.
 globalThis.IntersectionObserver ??= class {
@@ -23,6 +24,7 @@ const row = (cve: string, over: Partial<KevRow>): KevRow => ({
 });
 
 function setup(rows: KevRow[]) {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const svc = TestBed.inject(DataService);
   svc.rows.set(rows);
   svc.state.set({ status: 'ready' });

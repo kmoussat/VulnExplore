@@ -33,6 +33,15 @@ export interface Cvss {
   vec: string | null;
 }
 
+/** A vulnerable CPE match; si/sx = start including/excluding, ei/ee = end including/excluding. */
+export interface Cpe {
+  c: string;
+  si?: string;
+  sx?: string;
+  ei?: string;
+  ee?: string;
+}
+
 export interface NvdRecord {
   published: string;
   modified: string;
@@ -42,6 +51,7 @@ export interface NvdRecord {
   best: number | null;
   cwes: string[];
   ssvc: { exploitation?: string; automatable?: string; technical_impact?: string } | null;
+  cpes: Cpe[];
   cpes_total: number;
   refs: { u: string; t?: string[] }[];
 }

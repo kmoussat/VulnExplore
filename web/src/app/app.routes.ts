@@ -1,4 +1,11 @@
 import { Routes } from '@angular/router';
 import { KevTable } from './kev-table/kev-table';
 
-export const routes: Routes = [{ path: '', component: KevTable }];
+export const routes: Routes = [
+  { path: '', component: KevTable, title: 'Known exploited vulnerabilities | VulnExplore' },
+  {
+    path: 'cve/:id',
+    loadComponent: () => import('./cve-detail/cve-detail').then((m) => m.CveDetail),
+  },
+  { path: '**', redirectTo: '' },
+];
