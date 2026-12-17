@@ -24,6 +24,8 @@ for (const mode of ['light', 'dark']) {
   await audit(`detail-${mode}`);
   await p.goto(BASE + '/cve/CVE-2024-3094'); await p.waitForSelector('h1'); await theme(mode);
   await audit(`notfound-${mode}`);
+  await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
+  await audit(`about-${mode}`);
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
   await p.fill('#ve-vendor', 'fortinet'); await p.fill('#ve-product', 'fortios'); await p.fill('#ve-version', '6.0.3');

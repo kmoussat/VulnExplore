@@ -12,5 +12,6 @@
 | 3a | "My stack": manual inventory in the browser, matched against KEV CVEs by NVD CPE data, ranked (ADR 0007) | done (2026-12-17) |
 | 3b | SBOM/manifest import (CycloneDX, SPDX, package-lock, requirements.txt) with IndexedDB storage, similar-name matching | done (2026-12-17) |
 | 3c | OSV for package ecosystems (exact package versions instead of name matching), push alerts | planned |
+| 3d | About and methodology page (sources, licences, what scores mean, matching limits, privacy, data files) | done (2026-12-17) |
 | 4 | CWE explainers, PoC tracking, documented data API, Android (TWA) | planned |
 | 5 | Archive legacy repos (strip to minimum, README pointing here) | planned |

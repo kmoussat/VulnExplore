@@ -12,5 +12,10 @@ export const routes: Routes = [
     loadComponent: () => import('./my-stack/my-stack').then((m) => m.MyStack),
     title: 'My stack | VulnExplore',
   },
+  {
+    path: 'about',
+    loadComponent: () => import('./about/about').then((m) => m.About),
+    title: 'About and methodology | VulnExplore',
+  },
   { path: '**', redirectTo: '' },
 ];

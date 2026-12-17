@@ -114,7 +114,8 @@
       </p>
       @if (results().length) {
         <p><button type="button" class="btn btn-sm btn-outline" (click)="exportCsv()">Export {{ results().length }} results as CSV</button></p>
-        <table class="table table-compact">
+        <div class="ve-scroll" role="region" tabindex="0" aria-label="Matching vulnerabilities table">
+<table class="table table-compact">
           <thead>
             <tr><th>CVE</th><th>Vulnerability</th><th>Your product</th><th>Match</th><th>Ransomware</th><th>CVSS</th><th>EPSS</th></tr>
           </thead>
@@ -138,6 +139,7 @@
             }
           </tbody>
         </table>
+</div>
       } @else {
         <p>No known exploited vulnerability matches what you listed.</p>
       }

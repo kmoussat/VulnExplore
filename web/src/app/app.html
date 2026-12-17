@@ -6,16 +6,17 @@
           <rect x="64" y="64" width="384" height="384" rx="60" fill="#f2b705" />
           <path d="M170 190 L256 346 L342 190" stroke="#3e2723" stroke-width="56" fill="none" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        VulnExplore
+        <span class="ve-brand-text">VulnExplore</span>
       </a>
     </div>
     <nav class="ve-nav" aria-label="Main">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Exploited</a>
       <a routerLink="/my-stack" routerLinkActive="active" ariaCurrentWhenActive="page">My stack</a>
+      <a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
     </nav>
     <div class="header-actions">
       <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: ' + theme.mode() + '. Activate to change.'">
-        Theme: {{ theme.mode() }}
+        <span class="ve-theme-prefix">Theme: </span>{{ theme.mode() }}
       </button>
     </div>
   </header>
@@ -34,6 +35,7 @@
             KEV catalog {{ m.sources.kev.catalog_version }}; EPSS model {{ m.sources.epss.model_version }}, scored {{ m.sources.epss.score_date }}.
           }
         </p>
+        <p><a routerLink="/about">About and methodology</a></p>
       </footer>
     </main>
   </div>
