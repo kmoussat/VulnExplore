@@ -19,3 +19,6 @@
 | 3h | Deploy to Firebase (project, preview channel, verify limits and rewrites, Workload Identity Federation, custom domain) | needs the owner's Google account |
 | 4 | CWE explainers, PoC tracking, Android (TWA) | planned |
 | 5 | Archive legacy repos (strip to minimum, README pointing here) | planned |
+
+## Intelligence layer (ADR 0010), progress
+- Phase A, fresh CVEs: done 2026-12-17. Pipeline `--fresh-days`, `fresh/` files with schemas and CI coverage, Recent page (list, filter by scoring status, v3 and v4 columns) and per-CVE detail page, MITRE notice shown. Not done: Vulnrichment as a separate source, cvelistV5 deltas for the last hour, GHSA/OSV.

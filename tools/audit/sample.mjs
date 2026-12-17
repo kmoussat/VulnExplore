@@ -13,5 +13,10 @@ export async function sample(base) {
     }
   } catch { /* NVD data is optional */ }
   if (!product) { vendor = ''; product = items[cve].product; }
-  return { cve, vendor, product, rows: Object.keys(items).length };
+  let fresh = '';
+  try {
+    const { days } = await get('fresh/index.json');
+    fresh = Object.keys(await get(`fresh/${days[0].date}.json`)).sort()[0] ?? '';
+  } catch { /* the recent-CVE window is optional */ }
+  return { cve, vendor, product, fresh, rows: Object.keys(items).length };
 }

@@ -29,6 +29,12 @@ for (const mode of ['light', 'dark']) {
   await audit(`trends-${mode}`);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
   await audit(`about-${mode}`);
+  if (SAMPLE.fresh) {
+    await p.goto(BASE + '/recent'); await p.waitForSelector('clr-dg-row'); await theme(mode);
+    await audit(`recent-${mode}`);
+    await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await theme(mode);
+    await audit(`recent-detail-${mode}`);
+  }
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
   await p.fill('#ve-vendor', SAMPLE.vendor); await p.fill('#ve-product', SAMPLE.product);

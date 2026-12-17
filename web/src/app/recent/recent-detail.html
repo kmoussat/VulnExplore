@@ -1,0 +1,126 @@
+<nav class="ve-crumbs" aria-label="Breadcrumb">
+  <a routerLink="/recent">Recent CVEs</a>
+  <span aria-hidden="true"> / </span>
+  <span>{{ valid() ? id() : 'Not found' }}</span>
+</nav>
+
+@switch (fresh.state().status) {
+  @case ('error') {
+    <div class="alert alert-danger" role="alert">
+      <div class="alert-items"><div class="alert-item static"><span class="alert-text">Could not load the data: {{ errorMessage() }}.</span></div></div>
+    </div>
+  }
+  @case ('unavailable') {
+    <p>This data set does not include recent CVEs.</p>
+  }
+  @case ('ready') {
+    @if (!valid()) {
+      <h1>Not found</h1>
+      <p>"{{ id() }}" is not a CVE identifier. CVE ids look like CVE-2024-3094.</p>
+      <p><a routerLink="/recent">Back to recent CVEs</a></p>
+    } @else if (row(); as r) {
+      <h1>{{ r.cve }}</h1>
+      <p class="ve-badges">
+        <span class="label" [class.label-danger]="r.state === 'none'">{{ STATE_LABEL[r.state] }}</span>
+        @if (inKev()) { <a class="label label-danger" [routerLink]="['/cve', r.cve]">Known exploited: see the KEV page</a> }
+        @if (r.rec.status) { <span class="label">NVD status: {{ r.rec.status }}</span> }
+      </p>
+
+      <h2>Description</h2>
+      <p class="ve-text">{{ r.rec.desc }}</p>
+      @if (r.rec.desc.length >= 1500) { <p class="ve-muted">The description is shortened here. See the NVD record for the full text.</p> }
+
+      <h2>CVSS scores</h2>
+      @if (r.rec.cvss.length) {
+        <div class="ve-scroll" role="region" tabindex="0" aria-label="CVSS scores table">
+          <table class="table table-compact">
+            <thead><tr><th>Score</th><th>Severity</th><th>Version</th><th>Reported by</th><th>Vector</th></tr></thead>
+            <tbody>
+              @for (c of r.rec.cvss; track $index) {
+                <tr>
+                  <td><strong>{{ c.score.toFixed(1) }}</strong></td>
+                  <td>{{ sevLabel(c.sev) }}</td>
+                  <td>{{ c.v }}</td>
+                  <td>{{ c.type === 'Primary' ? 'NVD' : c.src }}</td>
+                  <td><code>{{ c.vec ?? 'n/a' }}</code></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="ve-muted">No CVSS score has been published for this CVE yet.</p>
+      }
+
+      <h2>Timeline</h2>
+      <dl class="ve-kv">
+        <dt>Published</dt><dd>{{ r.rec.published.slice(0, 10) }}</dd>
+        <dt>Last modified</dt><dd>{{ r.rec.modified.slice(0, 10) }}</dd>
+      </dl>
+
+      @if (r.rec.ssvc; as ss) {
+        <h2>CISA SSVC</h2>
+        <dl class="ve-kv">
+          <dt>Exploitation</dt><dd>{{ ss.exploitation ?? 'n/a' }}</dd>
+          <dt>Automatable</dt><dd>{{ ss.automatable ?? 'n/a' }}</dd>
+          <dt>Technical impact</dt><dd>{{ ss.technical_impact ?? 'n/a' }}</dd>
+        </dl>
+      }
+
+      <h2>Weaknesses</h2>
+      @if (r.rec.cwes.length) {
+        <ul class="ve-plain">
+          @for (w of r.rec.cwes; track w) {
+            <li>@if (cweUrl(w); as u) { <a [href]="u" target="_blank" rel="noopener noreferrer">{{ w }}</a> } @else { {{ w }} }</li>
+          }
+        </ul>
+      } @else {
+        <p class="ve-muted">No weakness (CWE) listed yet.</p>
+      }
+
+      <h2>Affected products</h2>
+      @if (r.rec.products.length) {
+        <ul class="ve-plain">
+          @for (p of r.rec.products; track p) { <li>{{ p }}</li> }
+        </ul>
+        <p class="ve-muted">Vendor and product names from NVD configurations. See NVD for versions.</p>
+      } @else {
+        <p class="ve-muted">NVD has not listed affected products yet.</p>
+      }
+
+      <h2>References</h2>
+      @if (safeRefs().length) {
+        <ul class="ve-refs">
+          @for (u of safeRefs(); track u) { <li><a [href]="u" target="_blank" rel="noopener noreferrer">{{ u }}</a></li> }
+        </ul>
+        @if (r.rec.refs_total > safeRefs().length) { <p class="ve-muted">Showing {{ safeRefs().length }} of {{ r.rec.refs_total }} references.</p> }
+      } @else {
+        <p class="ve-muted">No references.</p>
+      }
+
+      <h2>Other sources</h2>
+      <ul class="ve-plain">
+        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + r.cve" target="_blank" rel="noopener noreferrer">NVD record</a></li>
+        <li><a [href]="'https://www.cve.org/CVERecord?id=' + r.cve" target="_blank" rel="noopener noreferrer">CVE.org record</a></li>
+      </ul>
+      <p class="ve-muted ve-attrib">
+        Data: NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by the NVD.
+        CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation, used under the CVE Program Terms of Use.
+      </p>
+    } @else if (pending()) {
+      <h1>{{ id() }}</h1>
+      <p class="ve-muted" role="status">Looking through the older days...</p>
+    } @else {
+      <h1>{{ id() }}</h1>
+      <p>This CVE is not in the last seven days of data.</p>
+      <ul class="ve-plain">
+        <li><a [routerLink]="['/cve', id()]">Check the known exploited catalog</a></li>
+        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + id()" target="_blank" rel="noopener noreferrer">Look it up on NVD</a></li>
+        <li><a [href]="'https://www.cve.org/CVERecord?id=' + id()" target="_blank" rel="noopener noreferrer">Look it up on CVE.org</a></li>
+      </ul>
+    }
+  }
+  @default {
+    <p class="ve-muted" role="status">Loading data...</p>
+  }
+}

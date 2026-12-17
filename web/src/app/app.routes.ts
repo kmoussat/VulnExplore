@@ -8,6 +8,15 @@ export const routes: Routes = [
     loadComponent: () => import('./cve-detail/cve-detail').then((m) => m.CveDetail),
   },
   {
+    path: 'recent',
+    loadComponent: () => import('./recent/recent').then((m) => m.Recent),
+    title: 'Recent CVEs | VulnExplore',
+  },
+  {
+    path: 'recent/:id',
+    loadComponent: () => import('./recent/recent-detail').then((m) => m.RecentDetail),
+  },
+  {
     path: 'my-stack',
     loadComponent: () => import('./my-stack/my-stack').then((m) => m.MyStack),
     title: 'My stack | VulnExplore',

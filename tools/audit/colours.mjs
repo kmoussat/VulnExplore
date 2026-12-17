@@ -41,6 +41,10 @@ for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
   await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
+  if (SAMPLE.fresh) {
+    await p.goto(BASE + '/recent'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=1'); await run('recent', mode);
+    await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await run('recent-detail', mode);
+  }
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', SAMPLE.product); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
   await p.evaluate(() => localStorage.clear());
 }
