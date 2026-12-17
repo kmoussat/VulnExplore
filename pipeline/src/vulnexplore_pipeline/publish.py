@@ -34,10 +34,10 @@ def _guard(previous: dict | None, metas: dict[str, dict]) -> None:
             raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
 
 
-def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None) -> dict:
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None) -> dict:
     out_dir = pathlib.Path(out_dir)
-    previous = None
-    if (out_dir / "manifest.json").exists():
+    previous = previous_manifest  # e.g. the manifest of the live site, when the output directory is fresh (CI)
+    if previous is None and (out_dir / "manifest.json").exists():
         try:
             previous = json.loads((out_dir / "manifest.json").read_text())
         except ValueError:

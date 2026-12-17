@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import json
 import pathlib
 import sys
 import time
@@ -46,6 +47,7 @@ def main(argv=None) -> int:
     b.add_argument("--epss-file", help="read EPSS .csv.gz from this file instead of downloading")
     b.add_argument("--nvd-file", action="append", help="read an NVD page from this file (repeatable) instead of downloading")
     b.add_argument("--skip-nvd", action="store_true", help="do not fetch NVD records")
+    b.add_argument("--previous-manifest", type=pathlib.Path, help="manifest.json of the previously published data, used by the shrink guard (default: the one in --out). A missing or unreadable file is ignored with a warning.")
     b.add_argument("--min-kev", type=int, default=500)
     b.add_argument("--min-epss", type=int, default=100_000)
     b.add_argument("--force", action="store_true", help="skip the shrink guard")
@@ -58,6 +60,15 @@ def main(argv=None) -> int:
         emeta, escores, ewarn = epss.parse_epss(eraw, min_rows=args.min_epss)
         for w in kwarn + ewarn:
             print("warning:", w, file=sys.stderr)
+        previous = None
+        if args.previous_manifest:
+            try:
+                previous = json.loads(args.previous_manifest.read_text())
+                if not isinstance(previous, dict):
+                    raise ValueError("not an object")
+            except (OSError, ValueError) as exc:
+                previous = None
+                print(f"warning: previous manifest unusable ({exc}); shrink guard compares against --out only", file=sys.stderr)
         nvd_result, ninfo = None, None
         if not args.skip_nvd:
             pages, ninfo = _load_nvd(args)
@@ -66,7 +77,7 @@ def main(argv=None) -> int:
                 print("warning:", w, file=sys.stderr)
             nvd_result = (nmeta, nrecs)
         fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {})}
-        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result)
+        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous)
     except (ContractError, FetchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -102,6 +102,16 @@ class Publish(unittest.TestCase):
             self.assertEqual([p.name for p in pathlib.Path(t).iterdir()], ["v1"])
 
 
+class PreviousManifest(unittest.TestCase):
+    def test_guard_uses_supplied_previous_manifest_on_a_fresh_output_dir(self):
+        km, ki, em, es = parsed()
+        with tempfile.TemporaryDirectory() as t:
+            prev = {"sources": {"kev": {"count": 1000}, "epss": {"count": em["count"]}}}
+            with self.assertRaisesRegex(ContractError, "kev: record count fell from 1000"):
+                publish.build(pathlib.Path(t) / "fresh" / "v1", km, ki, em, es, {}, now=NOW, previous_manifest=prev)
+            publish.build(pathlib.Path(t) / "fresh2" / "v1", km, ki, em, es, {}, now=NOW, previous_manifest=prev, force=True)
+
+
 class Cli(unittest.TestCase):
     def test_build_from_files(self):
         with tempfile.TemporaryDirectory() as t:
@@ -111,6 +121,28 @@ class Cli(unittest.TestCase):
                            "--min-kev", "1", "--min-epss", "1"])
             self.assertEqual(rc, 0)
             self.assertTrue((out / "manifest.json").exists())
+
+    def _args(self, out, *extra):
+        return ["build", "--out", str(out), "--kev-file", str(FIX / "kev_sample.json"), "--epss-file", str(FIX / "epss_sample.csv.gz"),
+                "--nvd-file", str(FIX / "nvd_sample.json"), "--min-kev", "1", "--min-epss", "1", *extra]
+
+    def test_previous_manifest_blocks_a_shrunken_run(self):
+        with tempfile.TemporaryDirectory() as t:
+            prev = pathlib.Path(t) / "prev.json"
+            prev.write_text(json.dumps({"sources": {"kev": {"count": 5000}}}))
+            out = pathlib.Path(t) / "v1"
+            self.assertEqual(cli.main(self._args(out, "--previous-manifest", str(prev))), 2)
+            self.assertFalse(out.exists())
+            self.assertEqual(cli.main(self._args(out, "--previous-manifest", str(prev), "--force")), 0)
+
+    def test_unusable_previous_manifest_is_ignored(self):
+        with tempfile.TemporaryDirectory() as t:
+            for content in ("", "<html>404</html>", "[]"):
+                prev = pathlib.Path(t) / "prev.json"
+                prev.write_text(content)
+                self.assertEqual(cli.main(self._args(pathlib.Path(t) / f"o{len(content)}", "--previous-manifest", str(prev))), 0)
+            missing = pathlib.Path(t) / "does-not-exist.json"
+            self.assertEqual(cli.main(self._args(pathlib.Path(t) / "om", "--previous-manifest", str(missing))), 0)
 
     def test_skip_nvd(self):
         with tempfile.TemporaryDirectory() as t:

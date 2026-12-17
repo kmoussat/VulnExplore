@@ -1,0 +1,61 @@
+# Daily data build. Fetches CISA KEV, FIRST EPSS and NVD (KEV CVEs), validates them, and uploads the static data set as an artifact.
+# It does NOT deploy: hosting does not exist yet (docs/FIREBASE_HOSTING_PLAN.md). Once it does, add a deploy job that needs `build-data`.
+name: data-refresh
+on:
+  schedule:
+    # EPSS publishes around 12:00 UTC; run a little later. GitHub may delay scheduled runs under load.
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+jobs:
+  build-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pipeline tests
+        working-directory: pipeline
+        run: PYTHONPATH=src python -m unittest discover -s tests -t .
+      - name: Fetch the live manifest for the shrink guard (only when DATA_BASE_URL is set)
+        env:
+          DATA_BASE_URL: ${{ vars.DATA_BASE_URL }}
+        run: |
+          if [ -n "$DATA_BASE_URL" ]; then
+            curl -fsS --max-time 30 "$DATA_BASE_URL/data/v1/manifest.json" -o prev-manifest.json || echo "No previous manifest available; guard is inactive for this run."
+          else
+            echo "DATA_BASE_URL not set; shrink guard has nothing to compare against."
+          fi
+      - name: Build data
+        working-directory: pipeline
+        run: |
+          extra=""
+          if [ -s ../prev-manifest.json ]; then extra="--previous-manifest ../prev-manifest.json"; fi
+          PYTHONPATH=src python -m vulnexplore_pipeline build --out ../data-out/v1 --cache .cache $extra
+      - name: Summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("data-out/v1/manifest.json"))
+          s = m["sources"]
+          print("## Data build")
+          print(f"- Generated: {m['generated_at']}")
+          print(f"- KEV: {s['kev']['count']} (catalog {s['kev']['catalog_version']})")
+          print(f"- EPSS: {s['epss']['count']} (model {s['epss']['model_version']}, scored {s['epss']['score_date']})")
+          if "nvd" in s:
+              print(f"- NVD (KEV CVEs): {s['nvd']['count']} (response {s['nvd']['timestamp']})")
+          total = sum(f["bytes"] for f in m["files"].values())
+          print(f"- Files: {len(m['files'])}, {total/1e6:.1f} MB raw")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vulnexplore-data
+          path: data-out
+          retention-days: 7
+          if-no-files-found: error

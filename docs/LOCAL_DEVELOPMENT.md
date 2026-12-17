@@ -23,3 +23,10 @@ Without `web/public/data/v1/` the page shows a load error that tells you to run 
 
 ## Production-like checks
 `tools/audit/` serves the production build with Firebase-style rewrites and headers and runs an offline/CSP smoke test and an axe accessibility audit. See tools/audit/README.md. Run these before every deploy.
+
+## Daily data build (CI)
+`.github/workflows/data-refresh.yml` runs every day at 14:17 UTC (and on demand: Actions tab, "data-refresh", Run workflow). It runs the pipeline tests, builds the data, writes a summary and uploads the result as the `vulnexplore-data` artifact (kept 7 days). It does not deploy yet. Notes:
+- To activate the shrink guard in CI, set the repository variable `DATA_BASE_URL` to the site's origin once hosting exists; the job then downloads the live `manifest.json` and refuses to publish if a source loses more than 10% of its records.
+- A failed scheduled run emails the repository owner (GitHub's default notification).
+- GitHub disables scheduled workflows in a public repository after 60 days without repository activity; re-enable it in the Actions tab if that happens.
+- NVD can take several minutes to answer; the job allows 30 minutes in total.
