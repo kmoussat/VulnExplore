@@ -102,7 +102,8 @@
   width: 1.6rem;
   height: 1.6rem;
 }
-.ve-theme-btn {
+.ve-theme-btn,
+.ve-calc-btn {
   margin: 0 1rem;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--ve-cream);
@@ -110,13 +111,17 @@
   background: transparent;
   color: var(--ve-cream);
   font: inherit;
-  text-transform: capitalize;
   cursor: pointer;
 }
-.ve-theme-btn:hover {
+.ve-theme-btn {
+  text-transform: capitalize;
+}
+.ve-theme-btn:hover,
+.ve-calc-btn:hover {
   background: rgba(255, 248, 236, 0.15);
 }
-.ve-theme-btn:focus-visible {
+.ve-theme-btn:focus-visible,
+.ve-calc-btn:focus-visible {
   outline: 2px solid var(--ve-yellow-500);
   outline-offset: 2px;
 }

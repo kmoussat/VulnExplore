@@ -1,0 +1,83 @@
+.ve-muted {
+  color: var(--ve-text-muted);
+}
+.ve-calc-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.ve-calc-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cds-alias-object-border-color);
+  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-radius: 4px;
+}
+.ve-calc-score {
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: var(--ve-accent);
+}
+.ve-calc-sev {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.ve-calc-vector .clr-input {
+  width: 100%;
+  font-family: monospace;
+  font-size: 0.75rem;
+}
+.ve-calc-vector {
+  width: 100%;
+}
+.ve-calc-error {
+  min-height: 1.2rem;
+  margin: 0.25rem 0 0;
+  color: var(--ve-error-text);
+}
+.ve-calc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.ve-calc-group h4 {
+  margin: 1rem 0 0.25rem;
+}
+.ve-calc-metric {
+  border: 0;
+  margin: 0 0 0.6rem;
+  padding: 0;
+}
+.ve-calc-metric legend {
+  color: inherit;
+  font-weight: 600;
+  padding: 0;
+}
+.ve-calc-help {
+  margin: 0;
+  font-size: 0.7rem;
+}
+.ve-calc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.ve-calc-more {
+  margin-top: 1rem;
+}
+.ve-calc-more summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+.ve-calc-note {
+  margin-top: 1rem;
+  font-size: 0.7rem;
+}

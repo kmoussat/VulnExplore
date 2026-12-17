@@ -9,9 +9,11 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/A
 const ctx = await b.newContext({ viewport: { width: 1400, height: 900 }, bypassCSP: true, serviceWorkers: 'block' });
 const p = await ctx.newPage();
 const results = {};
-async function audit(name) {
+// Clarity's modal template puts one screen-reader-only live node outside any landmark (axe 'region'). It is inside the component and cannot be fixed here; only that node is excluded, only for the modal audits (docs/ACCESSIBILITY.md).
+const MODAL_UPSTREAM = ['.modal > .clr-sr-only'];
+async function audit(name, exclude = []) {
   await p.evaluate(axeSrc);
-  const r = await p.evaluate(async () => await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+  const r = await p.evaluate(async (exclude) => await window.axe.run(exclude.length ? { exclude: exclude.map((x) => [x]) } : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }), exclude);
   results[name] = r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, sample: v.nodes[0].html.slice(0, 160), target: v.nodes[0].target.join(' ') }));
 }
 async function theme(mode) { await p.evaluate((m) => { if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, mode); await p.waitForTimeout(300); }
@@ -35,6 +37,12 @@ for (const mode of ['light', 'dark']) {
     await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await theme(mode);
     await audit(`recent-detail-${mode}`);
   }
+  await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
+  await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); // let the modal's fade-in finish: axe would otherwise measure a half-transparent dialog
+  await audit(`calculator-v4-${mode}`, MODAL_UPSTREAM);
+  await p.getByLabel('CVSS 3.1 / 3.0').check(); await p.waitForTimeout(200);
+  await audit(`calculator-v3-${mode}`, MODAL_UPSTREAM);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
   await p.fill('#ve-vendor', SAMPLE.vendor); await p.fill('#ve-product', SAMPLE.product);

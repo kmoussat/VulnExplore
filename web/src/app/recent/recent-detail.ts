@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { CalculatorService } from '../cvss/calculator.service';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
@@ -16,6 +17,7 @@ export class RecentDetail implements OnInit {
   readonly id = input<string>('');
   protected readonly fresh = inject(FreshService);
   protected readonly data = inject(DataService);
+  protected readonly calc = inject(CalculatorService);
   private readonly title = inject(Title);
   protected readonly sevLabel = sevLabel;
   protected readonly STATE_LABEL = STATE_LABEL;

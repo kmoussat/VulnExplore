@@ -41,6 +41,8 @@ for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
   await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
+  await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); await run('calculator', mode);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   if (SAMPLE.fresh) {
     await p.goto(BASE + '/recent'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=1'); await run('recent', mode);
     await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await run('recent-detail', mode);

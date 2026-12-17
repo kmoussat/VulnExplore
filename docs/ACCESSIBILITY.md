@@ -25,3 +25,7 @@ Earlier audits reported one critical `aria-required-children` error that appeare
 - Screen-reader walkthrough (VoiceOver) of the table, filters and detail page.
 - Keyboard-only walkthrough beyond reaching the theme button (datagrid sorting, expansion, pagination controls are Clarity's).
 - Zoom to 200% and 400%, reduced-motion preference, Windows high-contrast mode.
+
+
+## CVSS calculator dialog (added 2026-12-17)
+The calculator opens in Clarity's modal. Audited in both themes and both modes (`calculator-v4`, `calculator-v3`): 0 violations, with one exclusion. Clarity's modal template puts one screen-reader-only live node (`.modal > .clr-sr-only`) outside any landmark, which axe reports as `region` (moderate). It is inside the component and cannot be fixed here; only that node is excluded, only in the modal audits (`MODAL_UPSTREAM` in `tools/audit/a11y.mjs`). The audit waits one second after opening: measured during the fade-in animation, axe sees a half-transparent dialog and reports false contrast failures. Every metric is a `fieldset` with a `legend` and labelled radio buttons; errors are announced with `role="alert"`; the score is a polite live region.

@@ -42,7 +42,7 @@
                   <td>{{ sevLabel(c.sev) }}</td>
                   <td>{{ c.v }}</td>
                   <td>{{ c.type === 'Primary' ? 'NVD' : c.src }}</td>
-                  <td><code>{{ c.vec ?? 'n/a' }}</code></td>
+                  <td><code>{{ c.vec ?? 'n/a' }}</code>@if (c.vec) { <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(c.vec)" [attr.aria-label]="'Open ' + c.vec + ' in the calculator'">Open in calculator</button> }</td>
                 </tr>
               }
             </tbody>
