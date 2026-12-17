@@ -13,3 +13,5 @@ Rules: the `v1` prefix changes only on breaking changes; fields may be added; co
 The manifest also lists `nvd_years` and, under `sources.nvd`, the count, NVD response timestamp, licence and the required NVD notice.
 
 Note: `nvd/<year>.json` holds only KEV CVEs. Covering all of NVD (about 300,000 CVEs) would make year shards far too large, so it needs a different (bucketed) layout, i.e. a `v2` prefix. See ADR 0006.
+
+`feed.xml` (Atom, newest 100 KEV additions with EPSS, CVSS, ransomware use and deadline) is written only when the pipeline is given `--site-url https://...` (repository variable `SITE_URL` in the daily job), because Atom needs absolute links. It is listed in the manifest like every other file.

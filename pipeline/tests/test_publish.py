@@ -102,6 +102,25 @@ class Publish(unittest.TestCase):
             self.assertEqual([p.name for p in pathlib.Path(t).iterdir()], ["v1"])
 
 
+class FeedPublishing(unittest.TestCase):
+    def test_feed_only_with_a_site_url_and_listed_in_the_manifest(self):
+        km, ki, em, es = parsed()
+        with tempfile.TemporaryDirectory() as t:
+            m1 = publish.build(pathlib.Path(t) / "a", km, ki, em, es, {}, now=NOW)
+            self.assertNotIn("feed.xml", m1["files"])
+            out = pathlib.Path(t) / "b"
+            m2 = publish.build(out, km, ki, em, es, {}, now=NOW, nvd=parsed_nvd(ki), site_url="https://example.web.app")
+            self.assertIn("feed.xml", m2["files"])
+            self.assertIn(b"https://example.web.app/cve/", (out / "feed.xml").read_bytes())
+
+    def test_cli_rejects_a_bad_site_url(self):
+        with tempfile.TemporaryDirectory() as t:
+            rc = cli.main(["build", "--out", str(pathlib.Path(t) / "v1"), "--kev-file", str(FIX / "kev_sample.json"), "--epss-file", str(FIX / "epss_sample.csv.gz"),
+                           "--skip-nvd", "--min-kev", "1", "--min-epss", "1", "--site-url", "http://insecure.example"])
+            self.assertEqual(rc, 2)
+            self.assertFalse((pathlib.Path(t) / "v1").exists())
+
+
 class PreviousManifest(unittest.TestCase):
     def test_guard_uses_supplied_previous_manifest_on_a_fresh_output_dir(self):
         km, ki, em, es = parsed()

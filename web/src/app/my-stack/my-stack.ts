@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { Match, buildIndex, matchItem, norm, rankMatches } from '../inventory/match';
+import { downloadText, toCsv } from '../shared/csv';
+import { today } from '../shared/dates';
 import { cpeToRow, fmtScore, sevLabel } from '../shared/format';
 
 export interface ResultRow {
@@ -86,6 +88,16 @@ export class MyStack implements OnInit {
       this.product.set('');
       this.version.set('');
     }
+  }
+
+  protected exportCsv(): void {
+    const header = ['CVE', 'Vulnerability', 'Your products', 'Match', 'Affected versions (NVD)', 'Ransomware use', 'CVSS score', 'CVSS severity', 'EPSS', 'Federal due date', 'NVD URL'];
+    const body = this.results().map((r) => [
+      r.match.row.cve, r.match.row.name, r.items.join('; '), r.status === 'affected' ? 'Affects listed version' : 'Version not given',
+      this.versions(r), r.match.row.ransomware, r.match.row.cvssBest?.score ?? '', r.match.row.cvssBest?.sev ?? '', r.match.row.epss ?? '',
+      r.match.row.due ?? '', `https://nvd.nist.gov/vuln/detail/${r.match.row.cve}`,
+    ]);
+    downloadText(`vulnexplore-my-stack-${today()}.csv`, toCsv(header, body));
   }
 
   protected errorMessage(): string {

@@ -107,4 +107,17 @@ describe('MyStack', () => {
     f.detectChanges();
     expect(el.querySelector('table')).toBeNull();
   });
+
+  it('exports the results as CSV with the match evidence', async () => {
+    const { el } = setup([['fortinet', 'fortios', '6.0.3']]);
+    let blob: Blob | undefined;
+    globalThis.URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:x')) as unknown as typeof URL.createObjectURL;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Export')) as HTMLButtonElement).click();
+    const text = await blob!.text();
+    expect(text).toContain('CVE-1');
+    expect(text).toContain('Affects listed version');
+    expect(text).toContain('before 6.0.5');
+    expect(text.split('\r\n').filter(Boolean).length).toBe(2);
+  });
 });

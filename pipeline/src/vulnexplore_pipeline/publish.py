@@ -4,6 +4,7 @@ Layout under <out>/:
   manifest.json            sources, counts, licences, per-file sha256
   kev.json                 {"items": {CVE: {...}}}
   epss/<year>.json         {CVE: [epss, percentile]}  (sharded by CVE year)
+  feed.xml                 Atom feed of the newest KEV additions (only when a site URL is given)
   nvd/<year>.json          {CVE: {published, modified, status, desc, cvss[], best, cwes[], ssvc, cpes[], refs[], tags[]}}
                            (NVD records for the KEV CVEs only, sharded by CVE year)
 """
@@ -16,6 +17,7 @@ import shutil
 
 from .common import cve_year
 from .errors import ContractError
+from .feed import build_feed
 
 SCHEMA = 1
 MAX_DROP = 0.10  # refuse to publish if a source shrinks by more than this vs. the previous run
@@ -34,7 +36,7 @@ def _guard(previous: dict | None, metas: dict[str, dict]) -> None:
             raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
 
 
-def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None) -> dict:
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None, site_url: str | None = None) -> dict:
     out_dir = pathlib.Path(out_dir)
     previous = previous_manifest  # e.g. the manifest of the live site, when the output directory is fresh (CI)
     if previous is None and (out_dir / "manifest.json").exists():
@@ -63,6 +65,8 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
             files[f"nvd/{year}.json"] = dumps(shard)
 
     now = now or dt.datetime.now(dt.timezone.utc)
+    if site_url:
+        files["feed.xml"] = build_feed(site_url, kev_items, epss_scores, nvd[1] if nvd else None, now)
     manifest = {
         "schema": SCHEMA,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

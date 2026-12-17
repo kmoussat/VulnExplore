@@ -37,7 +37,26 @@
         <input id="ve-likely" type="checkbox" class="clr-checkbox" [checked]="onlyLikely()" (change)="toggle('likely', $event)" />
         <label for="ve-likely" class="clr-control-label">EPSS 10% or more</label>
       </div>
+      @if (seen.baseline() !== null) {
+        <div class="clr-checkbox-wrapper">
+          <input id="ve-new" type="checkbox" class="clr-checkbox" [checked]="onlyNew()" (change)="toggle('new', $event)" />
+          <label for="ve-new" class="clr-control-label">New since your last visit ({{ stats().newCount }})</label>
+        </div>
+      }
+      <div class="clr-checkbox-wrapper">
+        <input id="ve-due" type="checkbox" class="clr-checkbox" [checked]="onlyDue()" (change)="toggle('due', $event)" />
+        <label for="ve-due" class="clr-control-label">Federal deadline within 30 days ({{ stats().dueSoon }})</label>
+      </div>
     </div>
+    <p class="ve-actions">
+      <button type="button" class="btn btn-sm btn-outline" (click)="exportCsv()">Export {{ filtered().length }} rows as CSV</button>
+      @if (stats().newCount > 0) {
+        <button type="button" class="btn btn-sm btn-link" (click)="markAllSeen()">Mark all as seen</button>
+      }
+      @if (seen.baseline() === null) {
+        <span class="ve-muted">First visit: from your next visit, entries added since now will be marked as new.</span>
+      }
+    </p>
 
     <clr-datagrid>
       <clr-dg-placeholder>No vulnerabilities match these filters.</clr-dg-placeholder>
@@ -55,7 +74,11 @@
         <clr-dg-cell>{{ r.vendor }}</clr-dg-cell>
         <clr-dg-cell>{{ r.product }}</clr-dg-cell>
         <clr-dg-cell>{{ r.name }}</clr-dg-cell>
-        <clr-dg-cell><span class="ve-nowrap">{{ r.added }}</span></clr-dg-cell>
+        <clr-dg-cell>
+          <span class="ve-nowrap">{{ r.added }}</span>
+          @if (seen.isNew(r.added)) { <span class="ve-new">New</span> }
+          @if (dueLabel(r); as d) { <span class="ve-due">{{ d }}</span> }
+        </clr-dg-cell>
         <clr-dg-cell>
           @if (r.ransomwareKnown) {
             <span class="label label-danger">Known</span>

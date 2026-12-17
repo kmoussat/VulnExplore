@@ -34,9 +34,13 @@ jobs:
           fi
       - name: Build data
         working-directory: pipeline
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
           extra=""
           if [ -s ../prev-manifest.json ]; then extra="--previous-manifest ../prev-manifest.json"; fi
+          # SITE_URL (repository variable) enables feed.xml, which needs absolute links; without it the feed is skipped.
+          if [ -n "$SITE_URL" ]; then extra="$extra --site-url $SITE_URL"; fi
           PYTHONPATH=src python -m vulnexplore_pipeline build --out ../data-out/v1 --cache .cache $extra
       - name: Summary
         run: |
