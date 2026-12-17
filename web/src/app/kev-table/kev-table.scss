@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+.ve-lede {
+  max-width: 52rem;
+  color: var(--ve-text-muted);
+}
+.ve-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.ve-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cds-alias-object-border-color);
+  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-radius: 4px;
+  background: var(--cds-alias-object-container-background);
+}
+.ve-stat-n {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--ve-accent);
+}
+.ve-stat-l {
+  color: var(--ve-text-muted);
+}
+.ve-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.ve-controls .clr-input {
+  min-width: 22rem;
+}
+.ve-cve {
+  font-family: monospace;
+  white-space: nowrap;
+}
+.ve-muted {
+  color: var(--ve-text-muted);
+}
+.ve-epss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ve-bar {
+  display: inline-block;
+  width: 4rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--cds-alias-object-border-color);
+  overflow: hidden;
+}
+.ve-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--ve-accent-fill);
+}
+.ve-detail {
+  padding: 0.5rem 1rem;
+  max-width: 60rem;
+}
+.ve-detail dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+.ve-detail dt {
+  font-weight: 600;
+}
+.ve-detail dd {
+  margin: 0;
+}
+.ve-refs {
+  margin: 0;
+  padding-left: 1rem;
+  overflow-wrap: anywhere;
+}
+.ve-nowrap {
+  white-space: nowrap;
+}

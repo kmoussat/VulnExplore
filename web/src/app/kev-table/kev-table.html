@@ -1,0 +1,112 @@
+<h1>Known exploited vulnerabilities</h1>
+<p class="ve-lede">
+  Vulnerabilities that CISA has confirmed are being exploited in the wild, each with its EPSS score: the modelled
+  probability of exploitation activity in the next 30 days.
+</p>
+
+@switch (data.state().status) {
+  @case ('error') {
+    <div class="alert alert-danger" role="alert">
+      <div class="alert-items">
+        <div class="alert-item static">
+          <span class="alert-text">Could not load the data: {{ errorMessage() }}. Run the pipeline to create it
+            (see docs/LOCAL_DEVELOPMENT.md).</span>
+        </div>
+      </div>
+    </div>
+  }
+  @case ('ready') {
+    <section class="ve-stats" aria-label="Summary">
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().total }}</span><span class="ve-stat-l">in the KEV catalog</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().likely }}</span><span class="ve-stat-l">with EPSS of 10% or more</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().ransomware }}</span><span class="ve-stat-l">used in ransomware campaigns</span></div>
+    </section>
+
+    <div class="ve-controls">
+      <div class="clr-control-container">
+        <label for="ve-search" class="clr-control-label">Search</label>
+        <div class="clr-input-wrapper">
+          <input id="ve-search" type="search" class="clr-input" placeholder="CVE, vendor, product, name or CWE" [value]="query()" (input)="setQuery($event)" />
+        </div>
+      </div>
+      <div class="clr-checkbox-wrapper">
+        <input id="ve-ransom" type="checkbox" class="clr-checkbox" [checked]="onlyRansomware()" (change)="toggle('ransom', $event)" />
+        <label for="ve-ransom" class="clr-control-label">Ransomware use known</label>
+      </div>
+      <div class="clr-checkbox-wrapper">
+        <input id="ve-likely" type="checkbox" class="clr-checkbox" [checked]="onlyLikely()" (change)="toggle('likely', $event)" />
+        <label for="ve-likely" class="clr-control-label">EPSS 10% or more</label>
+      </div>
+    </div>
+
+    <clr-datagrid>
+      <clr-dg-placeholder>No vulnerabilities match these filters.</clr-dg-placeholder>
+      <clr-dg-column [clrDgSortBy]="'cve'">CVE</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'vendor'">Vendor</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'product'">Product</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'name'">Vulnerability</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'added'">Added</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'ransomwareKnown'">Ransomware</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc">EPSS</clr-dg-column>
+
+      <clr-dg-row *clrDgItems="let r of filtered()" [clrDgItem]="r">
+        <clr-dg-cell><span class="ve-cve">{{ r.cve }}</span></clr-dg-cell>
+        <clr-dg-cell>{{ r.vendor }}</clr-dg-cell>
+        <clr-dg-cell>{{ r.product }}</clr-dg-cell>
+        <clr-dg-cell>{{ r.name }}</clr-dg-cell>
+        <clr-dg-cell><span class="ve-nowrap">{{ r.added }}</span></clr-dg-cell>
+        <clr-dg-cell>
+          @if (r.ransomwareKnown) {
+            <span class="label label-danger">Known</span>
+          } @else {
+            <span class="ve-muted">Not known</span>
+          }
+        </clr-dg-cell>
+        <clr-dg-cell>
+          @if (r.epss !== null) {
+            <span class="ve-epss">
+              <span class="ve-bar" aria-hidden="true"><span class="ve-bar-fill" [style.width.%]="r.epss * 100"></span></span>
+              <span>{{ fmtScore(r.epss) }}</span>
+            </span>
+          } @else {
+            <span class="ve-muted">No score</span>
+          }
+        </clr-dg-cell>
+
+        <clr-dg-row-detail *clrIfExpanded>
+          <div class="ve-detail">
+            <p>{{ r.desc }}</p>
+            <dl>
+              <dt>EPSS percentile</dt>
+              <dd>{{ fmtScore(r.percentile) }}</dd>
+              <dt>Remediation due (US federal)</dt>
+              <dd>{{ r.due ?? 'Not set' }}</dd>
+              <dt>Weakness (CWE)</dt>
+              <dd>{{ r.cwes.length ? r.cwes.join(', ') : 'Not listed' }}</dd>
+              @if (r.refs.length) {
+                <dt>References</dt>
+                <dd>
+                  <ul class="ve-refs">
+                    @for (ref of r.refs; track ref) {
+                      <li><a [href]="ref" target="_blank" rel="noopener noreferrer">{{ ref }}</a></li>
+                    }
+                  </ul>
+                </dd>
+              }
+            </dl>
+          </div>
+        </clr-dg-row-detail>
+      </clr-dg-row>
+
+      <clr-dg-footer>
+        <clr-dg-pagination #pagination [clrDgPageSize]="25">
+          <clr-dg-page-size [clrPageSizeOptions]="[10, 25, 50, 100]">Rows per page</clr-dg-page-size>
+          {{ pagination.firstItem + 1 }} - {{ pagination.lastItem + 1 }} of {{ pagination.totalItems }}
+        </clr-dg-pagination>
+      </clr-dg-footer>
+    </clr-datagrid>
+  }
+  @default {
+    <p class="ve-muted" role="status">Loading data...</p>
+  }
+}

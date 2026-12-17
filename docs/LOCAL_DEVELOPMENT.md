@@ -13,3 +13,10 @@ Only: the live URL, preview channels, CDN caching behaviour, real-device PWA ins
 
 ## Definition of "ready to deploy"
 Phases 1 and 2 pass locally: pipeline output validated by contract tests, app search and CVE pages working offline from the production build, accessibility check done, security headers verified in the emulator.
+
+## Seeing the app with data
+```
+cd pipeline && PYTHONPATH=src python3 -m vulnexplore_pipeline build --out ../web/public/data/v1   # or add --offline after a first run
+cd ../web && npm start   # http://localhost:4200
+```
+Without `web/public/data/v1/` the page shows a load error that tells you to run the pipeline.
