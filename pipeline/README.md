@@ -1,5 +1,5 @@
 # pipeline
-Python (3.12+, standard library only) ingestion for VulnExplore. Phase 1 covers CISA KEV and FIRST EPSS; CVE.org/NVD and OSV come next.
+Python (3.12+, standard library only) ingestion for VulnExplore. Covers CISA KEV, FIRST EPSS and NIST NVD (KEV CVEs only); OSV and full NVD come next.
 
 ## Run
 ```
@@ -7,10 +7,10 @@ cd pipeline
 PYTHONPATH=src python3 -m vulnexplore_pipeline build --out ../web/public/data/v1
 # reuse the last download without touching the network:
 PYTHONPATH=src python3 -m vulnexplore_pipeline build --out ../web/public/data/v1 --offline
-# from local files (e.g. fixtures):
-PYTHONPATH=src python3 -m vulnexplore_pipeline build --out /tmp/v1 --kev-file F.json --epss-file F.csv.gz --min-kev 1 --min-epss 1
+# from local files (e.g. fixtures); --skip-nvd leaves NVD out, --nvd-file F.json supplies a page:
+PYTHONPATH=src python3 -m vulnexplore_pipeline build --out /tmp/v1 --kev-file F.json --epss-file F.csv.gz --nvd-file N.json --min-kev 1 --min-epss 1
 ```
-Raw downloads are cached in `pipeline/.cache/` (git-ignored). Output is written to a temp directory and swapped in atomically, so a failed run never leaves a half-written data set.
+The NVD step makes one request for the KEV set (20 MB; allow a few minutes, NVD latency varies), pausing 6 s between pages and backing off 35 s if rate-limited. Raw downloads are cached in `pipeline/.cache/` (git-ignored). Output is written to a temp directory and swapped in atomically, so a failed run never leaves a half-written data set.
 
 ## Test
 ```

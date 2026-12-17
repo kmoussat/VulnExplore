@@ -2,11 +2,12 @@ import argparse
 import hashlib
 import pathlib
 import sys
+import time
 
 from . import publish
 from .errors import ContractError, FetchError
 from .http import fetch_cached
-from .sources import epss, kev
+from .sources import epss, kev, nvd
 
 
 def _load(name, url, file_arg, cache, offline):
@@ -15,6 +16,23 @@ def _load(name, url, file_arg, cache, offline):
         return raw, {"source": "file", "sha256": hashlib.sha256(raw).hexdigest()}
     raw, meta = fetch_cached(name, url, cache, offline)
     return raw, {"fetched_at": meta.get("fetched_at"), "sha256": meta.get("sha256"), "last_modified": meta.get("last_modified")}
+
+
+def _load_nvd(args):
+    """Return (pages, fetch_info). From files, the cache (offline) or the network, 6 s apart."""
+    if args.nvd_file:
+        pages = [pathlib.Path(f).read_bytes() for f in args.nvd_file]
+        return pages, {"source": "file", "sha256": hashlib.sha256(b"".join(pages)).hexdigest()}
+    metas = []
+
+    def fetch_page(start):
+        raw, meta = fetch_cached(f"nvd_kev_{start}.json", nvd.page_url(start), args.cache, args.offline, timeout=300, retry_delays=nvd.RETRY_DELAYS)
+        metas.append(meta)
+        return raw
+
+    pages = nvd.fetch_all(fetch_page, sleep=(lambda _s: None) if args.offline else time.sleep)
+    info = {"fetched_at": metas[0].get("fetched_at"), "sha256": hashlib.sha256(b"".join(pages)).hexdigest(), "pages": len(pages)}
+    return pages, info
 
 
 def main(argv=None) -> int:
@@ -26,6 +44,8 @@ def main(argv=None) -> int:
     b.add_argument("--offline", action="store_true", help="use cached raw downloads only")
     b.add_argument("--kev-file", help="read KEV JSON from this file instead of downloading")
     b.add_argument("--epss-file", help="read EPSS .csv.gz from this file instead of downloading")
+    b.add_argument("--nvd-file", action="append", help="read an NVD page from this file (repeatable) instead of downloading")
+    b.add_argument("--skip-nvd", action="store_true", help="do not fetch NVD records")
     b.add_argument("--min-kev", type=int, default=500)
     b.add_argument("--min-epss", type=int, default=100_000)
     b.add_argument("--force", action="store_true", help="skip the shrink guard")
@@ -38,14 +58,23 @@ def main(argv=None) -> int:
         emeta, escores, ewarn = epss.parse_epss(eraw, min_rows=args.min_epss)
         for w in kwarn + ewarn:
             print("warning:", w, file=sys.stderr)
-        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, {"kev": kinfo, "epss": einfo}, force=args.force)
+        nvd_result, ninfo = None, None
+        if not args.skip_nvd:
+            pages, ninfo = _load_nvd(args)
+            nmeta, nrecs, nwarn = nvd.parse_nvd(pages, kev_ids=set(kitems))
+            for w in nwarn:
+                print("warning:", w, file=sys.stderr)
+            nvd_result = (nmeta, nrecs)
+        fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {})}
+        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result)
     except (ContractError, FetchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     total = sum(f["bytes"] for f in manifest["files"].values())
+    nvd_part = f"NVD {nvd_result[0]['count']}, " if nvd_result else ""
     print(f"published to {args.out}: KEV {kmeta['count']} (catalog {kmeta['catalog_version']}), "
           f"EPSS {emeta['count']} (model {emeta['model_version']}, {emeta['score_date']}), "
-          f"{len(manifest['files'])} files, {total/1e6:.1f} MB")
+          f"{nvd_part}{len(manifest['files'])} files, {total/1e6:.1f} MB")
     return 0
 
 

@@ -30,7 +30,7 @@ export class KevTable implements OnInit {
         r.vendor.toLowerCase().includes(q) ||
         r.product.toLowerCase().includes(q) ||
         r.name.toLowerCase().includes(q) ||
-        r.cwes.some((c) => c.toLowerCase().includes(q))
+        r.allCwes.some((c) => c.toLowerCase().includes(q))
       );
     });
   });
@@ -55,6 +55,10 @@ export class KevTable implements OnInit {
     if (pct >= 99.95 && pct < 100) return '>99.9%';
     if (pct > 0 && pct < 0.1) return '<0.1%';
     return pct.toFixed(1) + '%';
+  }
+
+  protected sevLabel(sev: string | null): string {
+    return sev ? sev.charAt(0).toUpperCase() + sev.slice(1) : 'Unrated';
   }
 
   protected errorMessage(): string {

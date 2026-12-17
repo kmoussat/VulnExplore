@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { EpssShard, KevItem, KevRow, Manifest } from './models';
+import { EpssShard, KevItem, KevRow, Manifest, NvdShard } from './models';
 
 export type LoadState = { status: 'idle' | 'loading' | 'ready' } | { status: 'error'; message: string };
 
@@ -35,9 +35,23 @@ export class DataService {
       const years = [...new Set(ids.map((id) => Number(id.split('-')[1])))].filter((y) => manifest.epss_years.includes(y));
       const shards = await Promise.all(years.map((y) => getJson<EpssShard>(`epss/${y}.json`)));
       const epss: EpssShard = Object.assign({}, ...shards);
+      // NVD enrichment is optional: the table still works if it is missing from the data set.
+      const nvdYears = (manifest.nvd_years ?? []).filter((y) => years.includes(y));
+      let nvd: NvdShard = {};
+      try {
+        nvd = Object.assign({}, ...(await Promise.all(nvdYears.map((y) => getJson<NvdShard>(`nvd/${y}.json`)))));
+      } catch (err) {
+        console.warn('NVD enrichment unavailable, showing KEV and EPSS only:', err);
+      }
       const rows: KevRow[] = ids.map((cve) => {
         const item = kev.items[cve];
         const score = epss[cve];
+        const rec = nvd[cve] ?? null;
+        const best = rec && rec.best !== null ? rec.cvss[rec.best] : null;
+        const refs = [...(rec?.refs ?? [])];
+        for (const u of item.refs) {
+          if (!refs.some((r) => r.u === u)) refs.push({ u });
+        }
         return {
           ...item,
           cve,
@@ -45,6 +59,11 @@ export class DataService {
           percentile: score ? score[1] : null,
           epssSort: score ? score[0] : -1,
           ransomwareKnown: item.ransomware === 'known',
+          nvd: rec,
+          cvssBest: best,
+          cvssSort: best ? best.score : -1,
+          allCwes: [...new Set([...item.cwes, ...(rec?.cwes ?? [])])],
+          allRefs: refs,
         };
       });
       this.manifest.set(manifest);

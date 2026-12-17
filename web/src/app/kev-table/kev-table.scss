@@ -87,3 +87,15 @@
 .ve-nowrap {
   white-space: nowrap;
 }
+.ve-cvss {
+  font-weight: 600;
+  margin-right: 0.35rem;
+}
+.ve-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ve-detail .ve-muted {
+  margin-left: 0.35rem;
+}

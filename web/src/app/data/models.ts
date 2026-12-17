@@ -3,9 +3,11 @@ export interface Manifest {
   schema: number;
   generated_at: string;
   epss_years: number[];
+  nvd_years?: number[];
   sources: {
     kev: { catalog_version: string; date_released: string; count: number; license: string };
     epss: { model_version: string; score_date: string; count: number; attribution: string };
+    nvd?: { count: number; timestamp: string; notice: string; license: string };
   };
 }
 
@@ -22,10 +24,39 @@ export interface KevItem {
   refs: string[];
 }
 
+export interface Cvss {
+  v: string;
+  src: string;
+  type: string;
+  score: number;
+  sev: string | null;
+  vec: string | null;
+}
+
+export interface NvdRecord {
+  published: string;
+  modified: string;
+  status: string | null;
+  desc: string;
+  cvss: Cvss[];
+  best: number | null;
+  cwes: string[];
+  ssvc: { exploitation?: string; automatable?: string; technical_impact?: string } | null;
+  cpes_total: number;
+  refs: { u: string; t?: string[] }[];
+}
+
+export type NvdShard = Record<string, NvdRecord>;
 export type EpssShard = Record<string, [number, number]>;
 
 export interface KevRow extends KevItem {
   cve: string;
+  /** NVD enrichment (null when NVD data is unavailable for this CVE) */
+  nvd: NvdRecord | null;
+  cvssBest: Cvss | null;
+  cvssSort: number;
+  allCwes: string[];
+  allRefs: { u: string; t?: string[] }[];
   epss: number | null;
   percentile: number | null;
   /** sort keys: missing EPSS sorts below every real score */

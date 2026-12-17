@@ -4,6 +4,8 @@ Layout under <out>/:
   manifest.json            sources, counts, licences, per-file sha256
   kev.json                 {"items": {CVE: {...}}}
   epss/<year>.json         {CVE: [epss, percentile]}  (sharded by CVE year)
+  nvd/<year>.json          {CVE: {published, modified, status, desc, cvss[], best, cwes[], ssvc, cpes[], refs[], tags[]}}
+                           (NVD records for the KEV CVEs only, sharded by CVE year)
 """
 import datetime as dt
 import hashlib
@@ -23,16 +25,16 @@ def dumps(obj) -> bytes:
     return json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode("utf-8")
 
 
-def _guard(previous: dict | None, kev_meta: dict, epss_meta: dict) -> None:
+def _guard(previous: dict | None, metas: dict[str, dict]) -> None:
     if not previous:
         return
-    for name, meta in (("kev", kev_meta), ("epss", epss_meta)):
+    for name, meta in metas.items():
         old = previous.get("sources", {}).get(name, {}).get("count")
         if old and meta["count"] < old * (1 - MAX_DROP):
             raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
 
 
-def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False) -> dict:
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None) -> dict:
     out_dir = pathlib.Path(out_dir)
     previous = None
     if (out_dir / "manifest.json").exists():
@@ -41,7 +43,10 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
         except ValueError:
             previous = None
     if not force:
-        _guard(previous, kev_meta, epss_meta)
+        metas = {"kev": kev_meta, "epss": epss_meta}
+        if nvd:
+            metas["nvd"] = nvd[0]
+        _guard(previous, metas)
 
     files: dict[str, bytes] = {"kev.json": dumps({"items": kev_items})}
     shards: dict[int, dict] = {}
@@ -50,6 +55,13 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
     for year, shard in sorted(shards.items()):
         files[f"epss/{year}.json"] = dumps(shard)
 
+    nvd_shards: dict[int, dict] = {}
+    if nvd:
+        for cve, rec in nvd[1].items():
+            nvd_shards.setdefault(cve_year(cve), {})[cve] = rec
+        for year, shard in sorted(nvd_shards.items()):
+            files[f"nvd/{year}.json"] = dumps(shard)
+
     now = now or dt.datetime.now(dt.timezone.utc)
     manifest = {
         "schema": SCHEMA,
@@ -57,8 +69,10 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
         "sources": {
             "kev": {**kev_meta, **fetch_info.get("kev", {})},
             "epss": {**epss_meta, **fetch_info.get("epss", {})},
+            **({"nvd": {**nvd[0], **fetch_info.get("nvd", {})}} if nvd else {}),
         },
         "epss_years": sorted(shards),
+        "nvd_years": sorted(nvd_shards),
         "files": {n: {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in sorted(files.items())},
     }
     files["manifest.json"] = dumps(manifest) + b"\n"

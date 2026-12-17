@@ -6,7 +6,7 @@ import unittest
 
 from vulnexplore_pipeline import cli, publish
 from vulnexplore_pipeline.errors import ContractError
-from vulnexplore_pipeline.sources import epss, kev
+from vulnexplore_pipeline.sources import epss, kev, nvd
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 NOW = dt.datetime(2026, 12, 17, 12, 0, 0, tzinfo=dt.timezone.utc)
@@ -16,6 +16,11 @@ def parsed():
     km, ki, _ = kev.parse_kev((FIX / "kev_sample.json").read_bytes(), min_items=1)
     em, es, _ = epss.parse_epss((FIX / "epss_sample.csv.gz").read_bytes(), min_rows=1)
     return km, ki, em, es
+
+
+def parsed_nvd(ki):
+    nm, nr, _ = nvd.parse_nvd([(FIX / "nvd_sample.json").read_bytes()], kev_ids=set(ki))
+    return nm, nr
 
 
 class Publish(unittest.TestCase):
@@ -35,6 +40,35 @@ class Publish(unittest.TestCase):
             shard = json.loads((out / "epss" / "2024.json").read_text())
             self.assertIn("CVE-2024-3094", shard)
             self.assertEqual(len(shard["CVE-2024-3094"]), 2)
+
+    def test_nvd_shards_and_manifest(self):
+        km, ki, em, es = parsed()
+        with tempfile.TemporaryDirectory() as t:
+            out = pathlib.Path(t) / "v1"
+            m = publish.build(out, km, ki, em, es, {}, now=NOW, nvd=parsed_nvd(ki))
+            self.assertTrue(m["nvd_years"])
+            self.assertEqual(m["sources"]["nvd"]["count"], 3)
+            self.assertIn("not endorsed or certified by the NVD", m["sources"]["nvd"]["notice"])
+            for y in m["nvd_years"]:
+                shard = json.loads((out / "nvd" / f"{y}.json").read_text())
+                for cve in shard:
+                    self.assertTrue(cve.startswith(f"CVE-{y}-"))
+
+    def test_without_nvd_manifest_has_no_nvd(self):
+        km, ki, em, es = parsed()
+        with tempfile.TemporaryDirectory() as t:
+            m = publish.build(pathlib.Path(t) / "v1", km, ki, em, es, {}, now=NOW)
+            self.assertEqual(m["nvd_years"], [])
+            self.assertNotIn("nvd", m["sources"])
+
+    def test_nvd_shrink_guard(self):
+        km, ki, em, es = parsed()
+        with tempfile.TemporaryDirectory() as t:
+            out = pathlib.Path(t) / "v1"
+            nm, nr = parsed_nvd(ki)
+            publish.build(out, km, ki, em, es, {}, now=NOW, nvd=(nm, nr))
+            with self.assertRaisesRegex(ContractError, "nvd: record count fell"):
+                publish.build(out, km, ki, em, es, {}, now=NOW, nvd=({**nm, "count": 1}, dict(list(nr.items())[:1])))
 
     def test_deterministic(self):
         km, ki, em, es = parsed()
@@ -73,15 +107,34 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             out = pathlib.Path(t) / "v1"
             rc = cli.main(["build", "--out", str(out), "--kev-file", str(FIX / "kev_sample.json"),
-                           "--epss-file", str(FIX / "epss_sample.csv.gz"), "--min-kev", "1", "--min-epss", "1"])
+                           "--epss-file", str(FIX / "epss_sample.csv.gz"), "--nvd-file", str(FIX / "nvd_sample.json"),
+                           "--min-kev", "1", "--min-epss", "1"])
             self.assertEqual(rc, 0)
             self.assertTrue((out / "manifest.json").exists())
+
+    def test_skip_nvd(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = pathlib.Path(t) / "v1"
+            rc = cli.main(["build", "--out", str(out), "--kev-file", str(FIX / "kev_sample.json"), "--epss-file", str(FIX / "epss_sample.csv.gz"),
+                           "--skip-nvd", "--min-kev", "1", "--min-epss", "1"])
+            self.assertEqual(rc, 0)
+            self.assertFalse((out / "nvd").exists())
+
+    def test_nvd_contract_failure_publishes_nothing(self):
+        with tempfile.TemporaryDirectory() as t:
+            bad = pathlib.Path(t) / "bad.json"
+            bad.write_text("<html>blocked</html>")
+            out = pathlib.Path(t) / "v1"
+            rc = cli.main(["build", "--out", str(out), "--kev-file", str(FIX / "kev_sample.json"), "--epss-file", str(FIX / "epss_sample.csv.gz"),
+                           "--nvd-file", str(bad), "--min-kev", "1", "--min-epss", "1"])
+            self.assertEqual(rc, 2)
+            self.assertFalse(out.exists())
 
     def test_contract_failure_returns_nonzero_and_publishes_nothing(self):
         with tempfile.TemporaryDirectory() as t:
             out = pathlib.Path(t) / "v1"
             rc = cli.main(["build", "--out", str(out), "--kev-file", str(FIX / "kev_sample.json"),
-                           "--epss-file", str(FIX / "epss_sample.csv.gz")])  # default minimums reject the tiny fixtures
+                           "--epss-file", str(FIX / "epss_sample.csv.gz"), "--nvd-file", str(FIX / "nvd_sample.json")])  # default minimums reject the tiny fixtures
             self.assertEqual(rc, 2)
             self.assertFalse(out.exists())
 

@@ -47,6 +47,7 @@
       <clr-dg-column [clrDgSortBy]="'name'">Vulnerability</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'added'">Added</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'ransomwareKnown'">Ransomware</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'cvssSort'">CVSS</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc">EPSS</clr-dg-column>
 
       <clr-dg-row *clrDgItems="let r of filtered()" [clrDgItem]="r">
@@ -63,6 +64,14 @@
           }
         </clr-dg-cell>
         <clr-dg-cell>
+          @if (r.cvssBest; as c) {
+            <span class="ve-cvss">{{ c.score.toFixed(1) }}</span>
+            <span class="label" [class.label-danger]="c.sev === 'critical' || c.sev === 'high'" [class.label-warning]="c.sev === 'medium'">{{ sevLabel(c.sev) }}</span>
+          } @else {
+            <span class="ve-muted">No score</span>
+          }
+        </clr-dg-cell>
+        <clr-dg-cell>
           @if (r.epss !== null) {
             <span class="ve-epss">
               <span class="ve-bar" aria-hidden="true"><span class="ve-bar-fill" [style.width.%]="r.epss * 100"></span></span>
@@ -75,22 +84,48 @@
 
         <clr-dg-row-detail *clrIfExpanded>
           <div class="ve-detail">
-            <p>{{ r.desc }}</p>
+            <p>{{ r.nvd?.desc || r.desc }}</p>
             <dl>
+              @if (r.nvd; as n) {
+                <dt>CVSS scores</dt>
+                <dd>
+                  <ul class="ve-plain">
+                    @for (c of n.cvss; track $index) {
+                      <li>
+                        <strong>{{ c.score.toFixed(1) }}</strong> {{ sevLabel(c.sev) }}, CVSS {{ c.v }}
+                        <span class="ve-muted">({{ c.type === 'Primary' ? 'NVD' : c.src }}{{ c.vec ? ', ' + c.vec : '' }})</span>
+                        @if ($index === n.best) { <span class="ve-muted">headline</span> }
+                      </li>
+                    }
+                  </ul>
+                </dd>
+                @if (n.ssvc; as ss) {
+                  <dt>CISA SSVC</dt>
+                  <dd>exploitation: {{ ss.exploitation ?? 'n/a' }}; automatable: {{ ss.automatable ?? 'n/a' }}; technical impact: {{ ss.technical_impact ?? 'n/a' }}</dd>
+                }
+                <dt>NVD status</dt>
+                <dd>{{ n.status ?? 'n/a' }}; published {{ n.published.slice(0, 10) }}; modified {{ n.modified.slice(0, 10) }}</dd>
+              }
               <dt>EPSS percentile</dt>
               <dd>{{ fmtScore(r.percentile) }}</dd>
               <dt>Remediation due (US federal)</dt>
               <dd>{{ r.due ?? 'Not set' }}</dd>
               <dt>Weakness (CWE)</dt>
-              <dd>{{ r.cwes.length ? r.cwes.join(', ') : 'Not listed' }}</dd>
-              @if (r.refs.length) {
+              <dd>{{ r.allCwes.length ? r.allCwes.join(', ') : 'Not listed' }}</dd>
+              @if (r.allRefs.length) {
                 <dt>References</dt>
                 <dd>
                   <ul class="ve-refs">
-                    @for (ref of r.refs; track ref) {
-                      <li><a [href]="ref" target="_blank" rel="noopener noreferrer">{{ ref }}</a></li>
+                    @for (ref of r.allRefs.slice(0, 12); track ref.u) {
+                      <li>
+                        <a [href]="ref.u" target="_blank" rel="noopener noreferrer">{{ ref.u }}</a>
+                        @if (ref.t?.length) { <span class="ve-muted">({{ ref.t!.join(', ') }})</span> }
+                      </li>
                     }
                   </ul>
+                  @if (r.allRefs.length > 12) {
+                    <span class="ve-muted">and {{ r.allRefs.length - 12 }} more</span>
+                  }
                 </dd>
               }
             </dl>

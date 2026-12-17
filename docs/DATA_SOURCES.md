@@ -13,10 +13,17 @@ Verified entries were checked against the live source on the date shown. "Unveri
 - Attribution: carried in `manifest.json` and must be shown in the app footer/about page.
 - Pipeline: `sources/epss.py`.
 
+## NIST NVD API 2.0: verified 2026-12-17
+- Endpoint: https://services.nvd.nist.gov/rest/json/cves/2.0 . We query `?hasKev`, which returns exactly the CVEs in the CISA KEV catalog (1,850 on 2026-12-17, identical to the KEV file; verified by id comparison). One request returned all of them (20 MB, 28 s once, about 2.5 minutes on another run: NVD latency varies).
+- Terms (nvd.nist.gov/developers/start-here and the NVD FAQ, read in a browser because the pages are JavaScript-rendered and block plain `curl`): NIST publications are in the public domain; services using the API are asked to display prominently "This product uses data from the NVD API but is not endorsed or certified by the NVD." The NVD name may identify the source but not imply endorsement. The app footer shows this notice whenever the manifest lists NVD data.
+- Limits: public rate limit is 5 requests per rolling 30 seconds without an API key (50 with a key); NVD recommends sleeping 6 seconds between requests, using the default `resultsPerPage`, and automated incremental updates no more than once every two hours using `lastModStartDate`/`lastModEndDate`. We use no API key (it would be a secret) and one request per run for the KEV set, with a 6 s pause between pages and 35 s back-off on 403 (NVD's rate-limit response).
+- Not read from the docs: maximum `resultsPerPage` and maximum date range per request (the pipeline uses the defaults, so it does not depend on them).
+- Fields used: id, published, lastModified, vulnStatus, descriptions (en), metrics (CVSS 3.1/3.0/4.0/2.0 and CISA SSVC), weaknesses (CWE), configurations (vulnerable CPE matches, capped at 150 per CVE, 46 CVEs capped), references (deduplicated, tags merged), cveTags. Headline CVSS: NVD Primary first, then 3.1, 3.0, 4.0, 2.0.
+- Scope decision: only KEV CVEs for now (ADR 0006). Pipeline: `sources/nvd.py`.
+
 ## Not yet verified or implemented
 | Source | Use | State |
 |---|---|---|
-| CVE.org / CVE Services, NVD API 2.0 | base records, CVSS, CWE, CPE | unverified, next |
 | OSV.dev, GitHub Advisory Database | package ranges, fixed versions | unverified |
 | GitHub repository search | PoC signal (rate-limited, optional) | unverified |
 | CIRCL cve.circl.lu | optional extra; sole source of the legacy apps | unverified |

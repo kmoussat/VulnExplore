@@ -4,7 +4,8 @@
 | 0 | Repo, Angular + Clarity + PWA scaffold, warm theme, CI, docs, Firebase plan | done (scaffold) |
 | 0b | Firebase project, preview channel, first deploy, data-source terms check (DEFERRED: after Phases 1-2 run locally, see LOCAL_DEVELOPMENT.md) | after local MVP |
 | 1a | Pipeline: KEV + EPSS ingest, validation, static data layout, contract tests | done (2026-12-17), see docs/DATA_LAYOUT.md |
-| 1b | Pipeline: CVE.org/NVD base records, then OSV | planned |
+| 1b | Pipeline: NVD records for the KEV CVEs (CVSS, CWE, CPE, SSVC, references) | done (2026-12-17) |
+| 1c | Pipeline: NVD for all CVEs (needs bucketed v2 layout and incremental updates), then OSV | planned |
 | 2a | Web: KEV + EPSS table (search, filters, sort, expandable details, light/dark tokens), reads local data | done (2026-12-17) |
 | 2b | Web: CVE page with combined risk view (needs NVD data), theme toggle, offline, a11y pass | planned |
 | 3 | "My stack": local inventory, SBOM upload, OSV matching, ranked view, push/RSS | planned |

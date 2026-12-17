@@ -1,0 +1,5 @@
+# ADR 0006: NVD enrichment limited to KEV CVEs for now
+Status: accepted (2026-12-17)
+Context: NVD has about 300,000 CVEs. The public rate limit is 5 requests per 30 seconds and responses are large; a full copy means many 6-second-spaced requests plus hours of incremental maintenance, and about 100x the data we publish today.
+Decision: use `hasKev` to fetch only the CVEs that CISA lists as exploited (one request). Publish them as `nvd/<year>.json` shards. The web app treats NVD data as optional enrichment and degrades to KEV + EPSS if it is missing.
+Consequences: the table and CVE details are fully enriched for the vulnerabilities that matter most. A general CVE search and "my stack" matching across all CVEs need full NVD (or CVE.org/OSV) data, which requires a bucketed v2 layout, incremental updates by last-modified range (at most every two hours per NVD guidance) and a size measurement against Firebase limits before we commit. No API key is used, so nothing secret enters the pipeline.

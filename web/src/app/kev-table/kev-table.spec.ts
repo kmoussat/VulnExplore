@@ -18,7 +18,8 @@ globalThis.ResizeObserver ??= class {
 
 const row = (cve: string, over: Partial<KevRow>): KevRow => ({
   cve, vendor: 'Acme', product: 'Widget', name: 'Widget flaw', desc: 'd', added: '2024-01-01', due: null,
-  ransomware: 'unknown', forensic_triage: null, cwes: [], refs: [], epss: 0.5, percentile: 0.9, epssSort: 0.5, ransomwareKnown: false, ...over,
+  ransomware: 'unknown', forensic_triage: null, cwes: [], refs: [], epss: 0.5, percentile: 0.9, epssSort: 0.5, ransomwareKnown: false,
+  nvd: null, cvssBest: null, cvssSort: -1, allCwes: over.cwes ?? [], allRefs: [], ...over,
 });
 
 function setup(rows: KevRow[]) {
@@ -77,6 +78,19 @@ describe('KevTable', () => {
     expect(f(0.0004)).toBe('<0.1%');
     expect(f(0)).toBe('0.0%');
     expect(f(0.1234)).toBe('12.3%');
+  });
+
+  it('searches NVD-provided CWEs too', () => {
+    const extra = row('CVE-2020-0009', { allCwes: ['CWE-79'] });
+    const { cmp } = setup([...rows, extra]);
+    cmp['query'].set('cwe-79');
+    expect(cmp['filtered']().map((r: KevRow) => r.cve)).toEqual(['CVE-2020-0009']);
+  });
+
+  it('labels severities', () => {
+    const { cmp } = setup(rows);
+    expect(cmp['sevLabel']('critical')).toBe('Critical');
+    expect(cmp['sevLabel'](null)).toBe('Unrated');
   });
 
   it('renders the table and an error banner when loading fails', () => {
