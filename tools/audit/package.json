@@ -7,7 +7,8 @@
   "scripts": {
     "serve": "node serve-fb.mjs ../../web/dist/web/browser ../../firebase.json 4300",
     "check": "node prod-check.mjs",
-    "a11y": "node a11y.mjs"
+    "a11y": "node a11y.mjs",
+    "colours": "node colours.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

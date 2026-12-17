@@ -1,0 +1,48 @@
+// Fails if any rendered colour (text, background, border, outline) is blue-ish (hue 165-285, saturation > 8%) on the list, detail and my-stack pages, in both themes.
+import { chromium } from 'playwright-core';
+const BASE = process.env.BASE ?? 'http://localhost:4300';
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: 'block' });
+const p = await ctx.newPage();
+function scan() {
+  const toHsl = (css) => {
+    const m = css.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?\)/); if (!m) return null;
+    const [r, g, bl] = [m[1], m[2], m[3]].map(Number).map(v => v / 255); const a = m[4] === undefined ? 1 : Number(m[4]); if (a < 0.05) return null;
+    const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn, l = (mx + mn) / 2;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    let h = 0; if (d) { if (mx === r) h = ((g - bl) / d) % 6; else if (mx === g) h = (bl - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return { h, s, l };
+  };
+  const bad = new Map();
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) continue;
+    for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor']) {
+      if (prop.startsWith('border') && parseFloat(cs[prop.replace('Color', 'Width')]) === 0) continue;
+      if (prop === 'outlineColor' && cs.outlineStyle === 'none') continue;
+      const v = cs[prop]; const c = toHsl(v); if (!c) continue;
+      if (c.s > 0.08 && c.h >= 165 && c.h <= 285) {
+        const key = prop + ' ' + v; const sel = el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+        const e = bad.get(key) ?? { n: 0, sel }; e.n++; bad.set(key, e);
+      }
+    }
+  }
+  return [...bad.entries()].map(([k, v]) => `${v.n}x ${k}  e.g. ${v.sel}`);
+}
+const report = {};
+async function run(name, mode) {
+  await p.evaluate((m) => { if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, mode);
+  await p.waitForTimeout(300); report[`${name}-${mode}`] = await p.evaluate(scan);
+}
+for (const mode of ['light', 'dark']) {
+  await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.locator('.datagrid-expandable-caret-button').first().click(); await p.waitForTimeout(300);
+  await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
+  await p.goto(BASE + '/cve/CVE-2018-13379'); await p.waitForSelector('.ve-signals'); await run('detail', mode);
+  await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', 'fortios'); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
+  await p.evaluate(() => localStorage.clear());
+}
+const total = Object.values(report).reduce((n, v) => n + v.length, 0);
+for (const [k, v] of Object.entries(report)) { console.log('##', k, v.length); v.slice(0, 14).forEach(x => console.log('  ', x)); }
+console.log('TOTAL distinct blue-ish uses:', total);
+await b.close();
+if (total > 0) { console.error('Blue-ish colours found: the product palette is warm (brown/orange/yellow). See web/src/theme.scss.'); process.exit(1); }

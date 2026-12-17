@@ -6,6 +6,25 @@
  *   dark:  orange-300 #FFA352 on #1E1612 9.00, yellow-300 #FFD04D on #1E1612 12.20, muted #D9C7BB on #1E1612 (see ADR 0003)
  */
 :root {
+  /*
+   * Clarity's neutral ("construction") scale is blue-grey (hue 198). The product palette is warm, so the whole
+   * scale is re-hued to brown at the same lightness steps, which keeps Clarity's contrast relationships.
+   * Text, borders, table headers and row backgrounds all derive from it.
+   */
+  --cds-global-color-construction-25: hsl(30deg 24% 99%);
+  --cds-global-color-construction-50: hsl(30deg 24% 96%);
+  --cds-global-color-construction-100: hsl(30deg 20% 91%);
+  --cds-global-color-construction-200: hsl(30deg 14% 82%);
+  --cds-global-color-construction-300: hsl(30deg 10% 71%);
+  --cds-global-color-construction-400: hsl(30deg 9% 56%);
+  --cds-global-color-construction-500: hsl(30deg 10% 46%);
+  --cds-global-color-construction-600: hsl(30deg 14% 36%);
+  --cds-global-color-construction-700: hsl(30deg 19% 28%);
+  --cds-global-color-construction-800: hsl(30deg 23% 23%);
+  --cds-global-color-construction-900: hsl(30deg 24% 18%);
+  --cds-global-color-construction-1000: hsl(30deg 24% 15%);
+  --cds-global-color-construction-1100: hsl(30deg 24% 13%);
+
   --ve-brown-900: #3e2723;
   --ve-brown-700: #5d4037;
   --ve-orange-700: #a84300;
@@ -21,6 +40,13 @@
   --ve-error-text: #b3261e; /* 6.36:1 on cream #FFF8EC */
 
   --cds-alias-primary: var(--ve-orange-700);
+  /* links, focus ring and info colour: no Clarity blue anywhere */
+  --cds-alias-typography-link-color: var(--ve-orange-800);
+  --cds-alias-typography-link-color-hover: var(--ve-orange-900);
+  --cds-alias-typography-link-color-visited: var(--ve-brown-700);
+  --cds-alias-object-interaction-outline: var(--ve-orange-700) solid 2px;
+  --cds-alias-object-interaction-outline-webkit: 2px solid var(--ve-orange-700);
+  --cds-alias-status-info: var(--ve-brown-700);
   --cds-alias-object-interaction-primary-hover: var(--ve-orange-800);
   --cds-alias-object-interaction-primary-active: var(--ve-orange-900);
   --cds-alias-object-app-background: var(--ve-cream);
@@ -37,6 +63,14 @@
   --ve-error-text: #ff9c8f;
 
   --cds-alias-primary: var(--ve-orange-300);
+  --cds-alias-object-interaction-primary-hover: var(--ve-yellow-300);
+  --cds-alias-object-interaction-primary-active: var(--ve-yellow-300);
+  --cds-alias-typography-link-color: var(--ve-orange-300);
+  --cds-alias-typography-link-color-hover: var(--ve-yellow-300);
+  --cds-alias-typography-link-color-visited: #d9c7bb;
+  --cds-alias-object-interaction-outline: var(--ve-yellow-300) solid 2px;
+  --cds-alias-object-interaction-outline-webkit: 2px solid var(--ve-yellow-300);
+  --cds-alias-status-info: #d9c7bb;
   --cds-alias-object-app-background: var(--ve-bg);
 }
 
@@ -147,4 +181,12 @@
     padding: 0.25rem 0.4rem;
     font-size: 0.7rem;
   }
+}
+
+/* Keyboard focus ring in theme colours (the browser default is the system accent blue). */
+:focus-visible {
+  outline-color: var(--ve-accent);
+}
+.ve-header :focus-visible {
+  outline-color: var(--ve-yellow-500);
 }
