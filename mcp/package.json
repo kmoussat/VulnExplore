@@ -1,0 +1,20 @@
+{
+  "name": "vulnexplore-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local, read-only MCP server over the VulnExplore data files (known exploited vulnerabilities, EPSS, NVD)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "vulnexplore-mcp": "dist/server.mjs" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs",
+    "test": "npm run typecheck && esbuild src/*.test.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist-test --out-extension:.js=.mjs && npm run build && node --test dist-test/",
+    "start": "node dist/server.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "esbuild": "^0.25.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -3,21 +3,11 @@ import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { ImportError, MAX_FILE_BYTES, parseInventory } from '../inventory/import';
-import { Match, buildIndex, matchItem, norm, rankMatches } from '../inventory/match';
+import { buildIndex, norm } from '../inventory/match';
+import { ResultRow, checkInventory, itemLabel } from '../inventory/results';
 import { downloadText, toCsv } from '../shared/csv';
 import { today } from '../shared/dates';
 import { cpeToRow, fmtScore, sevLabel } from '../shared/format';
-
-export interface ResultRow {
-  match: Match;
-  /** every inventory item that this CVE matched (usually one) */
-  items: string[];
-  status: 'affected' | 'possible';
-  /** every contributing item had no vendor, so only the product name was compared */
-  nameOnly: boolean;
-  /** every contributing match needed a simplified product name (log4j-core -> log4j) */
-  similar: boolean;
-}
 
 @Component({
   selector: 'app-my-stack',
@@ -50,24 +40,7 @@ export class MyStack implements OnInit {
     return [...new Set((v ? all.filter((p) => norm(p.vendor) === v) : all).map((p) => p.product))];
   });
 
-  protected readonly results = computed<ResultRow[]>(() => {
-    const index = this.index();
-    const byCve = new Map<string, ResultRow>();
-    const ranked = rankMatches(this.inventory.items().flatMap((item) => matchItem(item, index)));
-    for (const m of ranked) {
-      const label = this.itemLabel(m.item.vendor, m.item.product, m.item.version);
-      const existing = byCve.get(m.row.cve);
-      if (!existing) {
-        byCve.set(m.row.cve, { match: m, items: [label], status: m.status, nameOnly: m.nameOnly, similar: m.via === 'similar' });
-      } else {
-        if (!existing.items.includes(label)) existing.items.push(label);
-        if (m.status === 'affected') existing.status = 'affected';
-        if (!m.nameOnly) existing.nameOnly = false;
-        if (m.via === 'exact') existing.similar = false;
-      }
-    }
-    return [...byCve.values()];
-  });
+  protected readonly results = computed<ResultRow[]>(() => checkInventory(this.inventory.items(), this.index()));
 
   protected readonly counts = computed(() => {
     const r = this.results();
@@ -98,9 +71,7 @@ export class MyStack implements OnInit {
     }
   }
 
-  protected itemLabel(vendor: string, product: string, version: string): string {
-    return [vendor, product, version].filter(Boolean).join(' ');
-  }
+  protected readonly itemLabel = itemLabel;
 
   protected versions(r: ResultRow): string {
     return cpeToRow(r.match.evidence)?.versions ?? '';

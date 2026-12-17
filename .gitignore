@@ -15,3 +15,7 @@ tools/audit/node_modules/
 ml/cache/
 ml/.venv/
 ml/out/
+mcp/node_modules/
+mcp/dist/
+mcp/dist-test/
+pipeline/.venv/

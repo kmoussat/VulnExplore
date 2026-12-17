@@ -15,6 +15,8 @@ Vulnerability data: CISA KEV (CC0); FIRST EPSS (free, attribution requested: EPS
 - **New since your last visit, deadlines, shareable filters, CSV export** on the table; an Atom feed of new additions once a site URL is configured.
 - Light, dark and system themes; installable PWA that works offline with the last data it loaded.
 
+- **For developers and AI assistants:** a documented static data API with JSON Schemas ([docs/API.md](docs/API.md)) and a local read-only MCP server ([mcp/](mcp/README.md)).
+
 ## How it works
 - `pipeline/`: scheduled Python jobs ingest public vulnerability sources (CISA KEV, FIRST EPSS and NIST NVD so far) and publish static, versioned data files ([layout](docs/DATA_LAYOUT.md)).
 - `web/`: Angular + [Clarity Design System](https://clarity.design) progressive web app that searches and ranks that data in the browser.

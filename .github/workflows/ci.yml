@@ -48,3 +48,16 @@ jobs:
             --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json \
             --min-kev 1 --min-epss 1 --site-url https://example.invalid
           python validate_schemas.py "$RUNNER_TEMP/v1"
+  mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+        working-directory: mcp
+      - run: npm test
+        working-directory: mcp
