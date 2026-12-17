@@ -9,3 +9,5 @@ __pycache__/
 .venv/
 data-out/
 .DS_Store
+web/public/data/
+pipeline/.cache/

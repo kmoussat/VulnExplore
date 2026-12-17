@@ -12,7 +12,7 @@ Status: early scaffold. Nothing is deployed yet. See [docs/ROADMAP.md](docs/ROAD
 - Hosting: Firebase Hosting (static). See [docs/FIREBASE_HOSTING_PLAN.md](docs/FIREBASE_HOSTING_PLAN.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Develop
-Requires Node 20.19+ (or 22.12+/24+) and npm.
+Local-first: see [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). Requires Node 20.19+ (or 22.12+/24+) and npm.
 ```
 cd web
 npm install

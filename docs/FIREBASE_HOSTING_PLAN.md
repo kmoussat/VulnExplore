@@ -1,6 +1,6 @@
 # Firebase Hosting plan
 
-Status: plan and config only. No Firebase project exists yet and nothing has been deployed.
+Status: plan and config only; deployment is deferred until the product works locally (docs/LOCAL_DEVELOPMENT.md). No Firebase project exists yet and nothing has been deployed.
 Items marked UNVERIFIED must be checked against current Firebase documentation before we rely on them.
 
 ## Why Firebase Hosting
