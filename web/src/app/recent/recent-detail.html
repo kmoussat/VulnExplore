@@ -117,7 +117,21 @@
           }
         </ul>
       } @else {
-        <p class="ve-muted">No weakness (CWE) listed yet.</p>
+        @if (r.inf?.cwe; as ic) {
+          <div class="ve-inferred">
+            <p class="ve-est-notice">Estimated weakness type (model, not official)</p>
+            <ul class="ve-plain">
+              @for (t of ic.top; track t.id) {
+                <li><a [href]="cweUrl(t.id)" target="_blank" rel="noopener noreferrer">{{ cweLabel(t.id) }}</a> <span class="ve-muted">{{ pct(t.p) }}</span></li>
+              }
+            </ul>
+            <p class="ve-muted">Chance that the first one is among the weaknesses NVD or the CNA will list: {{ pct(ic.conf) }} (calibrated on recent CVEs).
+              @if (ic.why?.length) { Terms that pointed to it: {{ ic.why!.join(', ') }}. }
+              {{ inferredNotice() }}</p>
+          </div>
+        } @else {
+          <p class="ve-muted">No weakness (CWE) listed yet.</p>
+        }
       }
 
       <h2>Affected products</h2>
@@ -127,7 +141,24 @@
         </ul>
         <p class="ve-muted">Vendor and product names from NVD configurations. See NVD for versions.</p>
       } @else {
-        <p class="ve-muted">NVD has not listed affected products yet.</p>
+        @if (r.inf?.affected?.length) {
+          <div class="ve-inferred">
+            <p class="ve-est-notice">Read from the description (extracted, unverified)</p>
+            <div class="ve-scroll" role="region" tabindex="0" aria-label="Extracted affected products table">
+              <table class="table table-compact">
+                <thead><tr><th>Vendor</th><th>Product</th><th>Versions</th></tr></thead>
+                <tbody>
+                  @for (g of groupAffected(r.inf!.affected!); track g.vendor + g.product) {
+                    <tr><td>{{ g.vendor }}</td><td>{{ g.product }}</td><td>{{ g.versions.join('; ') }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="ve-muted">{{ inferredNotice() }}</p>
+          </div>
+        } @else {
+          <p class="ve-muted">NVD has not listed affected products yet.</p>
+        }
       }
 
       <h2>References</h2>

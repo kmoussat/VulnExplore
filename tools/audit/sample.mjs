@@ -23,5 +23,11 @@ export async function sample(base) {
     const { days } = await get('estimates/index.json');
     estimated = Object.keys(await get(`estimates/${days[0].date}.json`)).sort()[0] ?? '';
   } catch { /* estimates are optional */ }
-  return { cve, vendor, product, fresh, estimated, rows: Object.keys(items).length };
+  let inferred = '';
+  try {
+    const { days } = await get('inferred/index.json');
+    const day = await get(`inferred/${days[0].date}.json`);
+    inferred = Object.keys(day).sort().find((k) => day[k].cwe && day[k].affected) ?? Object.keys(day).sort()[0] ?? '';
+  } catch { /* inferred data is optional */ }
+  return { cve, vendor, product, fresh, estimated, inferred, rows: Object.keys(items).length };
 }

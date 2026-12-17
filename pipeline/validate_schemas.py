@@ -49,6 +49,13 @@ def main(argv) -> int:
         for f in sorted(est_dir.glob("2*.json")):
             check(f"estimates/{f.name}", json.loads(f.read_text()), "estimates-day.schema.json", problems)
             n += 1
+    inf_dir = root / "inferred"
+    if inf_dir.exists():
+        check("inferred/index.json", json.loads((inf_dir / "index.json").read_text()), "inferred-index.schema.json", problems)
+        n += 1
+        for f in sorted(inf_dir.glob("2*.json")):
+            check(f"inferred/{f.name}", json.loads(f.read_text()), "inferred-day.schema.json", problems)
+            n += 1
     # the manifest must describe exactly the files present
     listed = set(manifest["files"])
     present = {str(p.relative_to(root)) for p in root.rglob("*.json") if p.name != "manifest.json"} | ({"feed.xml"} if (root / "feed.xml").exists() else set())

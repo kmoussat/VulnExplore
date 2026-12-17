@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { EstimateIndex, EstimateShard, FreshIndex, FreshShard } from './models';
+import { EstimateIndex, EstimateShard, FreshIndex, FreshShard, InferredIndex, InferredShard } from './models';
 import { RecentRow, toRecentRow } from '../recent/recent-model';
 
 export type FreshState = { status: 'idle' | 'loading' | 'ready' | 'unavailable' } | { status: 'error'; message: string };
@@ -28,6 +28,8 @@ export class FreshService {
   /** model card and notice of the estimates, when the data set has any */
   readonly estimateInfo = signal<EstimateIndex | null>(null);
   private estimateDays = new Set<string>();
+  readonly inferredInfo = signal<InferredIndex | null>(null);
+  private inferredDays = new Set<string>();
 
   find(cve: string): RecentRow | undefined {
     return this.rows().find((r) => r.cve === cve);
@@ -46,7 +48,15 @@ export class FreshService {
         console.warn('Estimates unavailable for', date, err);
       }
     }
-    this.shards.update((s) => ({ ...s, [date]: Object.entries(body).map(([cve, rec]) => toRecentRow(cve, rec, est[cve] ?? null)) }));
+    let inf: InferredShard = {};
+    if (this.inferredDays.has(date)) {
+      try {
+        inf = (await getJson<InferredShard>(`inferred/${date}.json`)).body ?? {};
+      } catch (err) {
+        console.warn('Inferred data unavailable for', date, err);
+      }
+    }
+    this.shards.update((s) => ({ ...s, [date]: Object.entries(body).map(([cve, rec]) => toRecentRow(cve, rec, est[cve] ?? null, inf[cve] ?? null)) }));
   }
 
   async load(): Promise<void> {
@@ -67,6 +77,15 @@ export class FreshService {
         }
       } catch (err) {
         console.warn('Estimates unavailable:', err);
+      }
+      try {
+        const inf = (await getJson<InferredIndex>('inferred/index.json')).body;
+        if (inf) {
+          this.inferredInfo.set(inf);
+          this.inferredDays = new Set(inf.days.map((d) => d.date));
+        }
+      } catch (err) {
+        console.warn('Inferred data unavailable:', err);
       }
       this.index.set(body.days);
       await Promise.all(body.days.slice(0, INITIAL_DAYS).map((d) => this.loadDay(d.date)));

@@ -134,3 +134,50 @@ class BuildEstimates(unittest.TestCase):
 
     def test_reference_hosts_are_extracted_safely(self):
         self.assertEqual(self.estimate._hosts(["https://A.example/x", "https://a.example/y", "not a url", "javascript:alert(1)", "http://[bad"]), ["a.example"])
+
+
+class BuildInferred(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import cwe_model
+        import estimate
+        cls.cm, cls.estimate = cwe_model, estimate
+        cwe_model.MIN_CLASS = 3
+        rows = []
+        for i in range(60):
+            if i % 2:
+                rows.append({"desc": f"Cross-site scripting allows script injection in the web page of product{i % 5}", "cwes": ["CWE-79"], "hosts": ["a.example"], "pub": "2024-01-01"})
+            else:
+                rows.append({"desc": f"SQL injection in the query parameter lets an attacker run database commands in tool{i % 5}", "cwes": ["CWE-89"], "hosts": ["b.example"], "pub": "2024-01-01"})
+        cls.model = cwe_model.fit(rows, "t", C=10, max_iter=50)
+        cls.model.min_conf = 0.0
+        cls.dictionary = {"chrome": {"vendor": "google", "product": "chrome", "precision": 0.95}, "access": {"vendor": "ms", "product": "access", "precision": 0.2}}
+
+    def rec(self, desc, **kw):
+        return {"state": "none", "desc": desc, "cwes": [], "products": [], "refs": ["https://a.example/x"], "published": "2026-12-16T00:00:00.000", **kw}
+
+    def test_cwe_only_for_cves_that_list_none(self):
+        fresh = {"CVE-2026-1": self.rec("Cross-site scripting allows script injection in the web page"),
+                 "CVE-2026-2": self.rec("Cross-site scripting allows script injection in the web page", cwes=["CWE-20"]),
+                 "CVE-2026-3": self.rec("Cross-site scripting allows script injection in the web page", cwes=["NVD-CWE-noinfo"])}
+        out, stats = self.estimate.build_inferred(self.model, None, fresh)
+        self.assertEqual(sorted(out), ["CVE-2026-1", "CVE-2026-3"])  # a placeholder is not a real CWE
+        self.assertEqual(out["CVE-2026-1"]["cwe"]["top"][0]["id"], "CWE-79")
+        self.assertEqual(stats, {"cwe": 2, "affected": 0})
+
+    def test_low_confidence_cwe_is_withheld(self):
+        self.model.min_conf = 1.01
+        try:
+            out, _ = self.estimate.build_inferred(self.model, None, {"CVE-2026-1": self.rec("Cross-site scripting allows script injection")})
+        finally:
+            self.model.min_conf = 0.0
+        self.assertEqual(out, {})
+
+    def test_affected_only_when_nvd_lists_no_products_and_only_for_precise_names(self):
+        fresh = {"CVE-2026-1": self.rec("Google Chrome prior to 157.0.1 allowed a remote attacker"),
+                 "CVE-2026-2": self.rec("Google Chrome prior to 157.0.1 allowed a remote attacker", products=["google:chrome"]),
+                 "CVE-2026-3": self.rec("Remote access before 3.0 is possible")}
+        out, stats = self.estimate.build_inferred(None, self.dictionary, fresh)
+        self.assertEqual(list(out), ["CVE-2026-1"])
+        self.assertEqual(out["CVE-2026-1"]["affected"], [{"vendor": "google", "product": "chrome", "op": "lt", "version": "157.0.1"}])
+        self.assertEqual(stats, {"cwe": 0, "affected": 1})

@@ -5,7 +5,7 @@ import { RecentDetail } from './recent-detail';
 import { FreshService } from '../data/fresh.service';
 import { DataService } from '../data/data.service';
 import { Cvss, FreshRecord } from '../data/models';
-import { countStates, filterRecent, pickScore, toRecentRow } from './recent-model';
+import { countStates, filterRecent, groupAffected, pickScore, toRecentRow, versionPhrase } from './recent-model';
 
 // jsdom has no ResizeObserver/IntersectionObserver, which the Clarity datagrid constructs.
 globalThis.IntersectionObserver ??= class {
@@ -253,5 +253,70 @@ describe('Estimates', () => {
     expect(svc.state().status).toBe('ready');
     expect(svc.rows().length).toBe(4);
     expect(svc.rows().every((r) => r.est === null)).toBe(true);
+  });
+});
+
+const infIndex = { models: { cwe: { version: 'cwe-test', min_conf: 0.6 } }, notice: 'Inferred, not official: test notice.', generated_at: 'x', days: [{ date: '2026-12-16', count: 1, bytes: 1 }] };
+const inferred = { 'CVE-2026-0003': { cwe: { conf: 0.88, top: [{ id: 'CWE-79', p: 0.9 }, { id: 'CWE-352', p: 0.05 }], why: ['script'] }, affected: [{ vendor: 'google', product: 'chrome', op: 'lt', version: '157.0.1' }, { vendor: 'google', product: 'chrome', op: 'ge', version: '150.0' }] } };
+
+describe('Inferred data', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('formats version bounds and groups them by product', () => {
+    expect(versionPhrase({ vendor: 'a', product: 'b', op: 'lt', version: '3.8.0' })).toBe('before 3.8.0');
+    expect(versionPhrase({ vendor: 'a', product: 'b', op: 'le', version: '2' })).toBe('up to and including 2');
+    const g = groupAffected(inferred['CVE-2026-0003'].affected as never);
+    expect(g.length).toBe(1);
+    expect(g[0].versions).toEqual(['before 157.0.1', 'from 150.0']);
+  });
+
+  it('the detail page shows an estimated CWE and extracted products, each labelled', async () => {
+    mockFetch({ 'inferred/index.json': infIndex, 'inferred/2026-12-16.json': inferred, 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15 });
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const data = TestBed.inject(DataService);
+    data.rows.set([]);
+    data.state.set({ status: 'ready' });
+    await TestBed.inject(FreshService).load();
+    const f = TestBed.createComponent(RecentDetail);
+    f.componentRef.setInput('id', 'CVE-2026-0003');
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const text = el.textContent ?? '';
+    expect(text).toContain('Estimated weakness type (model, not official)');
+    expect(text).toContain('CWE-79 Cross-site Scripting');
+    expect(text).toContain('88%');
+    expect(text).toContain('Read from the description (extracted, unverified)');
+    expect(text).toContain('before 157.0.1; from 150.0');
+    expect(text).toContain('test notice');
+    expect(el.querySelector('a[href="https://cwe.mitre.org/data/definitions/79.html"]')).toBeTruthy();
+  });
+
+  it('never overrides a CWE or products that NVD already lists', async () => {
+    const withOfficial = { ...day16, 'CVE-2026-0003': { ...day16['CVE-2026-0003'], cwes: ['CWE-20'], products: ['acme:widget'] } };
+    mockFetch({ 'inferred/index.json': infIndex, 'inferred/2026-12-16.json': inferred, 'fresh/index.json': index, 'fresh/2026-12-16.json': withOfficial, 'fresh/2026-12-15.json': day15 });
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const data = TestBed.inject(DataService);
+    data.rows.set([]);
+    data.state.set({ status: 'ready' });
+    await TestBed.inject(FreshService).load();
+    const f = TestBed.createComponent(RecentDetail);
+    f.componentRef.setInput('id', 'CVE-2026-0003');
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const text = (f.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('acme:widget');
+    expect(text).not.toContain('Estimated weakness type');
+    expect(text).not.toContain('extracted, unverified');
+  });
+
+  it('works without inferred files', async () => {
+    mockFetch({ 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15 });
+    const svc = TestBed.inject(FreshService);
+    await svc.load();
+    expect(svc.inferredInfo()).toBeNull();
+    expect(svc.rows().every((r) => r.inf === null)).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { V3_GROUPS } from '../cvss/v3';
-import { Cvss, Estimate, FreshRecord } from '../data/models';
+import { AffectedItem, Cvss, Estimate, FreshRecord, Inferred } from '../data/models';
 
 export type ScoreState = FreshRecord['state'];
 
@@ -15,6 +15,8 @@ export interface RecentRow {
   state: ScoreState;
   /** model estimate; only ever set for unscored CVEs, and never mixed into the official score columns */
   est: Estimate | null;
+  /** inferred CWE and/or affected products; never replaces what NVD or the CNA published */
+  inf: Inferred | null;
 }
 
 /** The score to show for a CVSS major version: NVD's own (Primary) first, then the first from any other source. */
@@ -23,10 +25,10 @@ export function pickScore(cvss: Cvss[], versions: string[]): Cvss | null {
   return list.find((c) => c.type === 'Primary') ?? list[0] ?? null;
 }
 
-export function toRecentRow(cve: string, rec: FreshRecord, est: Estimate | null = null): RecentRow {
+export function toRecentRow(cve: string, rec: FreshRecord, est: Estimate | null = null, inf: Inferred | null = null): RecentRow {
   const v3 = pickScore(rec.cvss, ['3.1', '3.0']);
   const v4 = pickScore(rec.cvss, ['4.0']);
-  return { cve, rec, day: rec.published.slice(0, 10), v3, v4, v3Sort: v3?.score ?? -1, v4Sort: v4?.score ?? -1, state: rec.state, est: rec.state === 'none' ? est : null };
+  return { cve, rec, day: rec.published.slice(0, 10), v3, v4, v3Sort: v3?.score ?? -1, v4Sort: v4?.score ?? -1, state: rec.state, est: rec.state === 'none' ? est : null, inf };
 }
 
 export const STATE_LABEL: Record<ScoreState, string> = {
@@ -72,4 +74,24 @@ export function bandLabel(band: string): string {
 
 export function pct(p: number): string {
   return `${Math.round(p * 100)}%`;
+}
+
+const OP_TEXT: Record<AffectedItem['op'], string> = { lt: 'before', le: 'up to and including', ge: 'from', gt: 'after', eq: 'version' };
+
+/** "before 3.8.0": the version phrase of one extracted bound. */
+export function versionPhrase(i: AffectedItem): string {
+  return `${OP_TEXT[i.op]} ${i.version}`;
+}
+
+/** Group bounds by product for display: one row per product with all its version phrases. */
+export function groupAffected(items: AffectedItem[]): { vendor: string; product: string; versions: string[] }[] {
+  const map = new Map<string, { vendor: string; product: string; versions: string[] }>();
+  for (const i of items) {
+    const key = `${i.vendor}:${i.product}`;
+    const g = map.get(key) ?? { vendor: i.vendor, product: i.product, versions: [] };
+    const p = versionPhrase(i);
+    if (!g.versions.includes(p)) g.versions.push(p);
+    map.set(key, g);
+  }
+  return [...map.values()];
 }

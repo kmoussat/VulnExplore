@@ -5,7 +5,8 @@ import { CalculatorService } from '../cvss/calculator.service';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
-import { METRIC_ORDER, STATE_LABEL, bandLabel, metricText, pct } from './recent-model';
+import { cweLabel } from '../shared/cwe-names';
+import { METRIC_ORDER, STATE_LABEL, bandLabel, groupAffected, metricText, pct } from './recent-model';
 
 @Component({
   selector: 'app-recent-detail',
@@ -23,6 +24,8 @@ export class RecentDetail implements OnInit {
   protected readonly STATE_LABEL = STATE_LABEL;
   protected readonly bandLabel = bandLabel;
   protected readonly pct = pct;
+  protected readonly cweLabel = cweLabel;
+  protected readonly groupAffected = groupAffected;
   protected readonly metricText = metricText;
   protected readonly metricOrder = METRIC_ORDER;
 
@@ -44,6 +47,10 @@ export class RecentDetail implements OnInit {
 
   protected bandEntries(e: { bands: Record<string, number> }): [string, number][] {
     return Object.entries(e.bands).sort((a, b) => b[1] - a[1]);
+  }
+
+  protected inferredNotice(): string {
+    return this.fresh.inferredInfo()?.notice ?? '';
   }
 
   protected errorMessage(): string {

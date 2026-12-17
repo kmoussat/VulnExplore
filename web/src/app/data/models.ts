@@ -126,3 +126,25 @@ export interface EstimateIndex {
   /** how earlier published estimates fared against the official scores that came later (present once 20 are graded) */
   track_record?: { graded: number; pending?: number; band_correct: number; within_one: number; mean_score_error?: number; first_graded?: string; last_graded?: string };
 }
+
+/** Inferred, not official: a model-estimated CWE and/or products and versions read from the description (inferred/<day>.json). */
+export interface AffectedItem {
+  vendor: string;
+  product: string;
+  op: 'lt' | 'le' | 'ge' | 'gt' | 'eq';
+  version: string;
+}
+export interface Inferred {
+  cwe?: { conf: number; top: { id: string; p: number }[]; why?: string[] };
+  affected?: AffectedItem[];
+}
+export type InferredShard = Record<string, Inferred>;
+export interface InferredIndex {
+  models: {
+    cwe?: { version: string; min_conf: number; evaluation?: { top1?: number; top3?: number; published?: { coverage_of_all_test_cves?: number; top1_right?: number } } };
+    affected?: { version?: string; evaluation?: { product_precision?: number; version_exact?: number; version_any_bound?: number } };
+  };
+  notice: string;
+  generated_at: string;
+  days: { date: string; count: number; bytes: number }[];
+}

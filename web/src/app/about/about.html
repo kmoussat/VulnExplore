@@ -64,7 +64,15 @@
   <li><strong>The listed reasons are cues, not causes.</strong> They are the terms that pushed the model toward each value.
     The eight metrics are estimated separately and treated as independent, which is a simplification.</li>
 </ul>
-<p>Details: <a href="https://github.com/kmoussat/VulnExplore/blob/main/docs/ml/ESTIMATED_SEVERITY_RESULTS.md" target="_blank" rel="noopener noreferrer">results and method</a>.</p>
+<p>
+  Two more gap-fillers sit on the detail page of a recent CVE, in the same dashed style. A <strong>weakness type (CWE)</strong>
+  estimate appears when no CWE is listed yet: a model's best guesses with their probabilities. <strong>Affected products and
+  versions</strong> appear when NVD lists none yet: they are read out of the description by patterns ("before 3.8.0"), so every version
+  shown is literally in the text, but the reading can still be incomplete or wrong. NVD's and the CNA's own data always wins.
+  In held-out tests, about 86% of the published CWE guesses were among the CWEs later listed (for 57% of CVEs), and 92% of the products
+  read from descriptions were products NVD also lists.
+</p>
+<p>Details: <a href="https://github.com/kmoussat/VulnExplore/blob/main/docs/ml/INFERENCE_CARD.md" target="_blank" rel="noopener noreferrer">weakness and product inference</a>, <a href="https://github.com/kmoussat/VulnExplore/blob/main/docs/ml/ESTIMATED_SEVERITY_RESULTS.md" target="_blank" rel="noopener noreferrer">results and method</a>.</p>
 
 <h2 id="stack">How "My stack" works and where it falls short</h2>
 <ul>

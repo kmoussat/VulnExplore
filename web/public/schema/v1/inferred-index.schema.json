@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/inferred-index.schema.json",
+  "title": "Index and model cards of the inferred data (v1)",
+  "type": "object",
+  "required": [
+    "models",
+    "notice",
+    "generated_at",
+    "days"
+  ],
+  "properties": {
+    "models": {
+      "type": "object",
+      "properties": {
+        "cwe": {
+          "type": "object",
+          "required": [
+            "version",
+            "min_conf"
+          ]
+        },
+        "affected": {
+          "type": "object"
+        }
+      }
+    },
+    "notice": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "count",
+          "bytes"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

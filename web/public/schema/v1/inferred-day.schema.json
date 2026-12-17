@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/inferred-day.schema.json",
+  "title": "Inferred weakness types and affected products, one publication day (v1)",
+  "description": "inferred/<YYYY-MM-DD>.json. NOT official data. cwe: statistical estimate for CVEs that list no CWE. affected: extracted from the description for CVEs for which NVD lists no products yet.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "cwe": {
+        "type": "object",
+        "required": [
+          "conf",
+          "top"
+        ],
+        "properties": {
+          "conf": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "calibrated chance that the first CWE is one NVD or the CNA lists"
+          },
+          "top": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "p"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^CWE-[0-9]+$"
+                },
+                "p": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "why": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "affected": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "required": [
+            "vendor",
+            "product",
+            "op",
+            "version"
+          ],
+          "properties": {
+            "vendor": {
+              "type": "string"
+            },
+            "product": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "lt",
+                "le",
+                "ge",
+                "gt",
+                "eq"
+              ],
+              "description": "lt: before, le: up to and including, ge: from, gt: after, eq: exactly"
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "description": "products and versions read from the description; every version appears in the text"
+      }
+    },
+    "minProperties": 1
+  }
+}

@@ -50,6 +50,9 @@ for (const mode of ['light', 'dark']) {
   if (SAMPLE.estimated) {
     await p.goto(BASE + '/recent/' + SAMPLE.estimated); await p.waitForSelector('.ve-estimate'); await run('recent-estimate', mode);
   }
+  if (SAMPLE.inferred) {
+    await p.goto(BASE + '/recent/' + SAMPLE.inferred); await p.waitForSelector('.ve-inferred'); await run('recent-inferred', mode);
+  }
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', SAMPLE.product); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
   await p.evaluate(() => localStorage.clear());
 }

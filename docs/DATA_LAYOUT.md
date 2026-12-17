@@ -34,3 +34,11 @@ Written by `ml/estimate.py` after the pipeline, only when a model is available. 
 - Only CVEs with `fresh` state `none` (no CVSS 3.x/4.0 score from anyone) and a calibrated confidence of at least `model.min_conf` appear. A CVE that later gets an official score disappears from the next build.
 - Manifest: `sources.estimates` (count, model, min_conf, notice) and `estimate_days`. Schemas: `estimates-index`, `estimates-day`.
 - Real run 2026-12-17: 218 estimates for 469 unscored CVEs (47%), about 200 kB.
+
+
+## Inferred data (`inferred/`, added 2026-12-18)
+Written by `ml/estimate.py`. NOT official. See docs/ml/INFERENCE_CARD.md.
+- `inferred/index.json`: `{models: {cwe, affected}, notice, generated_at, days: [{date, count, bytes}]}`. The `notice` must be shown wherever inferred data is.
+- `inferred/<YYYY-MM-DD>.json`: `{CVE: {cwe?: {conf, top: [{id, p}], why[]}, affected?: [{vendor, product, op, version}]}}`.
+- `cwe` appears only for CVEs that list no real CWE (a placeholder such as NVD-CWE-noinfo does not count) and only when the calibrated confidence is at least `models.cwe.min_conf`. `affected` appears only for CVEs for which NVD lists no products yet. Both disappear from the next build once the official data exists.
+- Manifest: `sources.inferred` and `inferred_days`. Schemas: `inferred-index`, `inferred-day`.

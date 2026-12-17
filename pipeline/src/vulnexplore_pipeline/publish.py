@@ -115,7 +115,7 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
     return manifest
 
 
-def add_files(out_dir: pathlib.Path, files: dict[str, bytes], sources: dict | None = None, extra: dict | None = None, replace_prefix: str | None = None) -> dict:
+def add_files(out_dir: pathlib.Path, files: dict[str, bytes], sources: dict | None = None, extra: dict | None = None, replace_prefix: str | tuple[str, ...] | None = None) -> dict:
     """Add (or replace) files in an already published data directory and update its manifest.
 
     For add-on steps that run after `build`, such as the severity estimates, which need a heavier toolchain than the
@@ -130,7 +130,7 @@ def add_files(out_dir: pathlib.Path, files: dict[str, bytes], sources: dict | No
         if name.startswith("/") or ".." in pathlib.PurePosixPath(name).parts or name == "manifest.json":
             raise ContractError(f"refusing to write {name!r}")
     if replace_prefix:
-        for name in [n for n in manifest["files"] if n.startswith(replace_prefix) and n not in files]:
+        for name in [n for n in manifest["files"] if n.startswith(replace_prefix if isinstance(replace_prefix, str) else tuple(replace_prefix)) and n not in files]:
             (out_dir / name).unlink(missing_ok=True)
             del manifest["files"][name]
     for name, blob in files.items():
