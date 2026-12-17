@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/fresh-index.schema.json",
+  "title": "Index of the recent-CVE window (v1)",
+  "description": "fresh/index.json, newest day first.",
+  "type": "object",
+  "required": [
+    "days"
+  ],
+  "properties": {
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "count",
+          "unscored",
+          "bytes"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unscored": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

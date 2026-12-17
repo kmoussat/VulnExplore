@@ -1,0 +1,1535 @@
+{
+ "resultsPerPage": 12,
+ "startIndex": 0,
+ "totalResults": 12,
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2026-12-17T21:12:32.060",
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2026-154488",
+    "sourceIdentifier": "7fefd608-56a6-419f-a002-fd8543c0710a",
+    "published": "2026-12-16T21:22:29.610",
+    "lastModified": "2026-12-16T21:22:29.610",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In containerd 2.2 before 2.2.10 and 2.3 before 2.3.7 on Linux, the CRI plugin leaks read-only mounts and pinned snapshots when restoring a container from a checkpoint image fails. Repeatedly creating containers from a checkpoint image with malformed metadata, or with a base image that cannot be pulled, can exhaust the host mount table and disk space. In Kubernetes this can prevent containerd and the kubelet from pulling images or starting new pods on the node. containerd 2.4 does not support restore through the CRI plugin and is not affected."
+     }
+    ],
+    "affected": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "affectedData": [
+       {
+        "vendor": "containerd",
+        "product": "containerd",
+        "defaultStatus": "unknown",
+        "collectionURL": "https://pkg.go.dev",
+        "packageName": "github.com/containerd/containerd/v2",
+        "repo": "https://github.com/containerd/containerd",
+        "versions": [
+         {
+          "version": "2.2.0",
+          "lessThan": "2.2.10",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.3.0",
+          "lessThan": "2.3.7",
+          "versionType": "semver",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {},
+    "weaknesses": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-400"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-772"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/containerd/containerd/commit/2e17e62e2c1559489ce12489e7aa11e697e9e6ce",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/c3b7534edc4a508b78c15ac97bd78acdd8d128fe",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.2.10",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.3.7",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/security/advisories/GHSA-5p7c-hggf-c748",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-154489",
+    "sourceIdentifier": "7fefd608-56a6-419f-a002-fd8543c0710a",
+    "published": "2026-12-16T21:22:29.737",
+    "lastModified": "2026-12-16T21:22:29.737",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In containerd 2.0 before 2.0.14, 2.2 before 2.2.10, 2.3 before 2.3.7 and 2.4 before 2.4.2, an image pull writes layer data into the content store without limiting the incoming bytes to the layer's declared size before it is validated. A crafted image or a malicious registry can make containerd keep writing data to the host filesystem until the disk is full. In Kubernetes this can cause node disk pressure, make the kubelet and containerd unresponsive, and block new pod startup."
+     }
+    ],
+    "affected": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "affectedData": [
+       {
+        "vendor": "containerd",
+        "product": "containerd",
+        "defaultStatus": "unknown",
+        "collectionURL": "https://pkg.go.dev",
+        "packageName": "github.com/containerd/containerd/v2",
+        "repo": "https://github.com/containerd/containerd",
+        "versions": [
+         {
+          "version": "2.0.0",
+          "lessThan": "2.0.14",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.2.0",
+          "lessThan": "2.2.10",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.3.0",
+          "lessThan": "2.3.7",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.4.0",
+          "lessThan": "2.4.2",
+          "versionType": "semver",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {},
+    "weaknesses": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-400"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/containerd/containerd/commit/21fd0a996b9cf97752d28c0d98290759f7ad9732",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/5f8c507a2b01be28b825a1fb5a37a6d68c24292c",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/7f0c0b822e20abc52d21b71aa211f991a816b913",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/80885a94d1886ff98a2ea5f7c60c678fe64daaae",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.0.14",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.2.10",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.3.7",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.4.2",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/security/advisories/GHSA-hc94-p972-ch66",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-154490",
+    "sourceIdentifier": "7fefd608-56a6-419f-a002-fd8543c0710a",
+    "published": "2026-12-16T21:22:29.850",
+    "lastModified": "2026-12-16T21:22:29.850",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In containerd 2.2 before 2.2.10, 2.3 before 2.3.7 and 2.4 before 2.4.2, a registry can crash the containerd daemon during an image pull when parallel layer fetch is enabled. A crafted Content-Length header in the registry's response causes an unhandled memory allocation panic. Only configurations that enable parallel layer fetch by setting concurrent_layer_fetch_buffer are affected; it is disabled by default. The crash interrupts in-flight container operations and blocks new pod startup until containerd is restarted. Running containers are not affected."
+     }
+    ],
+    "affected": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "affectedData": [
+       {
+        "vendor": "containerd",
+        "product": "containerd",
+        "defaultStatus": "unknown",
+        "collectionURL": "https://pkg.go.dev",
+        "packageName": "github.com/containerd/containerd/v2",
+        "repo": "https://github.com/containerd/containerd",
+        "versions": [
+         {
+          "version": "2.2.0",
+          "lessThan": "2.2.10",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.3.0",
+          "lessThan": "2.3.7",
+          "versionType": "semver",
+          "status": "affected"
+         },
+         {
+          "version": "2.4.0",
+          "lessThan": "2.4.2",
+          "versionType": "semver",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {},
+    "weaknesses": [
+     {
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-400"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-770"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/containerd/containerd/commit/44fd201a89b74fb0f7f41b95ec4622ebd38571f0",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/70c8ae49e440c62ab1797a144ede5cd75f4b46e7",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/commit/9621a5f9cd80984d2a821e4229b7c632e28e1dd8",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.2.10",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.3.7",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.4.2",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     },
+     {
+      "url": "https://github.com/containerd/containerd/security/advisories/GHSA-8647-2jxj-p2rc",
+      "source": "7fefd608-56a6-419f-a002-fd8543c0710a"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-25553",
+    "sourceIdentifier": "disclosure@vulncheck.com",
+    "published": "2026-12-16T21:22:30.837",
+    "lastModified": "2026-12-16T21:22:30.837",
+    "vulnStatus": "Rejected",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Rejected reason: This CVE ID has been rejected or withdrawn by its CVE Numbering Authority."
+     }
+    ],
+    "metrics": {},
+    "references": []
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-25864",
+    "sourceIdentifier": "disclosure@vulncheck.com",
+    "published": "2026-12-16T21:22:30.953",
+    "lastModified": "2026-12-16T21:22:30.953",
+    "vulnStatus": "Rejected",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Rejected reason: This CVE ID has been rejected or withdrawn by its CVE Numbering Authority."
+     }
+    ],
+    "metrics": {},
+    "references": []
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-128092",
+    "sourceIdentifier": "vulnerabilities@zephyrproject.org",
+    "published": "2026-12-16T21:21:23.310",
+    "lastModified": "2026-12-17T16:35:30.650",
+    "vulnStatus": "Awaiting Analysis",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In single-application-slot builds with MCUBOOT_VALIDATE_PRIMARY_SLOT_ONCE (CONFIG_BOOT_VALIDATE_SLOT0_ONCE), MCUboot caches a successful signature check in the primary slot trailer. If the magic is good and image_ok is set, boot_image_validate_once() skips bootutil_img_validate(). The serial recovery upload handler bs_upload() in boot/boot_serial/src/boot_serial.c stops an upload from writing the trailer magic, but it does not always clear the trailer before writing a new image to the primary slot.\n\nOn storage without explicit erase (CONFIG_MCUBOOT_STORAGE_WITHOUT_ERASE), boot_erase_region() does nothing, so the slot erase at the start of an upload leaves the trailer in place. With MCUBOOT_ERASE_PROGRESSIVELY on erasable flash, only the sectors covered by image data are erased, and since v2.3.0 single-slot builds no longer erase the trailer sector when the upload finishes. In both cases an unauthenticated serial recovery client can upload an arbitrary image smaller than the slot, and the magic and image_ok flags written when the previous, legitimately signed image was validated are left in place.\n\nAt the next boot, boot_image_validate_once() reads the stale marker and boots the unsigned image without checking its signature. This bypasses secure boot (image authenticity). It requires the non-default validate-once option together with serial recovery. The fix scrambles the trailer from boot_swap_info_off() to the end of the slot at the start of every upload."
+     }
+    ],
+    "affected": [
+     {
+      "source": "vulnerabilities@zephyrproject.org",
+      "affectedData": [
+       {
+        "vendor": "mcu-tools",
+        "product": "mcuboot",
+        "defaultStatus": "unaffected",
+        "collectionURL": "https://github.com/mcu-tools/mcuboot",
+        "packageName": "mcuboot",
+        "programFiles": [
+         "boot/boot_serial/src/boot_serial.c",
+         "boot/mynewt/src/single_loader.c",
+         "boot/zephyr/single_loader.c"
+        ],
+        "programRoutines": [
+         {
+          "name": "boot_image_validate_once"
+         },
+         {
+          "name": "bs_upload"
+         }
+        ],
+        "versions": [
+         {
+          "version": "2.2.0",
+          "lessThan": "2.5.0",
+          "versionType": "semver",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "vulnerabilities@zephyrproject.org",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 8.4,
+        "baseSeverity": "HIGH",
+        "attackVector": "LOCAL",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.5,
+       "impactScore": 5.9
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "vulnerabilities@zephyrproject.org",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-345"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-347"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/mcu-tools/mcuboot/commit/64b46349a72746d92f2850b68f445d1510ae8a74",
+      "source": "vulnerabilities@zephyrproject.org"
+     },
+     {
+      "url": "https://github.com/mcu-tools/mcuboot/security/advisories/GHSA-vpm7-96qg-chmx",
+      "source": "vulnerabilities@zephyrproject.org"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-144191",
+    "sourceIdentifier": "security@joomla.org",
+    "published": "2026-12-16T21:21:31.413",
+    "lastModified": "2026-12-16T21:21:31.413",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Joomla Extension - joomlatools.com - Unauthenticated file read across file containers in FILEman extension < 6.1.5 - The frontend permission check only excluded the thumbnail containers instead of restricting requests to the extension's own containers, allowing unauthenticated attackers to read files from other containers and from private folders of other users."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security@joomla.org",
+      "affectedData": [
+       {
+        "vendor": "joomlatools.com",
+        "product": "FILEman extension for Joomla",
+        "defaultStatus": "unaffected",
+        "versions": [
+         {
+          "version": "1.0.0-6.1.4",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "security@joomla.org",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 8.7,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "NONE",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "vulnConfidentialityImpact": "HIGH",
+        "vulnIntegrityImpact": "NONE",
+        "vulnAvailabilityImpact": "NONE",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "NOT_DEFINED",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "security@joomla.org",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-862"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://mysites.guru/blog/joomlatools-december-2026-security-releases/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/changelog/6.1.5",
+      "source": "security@joomla.org"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-144192",
+    "sourceIdentifier": "security@joomla.org",
+    "published": "2026-12-16T21:21:31.533",
+    "lastModified": "2026-12-16T21:21:31.533",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Joomla Extension - joomlatools.com - Missing authorization in copy, move, add and attachment actions in FILEman extension < 6.1.5 - Missing or incorrect permission checks for the copy, move and add actions and for attachments allowed unauthenticated attackers to copy, move and add files and to read attachments, and allowed authenticated users to add, edit or delete attachments."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security@joomla.org",
+      "affectedData": [
+       {
+        "vendor": "joomlatools.com",
+        "product": "FILEman extension for Joomla",
+        "defaultStatus": "unaffected",
+        "versions": [
+         {
+          "version": "1.0.0-6.1.4",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "security@joomla.org",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 8.4,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "PRESENT",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "vulnConfidentialityImpact": "LOW",
+        "vulnIntegrityImpact": "HIGH",
+        "vulnAvailabilityImpact": "HIGH",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "NOT_DEFINED",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "security@joomla.org",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-862"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://mysites.guru/blog/joomlatools-december-2026-security-releases/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/changelog/6.1.5",
+      "source": "security@joomla.org"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-145524",
+    "sourceIdentifier": "security@joomla.org",
+    "published": "2026-12-16T21:21:32.237",
+    "lastModified": "2026-12-16T21:21:32.237",
+    "vulnStatus": "Received",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Joomla Extension - joomlatools.com - Stored XSS through uploaded HTML, XML and SWF files in FILEman extension < 6.1.5 - Uploaded HTML, XML and SWF files were allowed by default and served inline with their own content type, allowing users with upload permission to execute script code in the context of the site."
+     }
+    ],
+    "affected": [
+     {
+      "source": "security@joomla.org",
+      "affectedData": [
+       {
+        "vendor": "joomlatools.com",
+        "product": "FILEman extension for Joomla",
+        "defaultStatus": "unaffected",
+        "versions": [
+         {
+          "version": "1.0.0-6.1.4",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "security@joomla.org",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:P/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 8.4,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "NONE",
+        "privilegesRequired": "HIGH",
+        "userInteraction": "PASSIVE",
+        "vulnConfidentialityImpact": "HIGH",
+        "vulnIntegrityImpact": "HIGH",
+        "vulnAvailabilityImpact": "LOW",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "NOT_DEFINED",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "security@joomla.org",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-79"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://mysites.guru/blog/joomlatools-december-2026-security-releases/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/",
+      "source": "security@joomla.org"
+     },
+     {
+      "url": "https://www.joomlatools.com/extensions/fileman/changelog/6.1.5",
+      "source": "security@joomla.org"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-151754",
+    "sourceIdentifier": "mandiant-cve@google.com",
+    "published": "2026-12-16T21:22:07.210",
+    "lastModified": "2026-12-17T20:20:29.810",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Improper neutralization of special elements used in an OS command in a mail log-related web endpoint in Barracuda Email Security Gateway builds before 9.4.0.033 allows unauthenticated remote attackers to execute operating-system commands with the privileges of the web service via causing crafted mail metadata to appear in a log processed by this endpoint. Exploitation requires the crafted log entry to be accepted and processed."
+     }
+    ],
+    "affected": [
+     {
+      "source": "mandiant-cve@google.com",
+      "affectedData": [
+       {
+        "vendor": "Barracuda Networks",
+        "product": "Email Security Gateway (ESG)",
+        "defaultStatus": "unaffected",
+        "versions": [
+         {
+          "version": "0",
+          "lessThan": "9.4.0.033",
+          "versionType": "custom",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "mandiant-cve@google.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 9.2,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "PRESENT",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "vulnConfidentialityImpact": "HIGH",
+        "vulnIntegrityImpact": "HIGH",
+        "vulnAvailabilityImpact": "HIGH",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "NOT_DEFINED",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ],
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 5.9
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2026-12-17T18:42:03.890884Z",
+        "id": "CVE-2026-151754",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "cisaExploitAdd": "2026-12-17",
+    "cisaActionDue": "2026-12-20",
+    "cisaRequiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+    "cisaVulnerabilityName": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
+    "weaknesses": [
+     {
+      "source": "mandiant-cve@google.com",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-78"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-306"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:barracuda:email_security_gateway_300_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "9.4.0.033",
+          "matchCriteriaId": "1D232DBC-E6A3-4994-9BF7-86BE5A9DC7CA"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:barracuda:email_security_gateway_300:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "824DAE15-3628-4346-947E-C33FA46AADE6"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:barracuda:email_security_gateway_400_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "9.4.0.033",
+          "matchCriteriaId": "7DFF5AE1-3A87-46E2-AA1A-C017620F86CB"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:barracuda:email_security_gateway_400:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "ACD3DD62-D690-47F9-8416-61AD78B33699"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:barracuda:email_security_gateway_600_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "9.4.0.033",
+          "matchCriteriaId": "00E1A46B-0A9F-491D-B428-D00D99E5A308"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:barracuda:email_security_gateway_600:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "6C507D86-2E68-44A4-A31C-EEF9A6BBEE54"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:barracuda:email_security_gateway_800_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "9.4.0.033",
+          "matchCriteriaId": "04D33745-80E0-464C-BED9-892391E02FAA"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:barracuda:email_security_gateway_800:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "74D999D5-6CE5-49F7-A0C5-0B44704FEE45"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:barracuda:email_security_gateway_900_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "9.4.0.033",
+          "matchCriteriaId": "55EE89A2-1BD8-43B5-9F9F-E31A70F4D899"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:barracuda:email_security_gateway_900:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FFA6EA4B-B0FF-437B-A48E-F11D0CD5EB2B"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0059.md",
+      "source": "mandiant-cve@google.com",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://trust.barracuda.com/security/cve-2026-151754",
+      "source": "mandiant-cve@google.com",
+      "tags": [
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-151754",
+      "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "tags": [
+       "US Government Resource"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-154148",
+    "sourceIdentifier": "cna@vuldb.com",
+    "published": "2026-12-16T21:22:22.233",
+    "lastModified": "2026-12-16T21:22:22.457",
+    "vulnStatus": "Deferred",
+    "cveTags": [
+     {
+      "sourceIdentifier": "cna@vuldb.com",
+      "tags": [
+       "unsupported-when-assigned"
+      ]
+     }
+    ],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A vulnerability was identified in filebrowser File Browser up to 2.63.23. Impacted is the function detectSubtitles of the file files/file.go of the component Subtitle Detection. Such manipulation leads to incorrect authorization. The attack may be performed from remote. The exploit is publicly available and might be used. This vulnerability only affects products that are no longer supported by the maintainer."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cna@vuldb.com",
+      "affectedData": [
+       {
+        "vendor": "filebrowser",
+        "product": "File Browser",
+        "cpes": [
+         "cpe:2.3:a:filebrowser:file_browser:*:*:*:*:*:*:*:*"
+        ],
+        "modules": [
+         "Subtitle Detection"
+        ],
+        "versions": [
+         {
+          "version": "2.63.0",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.1",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.2",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.3",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.4",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.5",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.6",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.7",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.8",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.9",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.10",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.11",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.12",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.13",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.14",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.15",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.16",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.17",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.18",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.19",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.20",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.21",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.22",
+          "status": "affected"
+         },
+         {
+          "version": "2.63.23",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 5.5,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "NONE",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "vulnConfidentialityImpact": "LOW",
+        "vulnIntegrityImpact": "NONE",
+        "vulnAvailabilityImpact": "NONE",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "PROOF_OF_CONCEPT",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ],
+     "cvssMetricV31": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "baseScore": 5.3,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 1.4
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+        "baseScore": 5.0,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 10.0,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "cna@vuldb.com",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-285"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-863"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://vuldb.com/cve/CVE-2026-154148",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/submit/1129813",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/vuln/459399",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/vuln/459399/cti",
+      "source": "cna@vuldb.com"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2026-154149",
+    "sourceIdentifier": "cna@vuldb.com",
+    "published": "2026-12-16T21:22:22.493",
+    "lastModified": "2026-12-16T21:22:22.720",
+    "vulnStatus": "Deferred",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A security flaw has been discovered in itsourcecode Electronic Judging System 1.0. The affected element is an unknown function of the file session.php of the component Admin Back-Office Session Gate. Performing a manipulation results in missing authorization. It is possible to initiate the attack remotely. The exploit has been released to the public and may be used for attacks."
+     }
+    ],
+    "affected": [
+     {
+      "source": "cna@vuldb.com",
+      "affectedData": [
+       {
+        "vendor": "itsourcecode",
+        "product": "Electronic Judging System",
+        "cpes": [
+         "cpe:2.3:a:itsourcecode:electronic_judging_system:*:*:*:*:*:*:*:*"
+        ],
+        "modules": [
+         "Admin Back-Office Session Gate"
+        ],
+        "versions": [
+         {
+          "version": "1.0",
+          "status": "affected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV40": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "4.0",
+        "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+        "baseScore": 2.1,
+        "baseSeverity": "LOW",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "attackRequirements": "NONE",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "vulnConfidentialityImpact": "LOW",
+        "vulnIntegrityImpact": "LOW",
+        "vulnAvailabilityImpact": "LOW",
+        "subConfidentialityImpact": "NONE",
+        "subIntegrityImpact": "NONE",
+        "subAvailabilityImpact": "NONE",
+        "exploitMaturity": "PROOF_OF_CONCEPT",
+        "confidentialityRequirement": "NOT_DEFINED",
+        "integrityRequirement": "NOT_DEFINED",
+        "availabilityRequirement": "NOT_DEFINED",
+        "modifiedAttackVector": "NOT_DEFINED",
+        "modifiedAttackComplexity": "NOT_DEFINED",
+        "modifiedAttackRequirements": "NOT_DEFINED",
+        "modifiedPrivilegesRequired": "NOT_DEFINED",
+        "modifiedUserInteraction": "NOT_DEFINED",
+        "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+        "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+        "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+        "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+        "modifiedSubIntegrityImpact": "NOT_DEFINED",
+        "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+        "Safety": "NOT_DEFINED",
+        "Automatable": "NOT_DEFINED",
+        "Recovery": "NOT_DEFINED",
+        "valueDensity": "NOT_DEFINED",
+        "vulnerabilityResponseEffort": "NOT_DEFINED",
+        "providerUrgency": "NOT_DEFINED"
+       }
+      }
+     ],
+     "cvssMetricV31": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:L",
+        "baseScore": 6.3,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "LOW"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 3.4
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "cna@vuldb.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:S/C:P/I:P/A:P",
+        "baseScore": 6.5,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "SINGLE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.0,
+       "impactScore": 6.4,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2026-12-16T20:20:06.408552Z",
+        "id": "CVE-2026-154149",
+        "options": [
+         {
+          "exploitation": "poc"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "cna@vuldb.com",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-862"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-863"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/i-QvQ-i/first-OvO/issues/15",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://itsourcecode.com/",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/cve/CVE-2026-154149",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/submit/1129962",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/vuln/459400",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://vuldb.com/vuln/459400/cti",
+      "source": "cna@vuldb.com"
+     },
+     {
+      "url": "https://github.com/i-QvQ-i/first-OvO/issues/15",
+      "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -27,3 +27,15 @@ Verified entries were checked against the live source on the date shown. "Unveri
 | OSV.dev, GitHub Advisory Database | package ranges, fixed versions | unverified |
 | GitHub repository search | PoC signal (rate-limited, optional) | unverified |
 | CIRCL cve.circl.lu | optional extra; sole source of the legacy apps | unverified |
+
+
+## CVE Program (MITRE) licence, read 2026-12-17
+Source: https://www.cve.org/Legal/TermsOfUse (JavaScript-rendered; read in headless Chrome). MITRE grants a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright licence to reproduce, prepare derivative works of, publicly display and distribute CVE, provided MITRE's copyright designation and the licence are reproduced in any copy. Required notice (shown in About and in `manifest.sources.fresh.copyright`): "CVE is a trademark of The MITRE Corporation. Copyright 1999-2026, The MITRE Corporation. CVE Records are used under the CVE Program Terms of Use."
+
+## Candidate fresh-CVE sources checked 2026-12-17
+| Source | Result |
+|---|---|
+| NVD `pubStartDate` window | Used. About 1,000 new CVEs per day; of 400 sampled from the last day 72% had only a CNA score, 17% an NVD score, 11% none. |
+| CVE.org `cvelistV5` | Repo updated about every 7 min; `cves/delta.json` lists the latest changes. `cves/deltaLog.json` is 30 MB for 30 days, so it is not fetched daily. Deferred: it only closes a gap of about an hour, and its CNA `affected` data is wanted later as training data (phase E). |
+| CISA Vulnrichment (CC0-1.0) | Per-CVE files (SSVC for the sample checked; CWE/CPE/CVSS in some). NVD's API already merges the SSVC, so not fetched separately yet. Revisit for unscored CVEs and training data. |
+| GitHub Advisory Database (CC-BY-4.0), OSV | Package advisories. Phase for package ecosystems, not started. |

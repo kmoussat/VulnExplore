@@ -3,12 +3,13 @@ import hashlib
 import json
 import pathlib
 import sys
+import datetime as dt
 import time
 
 from . import feed, publish
 from .errors import ContractError, FetchError
 from .http import fetch_cached
-from .sources import epss, kev, nvd
+from .sources import epss, fresh, kev, nvd
 
 
 def _load(name, url, file_arg, cache, offline):
@@ -36,6 +37,24 @@ def _load_nvd(args):
     return pages, info
 
 
+def _load_fresh(args):
+    """Return (pages, fetch_info) for the recent-CVE window, from files, the cache (offline) or the network."""
+    if args.fresh_file:
+        pages = [pathlib.Path(f).read_bytes() for f in args.fresh_file]
+        return pages, {"source": "file", "sha256": hashlib.sha256(b"".join(pages)).hexdigest()}
+    start_date, end_date = fresh.window(args.fresh_days, dt.datetime.now(dt.timezone.utc))
+    metas = []
+
+    def fetch_page(start):
+        raw, meta = fetch_cached(f"nvd_fresh_{start}.json", fresh.page_url(start_date, end_date, start), args.cache, args.offline, timeout=300, retry_delays=nvd.RETRY_DELAYS)
+        metas.append(meta)
+        return raw
+
+    pages = fresh.fetch_all(fetch_page, sleep=(lambda _s: None) if args.offline else time.sleep)
+    info = {"fetched_at": metas[0].get("fetched_at"), "sha256": hashlib.sha256(b"".join(pages)).hexdigest(), "pages": len(pages), "window": [start_date, end_date]}
+    return pages, info
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vulnexplore-pipeline")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -49,6 +68,9 @@ def main(argv=None) -> int:
     b.add_argument("--skip-nvd", action="store_true", help="do not fetch NVD records")
     b.add_argument("--previous-manifest", type=pathlib.Path, help="manifest.json of the previously published data, used by the shrink guard (default: the one in --out). A missing or unreadable file is ignored with a warning.")
     b.add_argument("--site-url", help="public https origin of the site (for example https://vulnexplore.web.app); enables feed.xml, which needs absolute links")
+    b.add_argument("--fresh-days", type=int, default=0, help="also publish NVD records published in the last N days (1..90), scored or not; 0 = off")
+    b.add_argument("--fresh-file", action="append", help="read a recent-CVE NVD page from this file (repeatable) instead of downloading; implies a fresh window")
+    b.add_argument("--min-fresh", type=int, default=50, help="refuse to publish a fresh window with fewer records than this")
     b.add_argument("--min-kev", type=int, default=500)
     b.add_argument("--min-epss", type=int, default=100_000)
     b.add_argument("--force", action="store_true", help="skip the shrink guard")
@@ -78,13 +100,20 @@ def main(argv=None) -> int:
             for w in nwarn:
                 print("warning:", w, file=sys.stderr)
             nvd_result = (nmeta, nrecs)
-        fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {})}
-        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url)
+        fresh_result, finfo = None, None
+        if args.fresh_days or args.fresh_file:
+            fpages, finfo = _load_fresh(args)
+            fmeta, frecs, fwarn = fresh.parse_fresh(fpages, min_items=args.min_fresh)
+            for w in fwarn:
+                print("warning:", w, file=sys.stderr)
+            fresh_result = (fmeta, frecs)
+        fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {}), **({"fresh": finfo} if finfo else {})}
+        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url, fresh=fresh_result)
     except (ContractError, FetchError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     total = sum(f["bytes"] for f in manifest["files"].values())
-    nvd_part = f"NVD {nvd_result[0]['count']}, " if nvd_result else ""
+    nvd_part = (f"NVD {nvd_result[0]['count']}, " if nvd_result else "") + (f"fresh {fresh_result[0]['count']} ({fresh_result[0]['states']['none']} unscored), " if fresh_result else "")
     print(f"published to {args.out}: KEV {kmeta['count']} (catalog {kmeta['catalog_version']}), "
           f"EPSS {emeta['count']} (model {emeta['model_version']}, {emeta['score_date']}), "
           f"{nvd_part}{len(manifest['files'])} files, {total/1e6:.1f} MB")

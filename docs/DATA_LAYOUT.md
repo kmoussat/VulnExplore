@@ -15,3 +15,13 @@ The manifest also lists `nvd_years` and, under `sources.nvd`, the count, NVD res
 Note: `nvd/<year>.json` holds only KEV CVEs. Covering all of NVD (about 300,000 CVEs) would make year shards far too large, so it needs a different (bucketed) layout, i.e. a `v2` prefix. See ADR 0006.
 
 `feed.xml` (Atom, newest 100 KEV additions with EPSS, CVSS, ransomware use and deadline) is written only when the pipeline is given `--site-url https://...` (repository variable `SITE_URL` in the daily job), because Atom needs absolute links. It is listed in the manifest like every other file.
+
+
+## Recent CVEs (`fresh/`, added 2026-12-17)
+Published only when the pipeline runs with `--fresh-days N` (the daily job uses 7).
+- `fresh/index.json`: `{days: [{date, count, unscored, bytes}]}`, newest day first.
+- `fresh/<YYYY-MM-DD>.json`: `{CVE: {published, modified, status, desc, cvss[], best, state, cwes[], ssvc, products[], refs[], refs_total}}`, grouped by UTC publication day.
+- `state`: `nvd` (NVD itself scored it with CVSS 3.x or 4.0), `cna` (only a CNA or other source scored it), `none` (no 3.x/4.0 score yet; CVSS v2 alone counts as none).
+- Slim on purpose: description capped at 1,500 characters, at most 8 reference URLs, at most 12 vendor:product pairs. Full records stay in `nvd/<year>.json` (known exploited CVEs only).
+- Real run 2026-12-17: 5,413 CVEs in 7 days, 469 unscored, 62 files, fresh part about 1.3 MB gzipped.
+- Manifest: `sources.fresh` (count, per-state counts, notice, MITRE copyright) and `fresh_days`.

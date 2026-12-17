@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/fresh-day.schema.json",
+  "title": "Recently published CVEs for one publication day (v1)",
+  "description": "fresh/<YYYY-MM-DD>.json. NVD records (public domain; notice required: 'This product uses data from the NVD API but is not endorsed or certified by the NVD.') that embed CVE Program data (Copyright 1999-2026 The MITRE Corporation, used under https://www.cve.org/Legal/TermsOfUse). Free text is third-party data.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "published",
+      "modified",
+      "desc",
+      "cvss",
+      "best",
+      "state",
+      "cwes",
+      "products",
+      "refs",
+      "refs_total"
+    ],
+    "properties": {
+      "published": {
+        "type": "string"
+      },
+      "modified": {
+        "type": "string"
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "desc": {
+        "type": "string",
+        "maxLength": 1500
+      },
+      "cvss": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "v",
+            "src",
+            "type",
+            "score",
+            "sev",
+            "vec"
+          ],
+          "properties": {
+            "v": {
+              "type": "string"
+            },
+            "src": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "Primary (NVD) or Secondary (CNA)"
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "sev": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vec": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "best": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "state": {
+        "enum": [
+          "nvd",
+          "cna",
+          "none"
+        ],
+        "description": "nvd: scored by NVD (Primary, CVSS 3.x or 4.0); cna: only a CNA/other source scored it; none: no CVSS 3.x/4.0 score yet. CVSS v2 alone counts as none."
+      },
+      "cwes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ssvc": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "exploitation": {
+            "type": "string"
+          },
+          "automatable": {
+            "type": "string"
+          },
+          "technical_impact": {
+            "type": "string"
+          }
+        }
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 12,
+        "description": "vendor:product pairs from CPE configurations (usually empty until NVD analysis)"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "description": "first reference URLs; third-party, never trusted"
+      },
+      "refs_total": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

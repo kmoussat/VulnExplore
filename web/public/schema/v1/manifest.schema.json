@@ -125,6 +125,50 @@
               "minimum": 0
             }
           }
+        },
+        "fresh": {
+          "type": "object",
+          "required": [
+            "count",
+            "states",
+            "license",
+            "notice",
+            "copyright"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "states": {
+              "type": "object",
+              "required": [
+                "nvd",
+                "cna",
+                "none"
+              ],
+              "properties": {
+                "nvd": {
+                  "type": "integer"
+                },
+                "cna": {
+                  "type": "integer"
+                },
+                "none": {
+                  "type": "integer"
+                }
+              }
+            },
+            "license": {
+              "type": "string"
+            },
+            "notice": {
+              "type": "string"
+            },
+            "copyright": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -147,6 +191,14 @@
           }
         }
       }
+    },
+    "fresh_days": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "description": "Publication days present under fresh/ (only when a recent-CVE window was published)"
     }
   }
 }

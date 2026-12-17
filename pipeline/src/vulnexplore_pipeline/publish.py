@@ -7,6 +7,9 @@ Layout under <out>/:
   feed.xml                 Atom feed of the newest KEV additions (only when a site URL is given)
   nvd/<year>.json          {CVE: {published, modified, status, desc, cvss[], best, cwes[], ssvc, cpes[], refs[], tags[]}}
                            (NVD records for the KEV CVEs only, sharded by CVE year)
+  fresh/index.json         {window, days: [{date, count, unscored, bytes}]} newest first (only with a fresh window)
+  fresh/<YYYY-MM-DD>.json  {CVE: {published, modified, status, desc, cvss[], best, state, cwes[], ssvc, products[], refs[], refs_total}}
+                           (recent NVD records by publication day, scored or not; state: nvd | cna | none)
 """
 import datetime as dt
 import hashlib
@@ -18,6 +21,7 @@ import shutil
 from .common import cve_year
 from .errors import ContractError
 from .feed import build_feed
+from .sources.fresh import by_day as fresh_by_day
 
 SCHEMA = 1
 MAX_DROP = 0.10  # refuse to publish if a source shrinks by more than this vs. the previous run
@@ -36,7 +40,7 @@ def _guard(previous: dict | None, metas: dict[str, dict]) -> None:
             raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
 
 
-def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None, site_url: str | None = None) -> dict:
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None, site_url: str | None = None, fresh: tuple[dict, dict] | None = None) -> dict:
     out_dir = pathlib.Path(out_dir)
     previous = previous_manifest  # e.g. the manifest of the live site, when the output directory is fresh (CI)
     if previous is None and (out_dir / "manifest.json").exists():
@@ -64,6 +68,16 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
         for year, shard in sorted(nvd_shards.items()):
             files[f"nvd/{year}.json"] = dumps(shard)
 
+    fresh_days: dict[str, dict] = {}
+    if fresh:
+        fresh_days = fresh_by_day(fresh[1])
+        index = []
+        for date, recs in sorted(fresh_days.items(), reverse=True):
+            blob = dumps(recs)
+            files[f"fresh/{date}.json"] = blob
+            index.append({"date": date, "count": len(recs), "unscored": sum(1 for r in recs.values() if r["state"] == "none"), "bytes": len(blob)})
+        files["fresh/index.json"] = dumps({"days": index})
+
     now = now or dt.datetime.now(dt.timezone.utc)
     if site_url:
         files["feed.xml"] = build_feed(site_url, kev_items, epss_scores, nvd[1] if nvd else None, now)
@@ -74,7 +88,9 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
             "kev": {**kev_meta, **fetch_info.get("kev", {})},
             "epss": {**epss_meta, **fetch_info.get("epss", {})},
             **({"nvd": {**nvd[0], **fetch_info.get("nvd", {})}} if nvd else {}),
+            **({"fresh": {**fresh[0], **fetch_info.get("fresh", {})}} if fresh else {}),
         },
+        **({"fresh_days": sorted(fresh_days)} if fresh else {}),
         "epss_years": sorted(shards),
         "nvd_years": sorted(nvd_shards),
         "files": {n: {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in sorted(files.items())},

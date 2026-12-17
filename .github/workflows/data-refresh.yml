@@ -41,7 +41,7 @@ jobs:
           if [ -s ../prev-manifest.json ]; then extra="--previous-manifest ../prev-manifest.json"; fi
           # SITE_URL (repository variable) enables feed.xml, which needs absolute links; without it the feed is skipped.
           if [ -n "$SITE_URL" ]; then extra="$extra --site-url $SITE_URL"; fi
-          PYTHONPATH=src python -m vulnexplore_pipeline build --out ../data-out/v1 --cache .cache $extra
+          PYTHONPATH=src python -m vulnexplore_pipeline build --out ../data-out/v1 --cache .cache --fresh-days 7 $extra
       - name: Validate against the published JSON Schemas
         working-directory: pipeline
         run: |
@@ -59,6 +59,9 @@ jobs:
           print(f"- EPSS: {s['epss']['count']} (model {s['epss']['model_version']}, scored {s['epss']['score_date']})")
           if "nvd" in s:
               print(f"- NVD (KEV CVEs): {s['nvd']['count']} (response {s['nvd']['timestamp']})")
+          if "fresh" in s:
+              st = s["fresh"]["states"]
+              print(f"- Recent CVEs (7 days): {s['fresh']['count']} (NVD-scored {st['nvd']}, CNA-scored only {st['cna']}, unscored {st['none']})")
           total = sum(f["bytes"] for f in m["files"].values())
           print(f"- Files: {len(m['files'])}, {total/1e6:.1f} MB raw")
           PY
