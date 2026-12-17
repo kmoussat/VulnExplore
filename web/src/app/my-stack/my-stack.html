@@ -52,6 +52,33 @@
       </p>
     </form>
 
+    <section class="ve-form" aria-labelledby="ve-import-h">
+      <h2 id="ve-import-h">Import an inventory</h2>
+      <p class="ve-muted">
+        Upload a CycloneDX or SPDX JSON SBOM, an npm <code>package-lock.json</code>, or a pinned
+        <code>requirements.txt</code>. The file is read in your browser and never uploaded.
+      </p>
+      <div class="ve-fields">
+        <div class="clr-control-container">
+          <label for="ve-file" class="clr-control-label">Inventory file</label>
+          <input id="ve-file" type="file" accept=".json,.txt,application/json,text/plain" (change)="onFile($event)" />
+        </div>
+        <div class="clr-checkbox-wrapper">
+          <input id="ve-replace" type="checkbox" class="clr-checkbox" [checked]="replaceOnImport()" (change)="replaceOnImport.set($any($event.target).checked)" />
+          <label for="ve-replace" class="clr-control-label">Replace my current list</label>
+        </div>
+      </div>
+      @if (importMessage(); as m) {
+        <p [class.ve-error]="!m.ok" [attr.role]="m.ok ? 'status' : 'alert'">{{ m.text }}</p>
+        @for (w of m.warnings; track w) { <p class="ve-muted">{{ w }}</p> }
+      }
+      <p class="ve-muted">
+        Package names are matched to NVD products by name, because most SBOMs do not carry NVD's vendor. Common words
+        can match the wrong product (an npm package called "tar" versus GNU tar), so imported matches are marked
+        "name only" and are best treated as leads to check.
+      </p>
+    </section>
+
     @if (inventory.persistFailed()) {
       <div class="alert alert-warning" role="alert">
         <div class="alert-items">
@@ -60,18 +87,23 @@
       </div>
     }
 
-    @if (inventory.items().length === 0) {
+    @if (!inventory.loaded()) {
+      <p class="ve-muted" role="status">Loading your list...</p>
+    } @else if (inventory.items().length === 0) {
       <p class="ve-empty">Your list is empty. Add a product above to see which known exploited vulnerabilities affect it.</p>
     } @else {
       <h2>Your products ({{ inventory.items().length }})</h2>
       <ul class="ve-items">
-        @for (i of inventory.items(); track i.id) {
+        @for (i of visibleItems(); track i.id) {
           <li>
             <span>{{ itemLabel(i.vendor, i.product, i.version) }}@if (!i.version) { <span class="ve-muted"> (any version)</span> }</span>
             <button type="button" class="btn btn-sm btn-link" (click)="inventory.remove(i.id)" [attr.aria-label]="'Remove ' + itemLabel(i.vendor, i.product, i.version)">Remove</button>
           </li>
         }
       </ul>
+      @if (inventory.items().length > 50 && !showAllItems()) {
+        <p class="ve-muted">Showing the first 50 of {{ inventory.items().length }}. <button type="button" class="btn btn-sm btn-link" (click)="showAllItems.set(true)">Show all</button></p>
+      }
       <button type="button" class="btn btn-sm btn-outline" (click)="inventory.clear()">Remove all</button>
 
       <h2>Known exploited vulnerabilities that affect your stack</h2>
@@ -94,6 +126,7 @@
                 <td>{{ r.items.join('; ') }}</td>
                 <td>
                   @if (r.status === 'affected') { <strong>Affects your version</strong> } @else { Version not given }
+                  @if (r.similar) { <br /><span class="ve-muted">Similar name only: check it is the same product</span> } @else if (r.nameOnly) { <br /><span class="ve-muted">Name only</span> }
                   @if (versions(r)) { <br /><span class="ve-muted">{{ versions(r) }}</span> }
                 </td>
                 <td>@if (r.match.row.ransomwareKnown) { <span class="label label-danger">Known</span> } @else { <span class="ve-muted">Not known</span> }</td>

@@ -10,6 +10,7 @@
 | 2b | Web: CVE detail page `/cve/<id>` (risk signals, CVSS list, SSVC, timeline, CWE, affected products, references), table links to it | done (2026-12-17) |
 | 2c | Web polish: theme toggle (system/light/dark), real icons, offline PWA (data cached), CSP-compatible production build, axe audit, phone layout | done (2026-12-17); Clarity CSS trim deferred (see ADR 0002) |
 | 3a | "My stack": manual inventory in the browser, matched against KEV CVEs by NVD CPE data, ranked (ADR 0007) | done (2026-12-17) |
-| 3b | SBOM/manifest import (needs IndexedDB), OSV for package ecosystems, alerts (push/RSS) | planned |
+| 3b | SBOM/manifest import (CycloneDX, SPDX, package-lock, requirements.txt) with IndexedDB storage, similar-name matching | done (2026-12-17) |
+| 3c | OSV for package ecosystems (exact package versions instead of name matching), push alerts | planned |
 | 4 | CWE explainers, PoC tracking, documented data API, Android (TWA) | planned |
 | 5 | Archive legacy repos (strip to minimum, README pointing here) | planned |

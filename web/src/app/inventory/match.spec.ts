@@ -1,5 +1,5 @@
 import { KevRow } from '../data/models';
-import { InventoryItem, buildIndex, matchItem, norm, rankMatches } from './match';
+import { InventoryItem, buildIndex, candidateKeys, matchItem, norm, rankMatches } from './match';
 
 const row = (cve: string, cpes: { c: string; si?: string; sx?: string; ei?: string; ee?: string }[], over: Partial<KevRow> = {}): KevRow =>
   ({
@@ -45,6 +45,11 @@ describe('inventory matching', () => {
     expect(matchItem(item('fortios', '9.9.9', 'fortinet'), index)).toEqual([]);
   });
 
+  it('flags matches made on the product name alone', () => {
+    expect(matchItem(item('fortios', '6.0.3'), index).every((m) => m.nameOnly)).toBe(true);
+    expect(matchItem(item('fortios', '6.0.3', 'fortinet'), index).every((m) => !m.nameOnly)).toBe(true);
+  });
+
   it('without a vendor matches the product from any vendor', () => {
     expect(matchItem(item('fortios', '6.0.3'), index).map((m) => m.row.cve).sort()).toEqual(['CVE-1', 'CVE-3']);
   });
@@ -75,7 +80,30 @@ describe('inventory matching', () => {
     const b = row('B', [], { epssSort: 0.1, ransomwareKnown: true });
     const c = row('C', [], { epssSort: 0.9, cvssSort: 9 });
     const d = row('D', [], { epssSort: 0.9, cvssSort: 9, added: '2025-01-01' });
-    const mk = (r: KevRow) => ({ row: r, item: item('x'), status: 'possible' as const, evidence: { c: '' } });
+    const mk = (r: KevRow) => ({ row: r, item: item('x'), status: 'possible' as const, evidence: { c: '' }, nameOnly: true, via: 'exact' as const });
     expect(rankMatches([a, b, c, d].map(mk)).map((m) => m.row.cve)).toEqual(['B', 'D', 'C', 'A']);
+  });
+
+  describe('similar names', () => {
+    it('generates progressively simpler keys, exact first', () => {
+      expect(candidateKeys('log4j-core')).toEqual([{ key: 'log4jcore', via: 'exact' }, { key: 'log4j', via: 'similar' }]);
+      expect(candidateKeys('struts2-core')).toEqual([{ key: 'struts2core', via: 'exact' }, { key: 'struts2', via: 'similar' }, { key: 'struts', via: 'similar' }]);
+      expect(candidateKeys('jackson-databind')).toEqual([{ key: 'jacksondatabind', via: 'exact' }]);
+      expect(candidateKeys('core').map((k) => k.key)).toEqual(['core']); // a lone generic word is never dropped
+      expect(candidateKeys('a-server-common').map((k) => k.key)).toEqual(['aservercommon', 'aserver', 'a']);
+      expect(candidateKeys('').length).toBe(0);
+    });
+
+    it('finds log4j for log4j-core, marked as a similar-name match, and prefers the exact name when both exist', () => {
+      const idx = buildIndex([row('CVE-2021-44228', [{ c: cpe('apache', 'log4j'), si: '2.0', ee: '2.15.0' }])]);
+      const m = matchItem(item('log4j-core', '2.14.1'), idx);
+      expect(m.map((x) => x.row.cve)).toEqual(['CVE-2021-44228']);
+      expect(m[0].via).toBe('similar');
+      expect(matchItem(item('log4j-core', '2.16.0'), idx)).toEqual([]);
+      const both = buildIndex([row('CVE-A', [{ c: cpe('x', 'thing-core') }]), row('CVE-B', [{ c: cpe('y', 'thing') }])]);
+      const r = matchItem(item('thing-core'), both);
+      expect(r.find((x) => x.row.cve === 'CVE-A')?.via).toBe('exact');
+      expect(r.find((x) => x.row.cve === 'CVE-B')?.via).toBe('similar');
+    });
   });
 });

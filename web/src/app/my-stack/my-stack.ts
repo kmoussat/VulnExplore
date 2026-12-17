@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { ImportError, MAX_FILE_BYTES, parseInventory } from '../inventory/import';
 import { Match, buildIndex, matchItem, norm, rankMatches } from '../inventory/match';
 import { downloadText, toCsv } from '../shared/csv';
 import { today } from '../shared/dates';
@@ -12,6 +13,10 @@ export interface ResultRow {
   /** every inventory item that this CVE matched (usually one) */
   items: string[];
   status: 'affected' | 'possible';
+  /** every contributing item had no vendor, so only the product name was compared */
+  nameOnly: boolean;
+  /** every contributing match needed a simplified product name (log4j-core -> log4j) */
+  similar: boolean;
 }
 
 @Component({
@@ -30,6 +35,10 @@ export class MyStack implements OnInit {
   protected readonly product = signal('');
   protected readonly version = signal('');
   protected readonly formError = signal('');
+  protected readonly importMessage = signal<{ ok: boolean; text: string; warnings: string[] } | null>(null);
+  protected readonly replaceOnImport = signal(false);
+  protected readonly showAllItems = signal(false);
+  protected readonly visibleItems = computed(() => (this.showAllItems() ? this.inventory.items() : this.inventory.items().slice(0, 50)));
 
   private readonly index = computed(() => buildIndex(this.data.rows()));
 
@@ -49,10 +58,12 @@ export class MyStack implements OnInit {
       const label = this.itemLabel(m.item.vendor, m.item.product, m.item.version);
       const existing = byCve.get(m.row.cve);
       if (!existing) {
-        byCve.set(m.row.cve, { match: m, items: [label], status: m.status });
+        byCve.set(m.row.cve, { match: m, items: [label], status: m.status, nameOnly: m.nameOnly, similar: m.via === 'similar' });
       } else {
         if (!existing.items.includes(label)) existing.items.push(label);
         if (m.status === 'affected') existing.status = 'affected';
+        if (!m.nameOnly) existing.nameOnly = false;
+        if (m.via === 'exact') existing.similar = false;
       }
     }
     return [...byCve.values()];
@@ -65,6 +76,26 @@ export class MyStack implements OnInit {
 
   ngOnInit(): void {
     void this.data.load();
+    void this.inventory.load();
+  }
+
+  protected async onFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // allow choosing the same file again
+    if (!file) return;
+    try {
+      if (file.size > MAX_FILE_BYTES) throw new ImportError('This file is larger than 20 MB.');
+      const parsed = parseInventory(await file.text());
+      const r = this.inventory.addMany(parsed.items, this.replaceOnImport());
+      const parts = [`${r.added} added`];
+      if (r.duplicates) parts.push(`${r.duplicates} already in your list`);
+      if (parsed.skipped + r.rejected) parts.push(`${parsed.skipped + r.rejected} skipped (unusable name or too long)`);
+      if (r.limited) parts.push(`${r.limited} not added (list limit reached)`);
+      this.importMessage.set({ ok: true, text: `Read ${parsed.items.length} products from a ${parsed.format} file: ${parts.join(', ')}.`, warnings: parsed.warnings });
+    } catch (e) {
+      this.importMessage.set({ ok: false, text: e instanceof ImportError ? e.message : 'The file could not be read.', warnings: [] });
+    }
   }
 
   protected itemLabel(vendor: string, product: string, version: string): string {
@@ -91,11 +122,11 @@ export class MyStack implements OnInit {
   }
 
   protected exportCsv(): void {
-    const header = ['CVE', 'Vulnerability', 'Your products', 'Match', 'Affected versions (NVD)', 'Ransomware use', 'CVSS score', 'CVSS severity', 'EPSS', 'Federal due date', 'NVD URL'];
+    const header = ['CVE', 'Vulnerability', 'Your products', 'Match', 'Affected versions (NVD)', 'Ransomware use', 'CVSS score', 'CVSS severity', 'EPSS', 'Federal due date', 'Matched on', 'NVD URL'];
     const body = this.results().map((r) => [
       r.match.row.cve, r.match.row.name, r.items.join('; '), r.status === 'affected' ? 'Affects listed version' : 'Version not given',
       this.versions(r), r.match.row.ransomware, r.match.row.cvssBest?.score ?? '', r.match.row.cvssBest?.sev ?? '', r.match.row.epss ?? '',
-      r.match.row.due ?? '', `https://nvd.nist.gov/vuln/detail/${r.match.row.cve}`,
+      r.match.row.due ?? '', r.similar ? 'similar product name' : r.nameOnly ? 'product name only' : 'vendor and product', `https://nvd.nist.gov/vuln/detail/${r.match.row.cve}`,
     ]);
     downloadText(`vulnexplore-my-stack-${today()}.csv`, toCsv(header, body));
   }

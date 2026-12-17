@@ -11,7 +11,8 @@ Vulnerability data: CISA KEV (CC0); FIRST EPSS (free, attribution requested: EPS
 ## What it does today
 - **Known exploited vulnerabilities:** a searchable, sortable table of the CISA KEV catalog with EPSS, CVSS (from NVD), ransomware use and details.
 - **CVE pages:** `/cve/<id>` with risk signals, every CVSS score, SSVC, timeline, weaknesses, affected products and references.
-- **My stack:** list the products you run (kept only in your browser) and see which known exploited vulnerabilities affect them, most urgent first.
+- **My stack:** list the products you run or import an SBOM / package-lock / requirements.txt (kept only in your browser) and see which known exploited vulnerabilities affect them, most urgent first.
+- **New since your last visit, deadlines, shareable filters, CSV export** on the table; an Atom feed of new additions once a site URL is configured.
 - Light, dark and system themes; installable PWA that works offline with the last data it loaded.
 
 ## How it works

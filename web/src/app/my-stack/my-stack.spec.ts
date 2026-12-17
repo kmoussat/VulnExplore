@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { MyStack } from './my-stack';
 import { DataService } from '../data/data.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { INVENTORY_STORE, MemoryInventoryStore } from '../inventory/store';
 import { KevRow } from '../data/models';
 
 const row = (cve: string, c: string, over: Partial<KevRow> & { range?: Record<string, string> } = {}): KevRow => {
@@ -17,9 +18,9 @@ const row = (cve: string, c: string, over: Partial<KevRow> & { range?: Record<st
 
 const cpe = (v: string, p: string, ver = '*') => `cpe:2.3:a:${v}:${p}:${ver}:*:*:*:*:*:*:*`;
 
-function setup(items: [string, string, string][] = []) {
+async function setup(items: [string, string, string][] = []) {
   localStorage.clear();
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: INVENTORY_STORE, useValue: new MemoryInventoryStore() }] });
   const data = TestBed.inject(DataService);
   data.rows.set([
     row('CVE-1', cpe('fortinet', 'fortios'), { range: { ee: '6.0.5' }, epssSort: 0.2 }),
@@ -28,43 +29,46 @@ function setup(items: [string, string, string][] = []) {
   ]);
   data.state.set({ status: 'ready' });
   const inv = TestBed.inject(InventoryService);
+  await inv.load();
   for (const [v, p, ver] of items) inv.add(v, p, ver);
   const f = TestBed.createComponent(MyStack);
+  f.detectChanges();
+  await f.whenStable();
   f.detectChanges();
   return { f, el: f.nativeElement as HTMLElement, inv };
 }
 
 describe('MyStack', () => {
-  it('shows an empty state and the privacy promise with no products', () => {
-    const { el } = setup();
+  it('shows an empty state and the privacy promise with no products', async () => {
+    const { el } = await setup();
     expect(el.textContent).toContain('nothing is uploaded');
     expect(el.textContent).toContain('Your list is empty');
     expect(el.querySelector('table')).toBeNull();
   });
 
-  it('lists only the vulnerabilities that affect the listed version, with counts', () => {
-    const { el } = setup([['fortinet', 'fortios', '6.0.3']]);
+  it('lists only the vulnerabilities that affect the listed version, with counts', async () => {
+    const { el } = await setup([['fortinet', 'fortios', '6.0.3']]);
     const cves = Array.from(el.querySelectorAll('tbody tr td:first-child')).map((c) => c.textContent?.trim());
     expect(cves).toEqual(['CVE-1']);
     expect(el.textContent).toContain('1 found');
     expect(el.textContent).toContain('Affects your version');
   });
 
-  it('without a version shows every CVE for the product as possible, ransomware first', () => {
-    const { el } = setup([['fortinet', 'fortios', '']]);
+  it('without a version shows every CVE for the product as possible, ransomware first', async () => {
+    const { el } = await setup([['fortinet', 'fortios', '']]);
     const cves = Array.from(el.querySelectorAll('tbody tr td:first-child')).map((c) => c.textContent?.trim());
     expect(cves).toEqual(['CVE-2', 'CVE-1']);
     expect(el.textContent).toContain('Version not given');
   });
 
-  it('reports when nothing matches and always carries the no-guarantee note', () => {
-    const { el } = setup([['', 'unknownproduct', '1.0']]);
+  it('reports when nothing matches and always carries the no-guarantee note', async () => {
+    const { el } = await setup([['', 'unknownproduct', '1.0']]);
     expect(el.textContent).toContain('No known exploited vulnerability matches');
     expect(el.textContent).toContain('does not mean a product is safe');
   });
 
-  it('adding through the form updates the results and clears the product fields', () => {
-    const { f, el, inv } = setup();
+  it('adding through the form updates the results and clears the product fields', async () => {
+    const { f, el, inv } = await setup();
     const set = (id: string, value: string) => {
       const input = el.querySelector(`#${id}`) as HTMLInputElement;
       input.value = value;
@@ -81,16 +85,16 @@ describe('MyStack', () => {
     expect((el.querySelector('#ve-product') as HTMLInputElement).value).toBe('');
   });
 
-  it('shows a validation error for a missing product and does not add', () => {
-    const { f, el, inv } = setup();
+  it('shows a validation error for a missing product and does not add', async () => {
+    const { f, el, inv } = await setup();
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
     f.detectChanges();
     expect(inv.items().length).toBe(0);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('product');
   });
 
-  it('suggests vendors and products from the data and narrows products by vendor', () => {
-    const { f, el } = setup();
+  it('suggests vendors and products from the data and narrows products by vendor', async () => {
+    const { f, el } = await setup();
     const opts = (id: string) => Array.from(el.querySelectorAll(`#${id} option`)).map((o) => (o as HTMLOptionElement).value);
     expect(opts('ve-vendors')).toEqual(['fortinet', 'other']);
     expect(opts('ve-products').sort()).toEqual(['fortios', 'thing']);
@@ -101,15 +105,15 @@ describe('MyStack', () => {
     expect(opts('ve-products')).toEqual(['thing']);
   });
 
-  it('removing a product removes its results', () => {
-    const { f, el, inv } = setup([['fortinet', 'fortios', '6.0.3']]);
+  it('removing a product removes its results', async () => {
+    const { f, el, inv } = await setup([['fortinet', 'fortios', '6.0.3']]);
     inv.remove(inv.items()[0].id);
     f.detectChanges();
     expect(el.querySelector('table')).toBeNull();
   });
 
   it('exports the results as CSV with the match evidence', async () => {
-    const { el } = setup([['fortinet', 'fortios', '6.0.3']]);
+    const { el } = await setup([['fortinet', 'fortios', '6.0.3']]);
     let blob: Blob | undefined;
     globalThis.URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:x')) as unknown as typeof URL.createObjectURL;
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});

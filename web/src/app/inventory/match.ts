@@ -11,12 +11,18 @@ export interface InventoryItem {
 
 export type MatchStatus = 'affected' | 'possible';
 
+export type MatchVia = 'exact' | 'similar';
+
 export interface Match {
   row: KevRow;
   item: InventoryItem;
   status: MatchStatus;
   /** the NVD configuration that produced the match, for display */
   evidence: Cpe;
+  /** true when the item had no vendor, so only the product name was compared (weaker evidence) */
+  nameOnly: boolean;
+  /** 'similar' when the product name matched only after dropping a generic suffix (log4j-core -> log4j) */
+  via: MatchVia;
 }
 
 /**
@@ -32,6 +38,33 @@ interface Entry {
   cpe: Cpe;
   vendor: string;
   version: string;
+}
+
+/** Package names often add a module word that NVD's product name lacks (log4j-core, struts2-core, jackson-databind). */
+const GENERIC = new Set(['core', 'api', 'lib', 'library', 'libs', 'server', 'client', 'common', 'commons', 'impl', 'parent', 'all', 'bom', 'cli', 'sdk', 'web', 'webapp', 'runtime', 'engine']);
+
+/** The exact key first, then progressively simpler ones. */
+export function candidateKeys(product: string): { key: string; via: MatchVia }[] {
+  const tokens = product.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const out: { key: string; via: MatchVia }[] = [];
+  const seen = new Set<string>();
+  const add = (t: string[], via: MatchVia) => {
+    const key = t.join('');
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      out.push({ key, via });
+    }
+  };
+  add(tokens, 'exact');
+  const t = [...tokens];
+  while (t.length > 1 && GENERIC.has(t[t.length - 1])) {
+    t.pop();
+    add(t, 'similar');
+  }
+  // struts2 -> struts (a trailing major-version digit on the last remaining token)
+  const last = t[t.length - 1];
+  if (last && /^[a-z]{3,}\d{1,2}$/.test(last)) add([...t.slice(0, -1), last.replace(/\d+$/, '')], 'similar');
+  return out;
 }
 
 export interface ProductIndex {
@@ -72,11 +105,11 @@ export function buildIndex(rows: KevRow[]): ProductIndex {
  * One match per CVE per item (the first supporting CPE).
  */
 export function matchItem(item: InventoryItem, index: ProductIndex): Match[] {
-  const product = norm(item.product);
   const vendor = norm(item.vendor);
-  if (!product) return [];
+  if (!norm(item.product)) return [];
   const out = new Map<string, Match>();
-  for (const e of index.byProduct.get(product) ?? []) {
+  for (const { key, via } of candidateKeys(item.product)) {
+   for (const e of index.byProduct.get(key) ?? []) {
     if (vendor && e.vendor !== vendor) continue;
     if (out.has(e.row.cve)) continue;
     let status: MatchStatus | null = null;
@@ -89,7 +122,8 @@ export function matchItem(item: InventoryItem, index: ProductIndex): Match[] {
     } else if (e.version !== '-' && compareVersions(item.version, e.version) === 0) {
       status = 'affected';
     }
-    if (status) out.set(e.row.cve, { row: e.row, item, status, evidence: e.cpe });
+    if (status) out.set(e.row.cve, { row: e.row, item, status, evidence: e.cpe, nameOnly: !vendor, via });
+   }
   }
   return [...out.values()];
 }
