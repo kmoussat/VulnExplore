@@ -12,7 +12,10 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.lock
 python3 download_nvd.py                 # about 215 requests, 6 s apart, resumable, ~1.5 h; pages go to cache/nvd (git-ignored)
 .venv/bin/python prepare.py             # -> cache/cves.jsonl
 .venv/bin/python baseline.py            # -> out/baseline_text.json  (add --features text+meta to test CWE + reference hosts)
+.venv/bin/python agreement.py             # how often NVD analysts and CNAs agree (the ceiling)
 .venv/bin/python -m unittest test_cvss test_baseline
 ```
 `download_nvd.py` follows NVD's guidance (sequential, default page size, 6 s pause, no API key) and is stdlib-only.
 `baseline.py --smoke` runs on a partial download with a random split to check the code path; its numbers are not results.
+
+Results and interpretation: ../docs/ml/ESTIMATED_SEVERITY_RESULTS.md.
