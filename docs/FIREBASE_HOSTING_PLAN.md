@@ -39,3 +39,14 @@ Global CDN, automatic HTTPS, one-command rollbacks, free preview channels per pu
 - [ ] Lighthouse PWA/accessibility run on a preview channel; service worker update flow tested.
 - [ ] Security headers confirmed on the live URL.
 - [ ] Rollback rehearsed once.
+
+## Custom domain: vulnexplore.com (planned by the owner, not yet registered)
+Status 2026-12-17: the owner intends to buy `vulnexplore.com` once the app is good enough. A passive lookup that day showed no registry record and no DNS records, i.e. apparently unregistered; only a registrar can confirm availability, and nothing here registers or pays for anything.
+
+When it exists:
+1. Firebase console, Hosting, "Add custom domain": enter `vulnexplore.com` (and `www.vulnexplore.com`, redirected to the apex). Firebase shows the DNS records to add at the registrar (an A/AAAA pair or a TXT ownership record, then the final records). HTTPS certificates are issued automatically once DNS validates (can take minutes to hours).
+2. Turn on DNSSEC and a registrar lock at the registrar, and use a strong unique login with two-factor authentication: the domain is now part of the supply chain (whoever controls DNS controls the site).
+3. Repository variables (GitHub, Settings, Variables): `SITE_URL=https://vulnexplore.com` (enables `feed.xml`, sitemap and canonical links) and `DATA_BASE_URL=https://vulnexplore.com` (activates the shrink guard in the daily build).
+4. Replace the placeholder origin in `docs/API.md` and `mcp/README.md`, add the site address to the README, and set the Atom feed and `robots.txt` sitemap via the same variable.
+5. Consider also registering obvious variants (`.org`, `.net`, `.io`) only if squatting is a concern; not required.
+Until then the site would live at `<project>.web.app`, and everything above works the same with that origin.
