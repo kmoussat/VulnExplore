@@ -1,0 +1,41 @@
+# Firebase Hosting plan
+
+Status: plan and config only. No Firebase project exists yet and nothing has been deployed.
+Items marked UNVERIFIED must be checked against current Firebase documentation before we rely on them.
+
+## Why Firebase Hosting
+Global CDN, automatic HTTPS, one-command rollbacks, free preview channels per pull request, a `*.web.app` URL with custom-domain support, and an upgrade path (Cloud Functions, Firestore, Cloud Messaging for push) if a backend is ever justified (ADR 0001).
+
+## Target setup
+1. **Project:** a dedicated Google Cloud / Firebase project (suggested id `vulnexplore`, or a variant if taken), owned by Ken's personal Google account, not a corporate one.
+2. **Site:** default site `<project>.web.app`; custom domain later.
+3. **Serving:** `firebase.json` (repo root) serves `web/dist/web/browser`, rewrites unknown routes to `index.html` (SPA), returns a real 404 for missing `/data/**` files, and sets security headers (CSP, nosniff, frame deny, referrer, permissions policy).
+4. **Caching:**
+   - hashed `js/css/woff2`: 1 year, immutable;
+   - `index.html`, `ngsw.json`, `ngsw-worker.js`, `manifest.webmanifest`: `no-cache` (so the PWA updates reliably);
+   - `/data/v1/manifest.json`: 5 minutes; other `/data/v1/**`: 1 hour.
+5. **Data publishing:** the daily pipeline writes data files into the build input and triggers a Hosting deploy, so app and data ship together and a bad data run can be rolled back with Firebase's release history.
+6. **CI/CD:** `ci.yml` builds and tests every PR. `deploy-firebase.yml` is manual (`workflow_dispatch`) until the project exists; later: preview channel on PRs, live on merge to `main`.
+7. **Auth from GitHub to Google:** Workload Identity Federation with a deploy-only service account scoped to Hosting. No long-lived JSON key in GitHub secrets.
+
+## Owner steps (need Ken, in his own terminal and browser)
+1. Create the Firebase project in the console (or `firebase projects:create`), enable Hosting. No billing needed to start (see limits below).
+2. `npm i -g firebase-tools` (or use `npx`), `firebase login` (interactive, Ken signs in), `firebase use --add`.
+3. Create the Workload Identity pool/provider and the deploy service account; add repo variables `FIREBASE_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_DEPLOY_SERVICE_ACCOUNT` (these are identifiers, not secrets).
+4. First deploy to a preview channel, review, then `live`.
+5. Set a budget alert on the Google Cloud project even on the free plan.
+
+## Limits and risks (UNVERIFIED, check before launch)
+- Free-tier storage and daily transfer caps vs. the size of the data set. The plan is a slim search index plus per-CVE files; we must measure the real size. Many small files may hit file-count or per-deploy limits; sharding/bundling is the mitigation.
+- Deploying thousands of changed files daily: incremental deploy behaviour and any file-count limits.
+- Whether free plan allows everything we want later (Functions generally need a paid plan: UNVERIFIED).
+- Cost exposure if traffic spikes: set alerts; the CDN absorbs most load, and static serving has no per-request compute.
+- Vendor lock-in is low (static files); GitHub Pages or Cloudflare Pages are drop-in fallbacks.
+- CSP uses `style-src 'unsafe-inline'` because Angular/Clarity inject styles; revisit if Clarity allows nonces.
+
+## Verification checklist for Phase 0b
+- [ ] Current Hosting quotas and pricing read from Firebase docs, dated here.
+- [ ] `firebase emulators:start --only hosting` serves the build; SPA rewrite and `/data` 404 behave.
+- [ ] Lighthouse PWA/accessibility run on a preview channel; service worker update flow tested.
+- [ ] Security headers confirmed on the live URL.
+- [ ] Rollback rehearsed once.

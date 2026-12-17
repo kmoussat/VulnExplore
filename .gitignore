@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+.firebase/
+*.log
+.env
+.env.*
+__pycache__/
+.venv/
+data-out/
+.DS_Store

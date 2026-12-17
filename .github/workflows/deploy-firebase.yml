@@ -1,0 +1,29 @@
+# Manual only until the Firebase project and Workload Identity Federation are set up (see docs/FIREBASE_HOSTING_PLAN.md).
+name: deploy-firebase
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Hosting channel: 'live' or a preview channel name"
+        default: preview
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: web
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - run: npx --yes firebase-tools@latest deploy --only hosting --project "${{ vars.FIREBASE_PROJECT_ID }}"
+        if: ${{ inputs.channel == 'live' }}
+      - run: npx --yes firebase-tools@latest hosting:channel:deploy "${{ inputs.channel }}" --expires 7d --project "${{ vars.FIREBASE_PROJECT_ID }}"
+        if: ${{ inputs.channel != 'live' }}

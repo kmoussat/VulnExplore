@@ -1,0 +1,48 @@
+/*
+ * VulnExplore warm theme: brown / orange / yellow on top of Clarity tokens.
+ * Contrast (WCAG 2.x, computed 2026-12-17):
+ *   light: orange-700 #A84300 on white 6.06, brown-700 #5D4037 on white 9.32,
+ *          brown-900 #3E2723 on yellow-500 #F2B705 7.60 (yellow is a FILL only, never text on white: 1.82)
+ *   dark:  orange-300 #FFA352 on #1E1612 9.00, yellow-300 #FFD04D on #1E1612 12.20
+ */
+:root {
+  --ve-brown-900: #3e2723;
+  --ve-brown-700: #5d4037;
+  --ve-orange-700: #a84300;
+  --ve-orange-800: #8a3600;
+  --ve-orange-900: #6e2b00;
+  --ve-yellow-500: #f2b705;
+  --ve-cream: #fff8ec;
+
+  --cds-alias-primary: var(--ve-orange-700);
+  --cds-alias-object-interaction-primary-hover: var(--ve-orange-800);
+  --cds-alias-object-interaction-primary-active: var(--ve-orange-900);
+  --cds-alias-object-app-background: var(--ve-cream);
+}
+
+[cds-theme~='dark'] {
+  --ve-orange-300: #ffa352;
+  --ve-yellow-300: #ffd04d;
+  --ve-bg: #1e1612;
+
+  --cds-alias-primary: var(--ve-orange-300);
+  --cds-alias-object-app-background: var(--ve-bg);
+}
+
+.ve-header {
+  background: var(--ve-brown-900);
+  color: var(--ve-cream);
+}
+.ve-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ve-brand-mark {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 4px;
+  background: var(--ve-yellow-500);
+}
