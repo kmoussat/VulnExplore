@@ -218,5 +218,26 @@ describe('KevTable', () => {
       expect(text).not.toContain('Apache'); // only the filtered row is exported
       expect(text.split('\r\n').filter(Boolean).length).toBe(2); // header + one row
     });
+
+    it('filters by exact vendor (case-insensitive) and carries it in the URL', async () => {
+      const { f, cmp } = await setupAt([mk('CVE-1', { vendor: 'Apache' }), mk('CVE-2', { vendor: 'Cisco' }), mk('CVE-3', { vendor: 'Apache Foundation' })], '/?vendor=apache');
+      await f.whenStable();
+      expect(cmp['vendor']()).toBe('apache');
+      expect(cmp['filtered']().map((r: KevRow) => r.cve)).toEqual(['CVE-1']);
+      expect(cmp['vendors']()).toEqual(['Apache', 'Apache Foundation', 'Cisco']);
+      cmp['vendor'].set('cisco');
+      f.detectChanges();
+      await f.whenStable();
+      expect(TestBed.inject(Router).url).toContain('vendor=cisco');
+    });
+
+    it('has no inline row expansion (the full CVE page replaces it) and offers a column chooser', async () => {
+      const { f, el } = setup([mk('CVE-1', {})]);
+      await f.whenStable();
+      f.detectChanges();
+      expect(el.querySelector('.datagrid-expandable-caret-button')).toBeNull();
+      expect(el.querySelector('clr-dg-column-toggle, .column-toggle--button')).toBeTruthy();
+      expect(el.querySelector('a.ve-name')?.getAttribute('href')).toBe('/cve/CVE-1');
+    });
   });
 });

@@ -129,6 +129,9 @@
 }
 
 @media (max-width: 520px) {
+  .ve-nav .ve-nav-extra {
+    display: none; /* About stays reachable from the footer */
+  }
   .ve-brand-text,
   .ve-theme-prefix {
     display: none; /* the brand link keeps its aria-label; the button keeps its aria-label */

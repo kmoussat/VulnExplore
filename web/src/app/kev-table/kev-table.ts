@@ -26,6 +26,7 @@ export class KevTable implements OnInit {
   // Filters start from the URL (?q=&ransom=1&likely=1&new=1&due=1) so a filtered view can be shared or bookmarked.
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
   protected readonly query = signal((this.params.get('q') ?? '').slice(0, 200));
+  protected readonly vendor = signal((this.params.get('vendor') ?? '').slice(0, 100));
   protected readonly onlyRansomware = signal(this.params.get('ransom') === '1');
   protected readonly onlyLikely = signal(this.params.get('likely') === '1');
   protected readonly onlyNew = signal(this.params.get('new') === '1');
@@ -45,6 +46,8 @@ export class KevTable implements OnInit {
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     return this.data.rows().filter((r) => {
+      const v = this.vendor().trim().toLowerCase();
+      if (v && r.vendor.toLowerCase() !== v) return false;
       if (this.onlyRansomware() && !r.ransomwareKnown) return false;
       if (this.onlyLikely() && (r.epss ?? 0) < this.likelyThreshold) return false;
       if (this.onlyNew() && !this.seen.isNew(r.added)) return false;
@@ -59,6 +62,8 @@ export class KevTable implements OnInit {
       );
     });
   });
+
+  protected readonly vendors = computed(() => [...new Set(this.data.rows().map((r) => r.vendor))].sort((a, b) => a.localeCompare(b)));
 
   protected readonly stats = computed(() => {
     const rows = this.data.rows();
@@ -76,6 +81,7 @@ export class KevTable implements OnInit {
     effect(() => {
       const queryParams = {
         q: this.query().trim() || null,
+        vendor: this.vendor().trim() || null,
         ransom: this.onlyRansomware() ? '1' : null,
         likely: this.onlyLikely() ? '1' : null,
         new: this.onlyNew() ? '1' : null,
@@ -110,6 +116,10 @@ export class KevTable implements OnInit {
 
   protected setQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected setVendor(event: Event): void {
+    this.vendor.set((event.target as HTMLInputElement).value);
   }
 
   protected toggle(flag: 'ransom' | 'likely' | 'new' | 'due', event: Event): void {

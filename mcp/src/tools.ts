@@ -96,6 +96,7 @@ const getCve: Tool = {
       ...summary(r),
       known_exploited: true,
       federal_due: dueInfo(r.due).label,
+      cisa_required_action: r.action ? clip(r.action, 700) : null,
       epss_percentile: r.percentile,
       description: clip(nvd?.desc || r.desc, 1500),
       cvss: { headline: r.cvssBest ? { score: r.cvssBest.score, severity: r.cvssBest.sev, version: r.cvssBest.v, assessed_by: r.cvssBest.type === 'Primary' ? 'NVD' : r.cvssBest.src, vector: r.cvssBest.vec } : null, all: (nvd?.cvss ?? []).map((c) => ({ score: c.score, severity: c.sev, version: c.v, reported_by: c.type === 'Primary' ? 'NVD' : c.src, vector: c.vec })) },

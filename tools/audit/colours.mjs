@@ -35,8 +35,8 @@ async function run(name, mode) {
   await p.waitForTimeout(300); report[`${name}-${mode}`] = await p.evaluate(scan);
 }
 for (const mode of ['light', 'dark']) {
-  await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.locator('.datagrid-expandable-caret-button').first().click(); await p.waitForTimeout(300);
-  await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
+  await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
+  await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
   await p.goto(BASE + '/cve/CVE-2018-13379'); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', 'fortios'); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);

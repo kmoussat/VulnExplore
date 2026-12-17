@@ -76,6 +76,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "action": {
+            "type": "string",
+            "description": "CISA's required action text (boilerplate for most entries); optional, added after the first release of v1"
           }
         }
       }

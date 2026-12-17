@@ -1,0 +1,93 @@
+<h1>Trends</h1>
+<p class="ve-lede">
+  What the CISA Known Exploited Vulnerabilities catalog looks like right now. Dates are when CISA added an entry, not
+  when the flaw was disclosed.
+</p>
+
+@switch (data.state().status) {
+  @case ('error') {
+    <div class="alert alert-danger" role="alert"><div class="alert-items"><div class="alert-item static"><span class="alert-text">Could not load the data: {{ errorMessage() }}.</span></div></div></div>
+  }
+  @case ('ready') {
+    <section class="ve-stats" aria-label="Summary">
+      <div class="ve-stat"><span class="ve-stat-n">{{ t().total }}</span><span class="ve-stat-l">entries in the catalog</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ t().last30 }}</span><span class="ve-stat-l">added in the 30 days up to {{ t().asOf }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ t().last90 }}</span><span class="ve-stat-l">added in the 90 days up to {{ t().asOf }}</span></div>
+    </section>
+
+    <div class="ve-charts">
+      <section class="ve-chart" aria-labelledby="c-months">
+        <h2 id="c-months">Additions per month</h2>
+        <div class="ve-cols" role="img" [attr.aria-label]="'Bar chart of entries added per month over the last ' + t().months.length + ' months. The busiest month had ' + maxMonth() + '. A table with every value follows.'">
+          @for (m of t().months; track m.label) {
+            <div class="ve-col" aria-hidden="true">
+              <span class="ve-col-v">{{ m.value || '' }}</span>
+              <span class="ve-col-bar" [style.height.%]="pct(m.value, maxMonth())" [class.ve-zero]="m.value === 0"></span>
+              <span class="ve-col-l">{{ m.label.slice(2) }}</span>
+            </div>
+          }
+        </div>
+        <details>
+          <summary>Show the data as a table</summary>
+          <div class="ve-scroll" role="region" tabindex="0" aria-label="Additions per month table">
+            <table class="table table-compact">
+              <thead><tr><th>Month</th><th>Entries added</th></tr></thead>
+              <tbody>@for (m of t().months; track m.label) { <tr><td>{{ m.label }}</td><td>{{ m.value }}</td></tr> }</tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="ve-chart" aria-labelledby="c-vendors">
+        <h2 id="c-vendors">Vendors with the most entries</h2>
+        <table class="table table-compact ve-bars">
+          <thead><tr><th>Vendor</th><th>Entries</th><th><span class="ve-sr">Share of the largest</span></th></tr></thead>
+          <tbody>
+            @for (v of t().vendors; track v.label) {
+              <tr><td>{{ v.label }}</td><td>{{ v.value }}</td><td class="ve-barcell"><span class="ve-hbar" [style.width.%]="pct(v.value, maxOf(t().vendors))" aria-hidden="true"></span></td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ve-chart" aria-labelledby="c-ransom">
+        <h2 id="c-ransom">Used in ransomware campaigns</h2>
+        <div class="ve-stack" role="img" [attr.aria-label]="t().ransomware.known + ' of ' + t().total + ' entries (' + share(t().ransomware.known, t().total) + ') are known to be used in ransomware campaigns.'">
+          <span class="ve-seg ve-seg-a" [style.width.%]="pct(t().ransomware.known, t().total)"></span>
+          <span class="ve-seg ve-seg-b" [style.width.%]="pct(t().ransomware.unknown, t().total)"></span>
+        </div>
+        <ul class="ve-legend">
+          <li><span class="ve-sw ve-seg-a" aria-hidden="true"></span>Known: {{ t().ransomware.known }} ({{ share(t().ransomware.known, t().total) }})</li>
+          <li><span class="ve-sw ve-seg-b" aria-hidden="true"></span>Not known: {{ t().ransomware.unknown }} ({{ share(t().ransomware.unknown, t().total) }})</li>
+        </ul>
+      </section>
+
+      <section class="ve-chart" aria-labelledby="c-epss">
+        <h2 id="c-epss">EPSS: how likely is exploitation soon</h2>
+        <table class="table table-compact ve-bars">
+          <thead><tr><th>EPSS score</th><th>Entries</th><th><span class="ve-sr">Share of the largest</span></th></tr></thead>
+          <tbody>
+            @for (b of t().epss; track b.label) {
+              <tr><td>{{ b.label }}</td><td>{{ b.value }}</td><td class="ve-barcell"><span class="ve-hbar" [style.width.%]="pct(b.value, maxOf(t().epss))" aria-hidden="true"></span></td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ve-chart" aria-labelledby="c-sev">
+        <h2 id="c-sev">CVSS severity</h2>
+        <table class="table table-compact ve-bars">
+          <thead><tr><th>Severity</th><th>Entries</th><th><span class="ve-sr">Share of the largest</span></th></tr></thead>
+          <tbody>
+            @for (b of t().severity; track b.label) {
+              <tr><td>{{ b.label }}</td><td>{{ b.value }}</td><td class="ve-barcell"><span class="ve-hbar" [style.width.%]="pct(b.value, maxOf(t().severity))" aria-hidden="true"></span></td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  }
+  @default {
+    <p class="ve-muted" role="status">Loading data...</p>
+  }
+}

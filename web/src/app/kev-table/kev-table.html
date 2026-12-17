@@ -29,6 +29,15 @@
           <input id="ve-search" type="search" class="clr-input" placeholder="CVE, vendor, product, name or CWE" [value]="query()" (input)="setQuery($event)" />
         </div>
       </div>
+      <div class="clr-control-container">
+        <label for="ve-vendor-filter" class="clr-control-label">Vendor</label>
+        <div class="clr-input-wrapper">
+          <input id="ve-vendor-filter" class="clr-input ve-vendor-input" list="ve-vendor-list" autocomplete="off" placeholder="any vendor" [value]="vendor()" (input)="setVendor($event)" />
+        </div>
+        <datalist id="ve-vendor-list">
+          @for (v of vendors(); track v) { <option [value]="v"></option> }
+        </datalist>
+      </div>
       <div class="clr-checkbox-wrapper">
         <input id="ve-ransom" type="checkbox" class="clr-checkbox" [checked]="onlyRansomware()" (change)="toggle('ransom', $event)" />
         <label for="ve-ransom" class="clr-control-label">Ransomware use known</label>
@@ -61,19 +70,19 @@
     <clr-datagrid>
       <clr-dg-placeholder>No vulnerabilities match these filters.</clr-dg-placeholder>
       <clr-dg-column [clrDgSortBy]="'cve'">CVE</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'vendor'">Vendor</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'product'">Product</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'vendor'"><ng-container *clrDgHideableColumn="{ hidden: false }">Vendor</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'product'"><ng-container *clrDgHideableColumn="{ hidden: false }">Product</ng-container></clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'name'">Vulnerability</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'added'">Added</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'ransomwareKnown'">Ransomware</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'cvssSort'">CVSS</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc">EPSS</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'added'"><ng-container *clrDgHideableColumn="{ hidden: false }">Added</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'ransomwareKnown'"><ng-container *clrDgHideableColumn="{ hidden: false }">Ransomware</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'cvssSort'"><ng-container *clrDgHideableColumn="{ hidden: false }">CVSS</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc"><ng-container *clrDgHideableColumn="{ hidden: false }">EPSS</ng-container></clr-dg-column>
 
-      <clr-dg-row *clrDgItems="let r of filtered()" [clrDgItem]="r">
+      <clr-dg-row *clrDgItems="let r of filtered()">
         <clr-dg-cell><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></clr-dg-cell>
         <clr-dg-cell>{{ r.vendor }}</clr-dg-cell>
         <clr-dg-cell>{{ r.product }}</clr-dg-cell>
-        <clr-dg-cell>{{ r.name }}</clr-dg-cell>
+        <clr-dg-cell><a class="ve-name" [routerLink]="['/cve', r.cve]">{{ r.name }}</a></clr-dg-cell>
         <clr-dg-cell>
           <span class="ve-nowrap">{{ r.added }}</span>
           @if (seen.isNew(r.added)) { <span class="ve-new">New</span> }
@@ -105,56 +114,6 @@
           }
         </clr-dg-cell>
 
-        <clr-dg-row-detail *clrIfExpanded>
-          <div class="ve-detail">
-            <p><a [routerLink]="['/cve', r.cve]">Open full page for {{ r.cve }}</a></p>
-            <p>{{ r.nvd?.desc || r.desc }}</p>
-            <dl>
-              @if (r.nvd; as n) {
-                <dt>CVSS scores</dt>
-                <dd>
-                  <ul class="ve-plain">
-                    @for (c of n.cvss; track $index) {
-                      <li>
-                        <strong>{{ c.score.toFixed(1) }}</strong> {{ sevLabel(c.sev) }}, CVSS {{ c.v }}
-                        <span class="ve-muted">({{ c.type === 'Primary' ? 'NVD' : c.src }}{{ c.vec ? ', ' + c.vec : '' }})</span>
-                        @if ($index === n.best) { <span class="ve-muted">headline</span> }
-                      </li>
-                    }
-                  </ul>
-                </dd>
-                @if (n.ssvc; as ss) {
-                  <dt>CISA SSVC</dt>
-                  <dd>exploitation: {{ ss.exploitation ?? 'n/a' }}; automatable: {{ ss.automatable ?? 'n/a' }}; technical impact: {{ ss.technical_impact ?? 'n/a' }}</dd>
-                }
-                <dt>NVD status</dt>
-                <dd>{{ n.status ?? 'n/a' }}; published {{ n.published.slice(0, 10) }}; modified {{ n.modified.slice(0, 10) }}</dd>
-              }
-              <dt>EPSS percentile</dt>
-              <dd>{{ fmtScore(r.percentile) }}</dd>
-              <dt>Remediation due (US federal)</dt>
-              <dd>{{ r.due ?? 'Not set' }}</dd>
-              <dt>Weakness (CWE)</dt>
-              <dd>{{ r.allCwes.length ? r.allCwes.join(', ') : 'Not listed' }}</dd>
-              @if (r.allRefs.length) {
-                <dt>References</dt>
-                <dd>
-                  <ul class="ve-refs">
-                    @for (ref of r.allRefs.slice(0, 12); track ref.u) {
-                      <li>
-                        <a [href]="ref.u" target="_blank" rel="noopener noreferrer">{{ ref.u }}</a>
-                        @if (ref.t?.length) { <span class="ve-muted">({{ ref.t!.join(', ') }})</span> }
-                      </li>
-                    }
-                  </ul>
-                  @if (r.allRefs.length > 12) {
-                    <span class="ve-muted">and {{ r.allRefs.length - 12 }} more</span>
-                  }
-                </dd>
-              }
-            </dl>
-          </div>
-        </clr-dg-row-detail>
       </clr-dg-row>
 
       <clr-dg-footer>

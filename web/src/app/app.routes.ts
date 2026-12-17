@@ -13,6 +13,11 @@ export const routes: Routes = [
     title: 'My stack | VulnExplore',
   },
   {
+    path: 'trends',
+    loadComponent: () => import('./trends/trends').then((m) => m.Trends),
+    title: 'Trends | VulnExplore',
+  },
+  {
     path: 'about',
     loadComponent: () => import('./about/about').then((m) => m.About),
     title: 'About and methodology | VulnExplore',

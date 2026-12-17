@@ -32,7 +32,7 @@ class KevContract(unittest.TestCase):
         self.assertEqual(meta["license"], "CC0-1.0")
         self.assertEqual(warnings, [])
         item = next(iter(items.values()))
-        for key in ("vendor", "product", "name", "desc", "added", "due", "ransomware", "cwes", "refs"):
+        for key in ("vendor", "product", "name", "desc", "action", "added", "due", "ransomware", "cwes", "refs"):
             self.assertIn(key, item)
         self.assertIn(item["ransomware"], ("known", "unknown"))
 

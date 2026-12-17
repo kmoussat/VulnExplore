@@ -16,6 +16,8 @@ export interface KevItem {
   product: string;
   name: string;
   desc: string;
+  /** CISA's required action (absent in data sets built before it was added) */
+  action?: string;
   added: string;
   due: string | null;
   ransomware: string;

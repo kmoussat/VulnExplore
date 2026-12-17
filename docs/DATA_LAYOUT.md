@@ -4,7 +4,7 @@ Served under `/data/v1/`. Measured on 2026-12-17 with KEV + EPSS + NVD: 53 files
 | File | Content |
 |---|---|
 | `manifest.json` | schema version, generation time, per-source metadata (counts, versions, licence/attribution, raw sha256, fetch time), list of EPSS years, size and sha256 of every file |
-| `kev.json` | `{"items": {"CVE-...": {vendor, product, name, desc, added, due, ransomware ("known"/"unknown"), forensic_triage, cwes[], refs[]}}}` |
+| `kev.json` | `{"items": {"CVE-...": {vendor, product, name, desc, action (CISA's required action text), added, due, ransomware ("known"/"unknown"), forensic_triage, cwes[], refs[]}}}` |
 | `epss/<year>.json` | `{"CVE-<year>-n": [epss, percentile]}`, sharded by the CVE's year |
 | `nvd/<year>.json` | NVD records for the KEV CVEs only, by CVE year: `{"CVE-...": {published, modified, status, desc, cvss[{v, src, type, score, sev, vec}], best (index of the headline score), cwes[], ssvc{exploitation, automatable, technical_impact}, cpes[{c, si, sx, ei, ee}], cpes_total, refs[{u, t[]}], tags[]}}` |
 
