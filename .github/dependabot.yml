@@ -3,6 +3,19 @@ updates:
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }
+    groups:
+      # Angular packages must move together; Clarity 18 supports Angular 21.1+ and 22.
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "@schematics/angular"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Major bumps of the framework and compiler are deliberate upgrades (Node version, Clarity compatibility), not routine PRs.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@angular-devkit/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
