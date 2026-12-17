@@ -1,0 +1,81 @@
+"""Write the static data layout (v1) and its manifest, atomically and deterministically.
+
+Layout under <out>/:
+  manifest.json            sources, counts, licences, per-file sha256
+  kev.json                 {"items": {CVE: {...}}}
+  epss/<year>.json         {CVE: [epss, percentile]}  (sharded by CVE year)
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+
+from .common import cve_year
+from .errors import ContractError
+
+SCHEMA = 1
+MAX_DROP = 0.10  # refuse to publish if a source shrinks by more than this vs. the previous run
+
+
+def dumps(obj) -> bytes:
+    return json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode("utf-8")
+
+
+def _guard(previous: dict | None, kev_meta: dict, epss_meta: dict) -> None:
+    if not previous:
+        return
+    for name, meta in (("kev", kev_meta), ("epss", epss_meta)):
+        old = previous.get("sources", {}).get(name, {}).get("count")
+        if old and meta["count"] < old * (1 - MAX_DROP):
+            raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
+
+
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False) -> dict:
+    out_dir = pathlib.Path(out_dir)
+    previous = None
+    if (out_dir / "manifest.json").exists():
+        try:
+            previous = json.loads((out_dir / "manifest.json").read_text())
+        except ValueError:
+            previous = None
+    if not force:
+        _guard(previous, kev_meta, epss_meta)
+
+    files: dict[str, bytes] = {"kev.json": dumps({"items": kev_items})}
+    shards: dict[int, dict] = {}
+    for cve, (e, p) in epss_scores.items():
+        shards.setdefault(cve_year(cve), {})[cve] = [e, p]
+    for year, shard in sorted(shards.items()):
+        files[f"epss/{year}.json"] = dumps(shard)
+
+    now = now or dt.datetime.now(dt.timezone.utc)
+    manifest = {
+        "schema": SCHEMA,
+        "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": {
+            "kev": {**kev_meta, **fetch_info.get("kev", {})},
+            "epss": {**epss_meta, **fetch_info.get("epss", {})},
+        },
+        "epss_years": sorted(shards),
+        "files": {n: {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in sorted(files.items())},
+    }
+    files["manifest.json"] = dumps(manifest) + b"\n"
+
+    tmp = out_dir.with_name(out_dir.name + f".tmp-{os.getpid()}")
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    for name, blob in files.items():
+        path = tmp / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(blob)
+    old = None
+    if out_dir.exists():
+        old = out_dir.with_name(out_dir.name + f".old-{os.getpid()}")
+        out_dir.rename(old)
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp.rename(out_dir)
+    if old:
+        shutil.rmtree(old)
+    return manifest

@@ -1,0 +1,14 @@
+[project]
+name = "vulnexplore-pipeline"
+version = "0.1.0"
+description = "Ingests public vulnerability sources and publishes static data files for VulnExplore"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = []  # standard library only, on purpose
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
