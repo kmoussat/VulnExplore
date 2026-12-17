@@ -33,3 +33,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: PYTHONPATH=src python -m unittest discover -s tests -t .
+  data-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build data from the test fixtures and validate it against the published JSON Schemas
+        working-directory: pipeline
+        run: |
+          pip install -r requirements-dev.lock
+          PYTHONPATH=src python -m vulnexplore_pipeline build --out "$RUNNER_TEMP/v1" \
+            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json \
+            --min-kev 1 --min-epss 1 --site-url https://example.invalid
+          python validate_schemas.py "$RUNNER_TEMP/v1"

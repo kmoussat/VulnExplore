@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/nvd.schema.json",
+  "title": "NVD records for known exploited CVEs, one CVE year (v1)",
+  "description": "nvd/<year>.json. Public-domain data; services using it are asked to show: 'This product uses data from the NVD API but is not endorsed or certified by the NVD.' Free text is third-party data.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "published",
+      "modified",
+      "desc",
+      "cvss",
+      "best",
+      "cwes",
+      "cpes",
+      "cpes_total",
+      "refs"
+    ],
+    "properties": {
+      "published": {
+        "type": "string"
+      },
+      "modified": {
+        "type": "string"
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "desc": {
+        "type": "string"
+      },
+      "cvss": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "v",
+            "src",
+            "type",
+            "score",
+            "sev",
+            "vec"
+          ],
+          "properties": {
+            "v": {
+              "type": "string"
+            },
+            "src": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "description": "Primary (NVD) or Secondary (CNA)"
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "sev": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vec": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "best": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "index into cvss of the headline score"
+      },
+      "cwes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ssvc": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "exploitation": {
+            "type": "string"
+          },
+          "automatable": {
+            "type": "string"
+          },
+          "technical_impact": {
+            "type": "string"
+          }
+        }
+      },
+      "cpes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "c"
+          ],
+          "properties": {
+            "c": {
+              "type": "string",
+              "pattern": "^cpe:2\\.3:"
+            },
+            "si": {
+              "type": "string"
+            },
+            "sx": {
+              "type": "string"
+            },
+            "ei": {
+              "type": "string"
+            },
+            "ee": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "vulnerable CPE matches, capped at 150"
+      },
+      "cpes_total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "u"
+          ],
+          "properties": {
+            "u": {
+              "type": "string"
+            },
+            "t": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

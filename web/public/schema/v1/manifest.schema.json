@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/manifest.schema.json",
+  "title": "VulnExplore data manifest (v1)",
+  "description": "Describes one published data set: what it was built from, how many records, and the size and SHA-256 of every file. Consumers must ignore unknown properties; new properties may be added within v1.",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at",
+    "epss_years",
+    "nvd_years",
+    "sources",
+    "files"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "epss_years": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1999
+      }
+    },
+    "nvd_years": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1999
+      }
+    },
+    "sources": {
+      "type": "object",
+      "required": [
+        "kev",
+        "epss"
+      ],
+      "properties": {
+        "kev": {
+          "type": "object",
+          "required": [
+            "catalog_version",
+            "date_released",
+            "count",
+            "license"
+          ],
+          "properties": {
+            "catalog_version": {
+              "type": "string"
+            },
+            "date_released": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "license": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "epss": {
+          "type": "object",
+          "required": [
+            "model_version",
+            "score_date",
+            "count",
+            "attribution"
+          ],
+          "properties": {
+            "model_version": {
+              "type": "string"
+            },
+            "score_date": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "nvd": {
+          "type": "object",
+          "required": [
+            "count",
+            "timestamp",
+            "license",
+            "notice"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "timestamp": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "notice": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "kev_missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
