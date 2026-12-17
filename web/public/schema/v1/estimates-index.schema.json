@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/estimates-index.schema.json",
+  "title": "Index and model card of the estimates (v1)",
+  "type": "object",
+  "required": [
+    "model",
+    "notice",
+    "generated_at",
+    "days"
+  ],
+  "properties": {
+    "model": {
+      "type": "object",
+      "required": [
+        "version",
+        "min_conf"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "min_conf": {
+          "type": "number"
+        },
+        "trained_on": {
+          "type": "object"
+        },
+        "calibration_window": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "evaluation": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "held-out results at the minimum confidence: coverage, band_accuracy, within_one_band"
+        },
+        "evaluation_protocol": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "notice": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "count",
+          "bytes"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

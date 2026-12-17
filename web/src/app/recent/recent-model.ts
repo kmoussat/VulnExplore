@@ -1,4 +1,5 @@
-import { Cvss, FreshRecord } from '../data/models';
+import { V3_GROUPS } from '../cvss/v3';
+import { Cvss, Estimate, FreshRecord } from '../data/models';
 
 export type ScoreState = FreshRecord['state'];
 
@@ -12,6 +13,8 @@ export interface RecentRow {
   v3Sort: number;
   v4Sort: number;
   state: ScoreState;
+  /** model estimate; only ever set for unscored CVEs, and never mixed into the official score columns */
+  est: Estimate | null;
 }
 
 /** The score to show for a CVSS major version: NVD's own (Primary) first, then the first from any other source. */
@@ -20,10 +23,10 @@ export function pickScore(cvss: Cvss[], versions: string[]): Cvss | null {
   return list.find((c) => c.type === 'Primary') ?? list[0] ?? null;
 }
 
-export function toRecentRow(cve: string, rec: FreshRecord): RecentRow {
+export function toRecentRow(cve: string, rec: FreshRecord, est: Estimate | null = null): RecentRow {
   const v3 = pickScore(rec.cvss, ['3.1', '3.0']);
   const v4 = pickScore(rec.cvss, ['4.0']);
-  return { cve, rec, day: rec.published.slice(0, 10), v3, v4, v3Sort: v3?.score ?? -1, v4Sort: v4?.score ?? -1, state: rec.state };
+  return { cve, rec, day: rec.published.slice(0, 10), v3, v4, v3Sort: v3?.score ?? -1, v4Sort: v4?.score ?? -1, state: rec.state, est: rec.state === 'none' ? est : null };
 }
 
 export const STATE_LABEL: Record<ScoreState, string> = {
@@ -51,4 +54,22 @@ export function countStates(rows: RecentRow[]): Record<ScoreState, number> {
   const out: Record<ScoreState, number> = { nvd: 0, cna: 0, none: 0 };
   for (const r of rows) out[r.state]++;
   return out;
+}
+
+const METRIC_DEFS = V3_GROUPS.flatMap((g) => g.metrics);
+
+/** Readable name and value of a CVSS 3 base metric, for example AV/N -> "Attack vector", "Network". */
+export function metricText(key: string, value: string): { name: string; label: string } {
+  const d = METRIC_DEFS.find((m) => m.key === key);
+  return { name: d?.name ?? key, label: d?.options.find((o) => o.value === value)?.label ?? value };
+}
+
+export const METRIC_ORDER = METRIC_DEFS.map((d) => d.key);
+
+export function bandLabel(band: string): string {
+  return band.charAt(0).toUpperCase() + band.slice(1);
+}
+
+export function pct(p: number): string {
+  return `${Math.round(p * 100)}%`;
 }

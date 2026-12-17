@@ -5,7 +5,7 @@ import { CalculatorService } from '../cvss/calculator.service';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
-import { STATE_LABEL } from './recent-model';
+import { METRIC_ORDER, STATE_LABEL, bandLabel, metricText, pct } from './recent-model';
 
 @Component({
   selector: 'app-recent-detail',
@@ -21,6 +21,10 @@ export class RecentDetail implements OnInit {
   private readonly title = inject(Title);
   protected readonly sevLabel = sevLabel;
   protected readonly STATE_LABEL = STATE_LABEL;
+  protected readonly bandLabel = bandLabel;
+  protected readonly pct = pct;
+  protected readonly metricText = metricText;
+  protected readonly metricOrder = METRIC_ORDER;
 
   protected readonly valid = computed(() => isCveId(this.id()));
   protected readonly row = computed(() => this.fresh.find(this.id()));
@@ -36,6 +40,10 @@ export class RecentDetail implements OnInit {
   ngOnInit(): void {
     void this.fresh.load().then(() => (this.row() ? undefined : this.fresh.loadAll()));
     void this.data.load();
+  }
+
+  protected bandEntries(e: { bands: Record<string, number> }): [string, number][] {
+    return Object.entries(e.bands).sort((a, b) => b[1] - a[1]);
   }
 
   protected errorMessage(): string {

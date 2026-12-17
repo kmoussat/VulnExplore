@@ -42,7 +42,7 @@
                   <td>{{ sevLabel(c.sev) }}</td>
                   <td>{{ c.v }}</td>
                   <td>{{ c.type === 'Primary' ? 'NVD' : c.src }}</td>
-                  <td><code>{{ c.vec ?? 'n/a' }}</code>@if (c.vec) { <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(c.vec)" [attr.aria-label]="'Open ' + c.vec + ' in the calculator'">Open in calculator</button> }</td>
+                  <td><code>{{ c.vec ?? 'n/a' }}</code>@if (c.vec) { <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(c.vec)" [attr.aria-label]="'Open in calculator: ' + c.vec">Open in calculator</button> }</td>
                 </tr>
               }
             </tbody>
@@ -50,6 +50,48 @@
         </div>
       } @else {
         <p class="ve-muted">No CVSS score has been published for this CVE yet.</p>
+      }
+
+      @if (r.est; as e) {
+        <section class="ve-estimate" aria-labelledby="ve-est-h">
+          <h2 id="ve-est-h">Estimated severity (model, not an official score)</h2>
+          <p class="ve-est-notice">{{ fresh.estimateInfo()?.notice }}</p>
+          <p class="ve-big-est">
+            <strong>{{ bandLabel(e.band) }}</strong>
+            <span class="ve-muted">chance this band is right: {{ pct(e.conf) }} (calibrated on recent CVEs)</span>
+          </p>
+          <p>
+            Most likely vector: <code>{{ e.vector }}</code>, which scores {{ e.score.toFixed(1) }} under the official formula.
+            <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(e.vector)">Open in calculator</button>
+          </p>
+          <p class="ve-muted">Band probabilities:
+            @for (b of bandEntries(e); track b[0]) { <span class="ve-bandp">{{ bandLabel(b[0]) }} {{ pct(b[1]) }}</span> }
+          </p>
+          <h3>Why the model thinks so</h3>
+          <div class="ve-scroll" role="region" tabindex="0" aria-label="Estimated metrics table">
+            <table class="table table-compact">
+              <thead><tr><th>Metric</th><th>Estimated value</th><th>Probability</th><th>Terms that pushed the model this way</th></tr></thead>
+              <tbody>
+                @for (k of metricOrder; track k) {
+                  @if (e.metrics[k]; as m) {
+                    <tr>
+                      <td>{{ metricText(k, m.v).name }}</td>
+                      <td>{{ metricText(k, m.v).label }}</td>
+                      <td>{{ pct(m.p) }}</td>
+                      <td>@if (m.why.length) { {{ m.why.join(', ') }} } @else { <span class="ve-muted">no single term stands out</span> }</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="ve-muted">The listed terms are cues the model learned from past CVEs, not proof of the cause. The eight metrics are estimated separately.</p>
+          @if (fresh.estimateInfo()?.model; as mm) {
+            <p class="ve-muted">Model {{ mm.version }}. @if (mm.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time and were within one band {{ pct(ev.within_one_band) }} of the time. } An official score replaces this estimate as soon as one is published.</p>
+          }
+        </section>
+      } @else if (r.state === 'none') {
+        <p class="ve-muted">No estimate: the model was not confident enough for this CVE, so none is shown rather than a poor guess.</p>
       }
 
       <h2>Timeline</h2>

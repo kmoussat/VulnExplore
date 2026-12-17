@@ -32,7 +32,16 @@ const day16 = {
   'CVE-2026-0003': rec({ desc: '<img src=x onerror=alert(1)> unscored' }),
 };
 const day15 = { 'CVE-2026-0004': rec({ published: '2026-12-15T09:00:00.000', desc: 'older one' }) };
+const estimate = (band: string) => ({
+  band, conf: 0.77, expected: 7.4, bands: { high: 0.77, critical: 0.15, medium: 0.08 }, vector: 'CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H', score: 8.8,
+  metrics: Object.fromEntries(['AV', 'AC', 'PR', 'UI', 'S', 'C', 'I', 'A'].map((k) => [k, { v: k === 'AV' ? 'N' : k === 'AC' ? 'L' : k === 'PR' ? 'L' : k === 'UI' ? 'N' : k === 'S' ? 'U' : 'H', p: 0.9, why: k === 'AV' ? ['remote', 'network'] : [] }])),
+});
+const estIndex = { model: { version: 'est-test', min_conf: 0.6, evaluation: { coverage: 0.56, band_accuracy: 0.73, within_one_band: 0.97 } }, notice: 'Estimated severity: produced by a statistical model, not by NVD.', generated_at: 'x', days: [{ date: '2026-12-16', count: 1, bytes: 1 }] };
 const index = { days: [{ date: '2026-12-16', count: 3, unscored: 1, bytes: 1 }, { date: '2026-12-15', count: 1, unscored: 1, bytes: 1 }] };
+
+function mockEstimates() {
+  return { 'estimates/index.json': estIndex, 'estimates/2026-12-16.json': { 'CVE-2026-0003': estimate('high') } };
+}
 
 function mockFetch(routes: Record<string, unknown>, calls: string[] = []) {
   globalThis.fetch = (async (input: RequestInfo | URL) => {
@@ -104,8 +113,8 @@ describe('FreshService', () => {
   });
 });
 
-async function setup(component: typeof Recent | typeof RecentDetail, id?: string) {
-  mockFetch({ 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15, 'manifest.json': { schema: 1 } });
+async function setup(component: typeof Recent | typeof RecentDetail, id?: string, withEstimates = false) {
+  mockFetch({ ...(withEstimates ? mockEstimates() : {}), 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15, 'manifest.json': { schema: 1 } });
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const data = TestBed.inject(DataService);
   data.rows.set([]);
@@ -175,5 +184,67 @@ describe('RecentDetail page', () => {
     const { el } = await setup(RecentDetail, '<script>');
     expect(el.textContent).toContain('is not a CVE identifier');
     expect(el.querySelector('script')).toBeNull();
+  });
+});
+
+describe('Estimates', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('the list labels an estimate as one and only for the unscored CVE', async () => {
+    const { el } = await setup(Recent, undefined, true);
+    const text = el.textContent ?? '';
+    expect(text).toContain('Estimate (model, not official)');
+    expect(text).toContain('Estimated High, 77% sure');
+    expect(el.querySelectorAll('a.ve-est').length).toBe(1);
+    expect(text).toContain('statistical model');
+    expect(text).toContain('73%');
+    // official columns are untouched: the unscored CVE still shows no CVSS 3 or 4 score
+    const row = Array.from(el.querySelectorAll('clr-dg-row')).find((r) => r.textContent?.includes('CVE-2026-0003'))!;
+    const cells = Array.from(row.querySelectorAll('clr-dg-cell')).map((c) => c.textContent?.trim());
+    expect(cells[3]).toBe('None');
+    expect(cells[4]).toBe('None');
+  });
+
+  it('an estimate is never attached to a CVE that has an official score', async () => {
+    mockFetch({ ...mockEstimates(), 'estimates/2026-12-16.json': { 'CVE-2026-0001': estimate('low'), 'CVE-2026-0003': estimate('high') }, 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15 });
+    const svc = TestBed.inject(FreshService);
+    await svc.load();
+    expect(svc.find('CVE-2026-0001')?.est).toBeNull();
+    expect(svc.find('CVE-2026-0003')?.est?.band).toBe('high');
+  });
+
+  it('works without any estimate files', async () => {
+    const { el } = await setup(Recent);
+    expect(el.textContent).not.toContain('Estimate (model');
+    expect(el.querySelector('a.ve-est')).toBeNull();
+  });
+
+  it('the detail page explains the estimate, with reasons and the calculator link', async () => {
+    const { el } = await setup(RecentDetail, 'CVE-2026-0003', true);
+    const text = el.textContent ?? '';
+    expect(text).toContain('Estimated severity (model, not an official score)');
+    expect(text).toContain('chance this band is right: 77%');
+    expect(text).toContain('Network');
+    expect(text).toContain('remote, network');
+    expect(text).toContain('cues the model learned');
+    expect(text).toContain('replaces this estimate');
+    const btn = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Open in calculator'));
+    expect(btn).toBeTruthy();
+    expect(el.querySelector('img')).toBeNull();
+  });
+
+  it('a failed estimate download does not break the list', async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('estimates/2026-12-16.json')) return new Response('x', { status: 500 });
+      const routes: Record<string, unknown> = { 'estimates/index.json': estIndex, 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15 };
+      const key = Object.keys(routes).find((k) => url.endsWith(k));
+      return key ? new Response(JSON.stringify(routes[key]), { status: 200 }) : new Response('nope', { status: 404 });
+    }) as typeof fetch;
+    const svc = TestBed.inject(FreshService);
+    await svc.load();
+    expect(svc.state().status).toBe('ready');
+    expect(svc.rows().length).toBe(4);
+    expect(svc.rows().every((r) => r.est === null)).toBe(true);
   });
 });

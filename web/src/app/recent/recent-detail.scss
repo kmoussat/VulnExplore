@@ -118,3 +118,25 @@ h2 {
   margin: 0 0 0 0.5rem;
   padding: 0 0.25rem;
 }
+
+.ve-estimate {
+  margin: 1rem 0 1.5rem;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px dashed var(--ve-accent);
+  border-radius: 4px;
+}
+.ve-estimate h2 {
+  margin-top: 0.5rem;
+}
+.ve-est-notice {
+  font-weight: 600;
+}
+.ve-big-est strong {
+  font-size: 1.6rem;
+  margin-right: 0.75rem;
+  color: var(--ve-accent);
+}
+.ve-bandp {
+  margin-right: 0.75rem;
+  white-space: nowrap;
+}

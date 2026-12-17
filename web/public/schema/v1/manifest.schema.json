@@ -169,6 +169,29 @@
               "type": "string"
             }
           }
+        },
+        "estimates": {
+          "type": "object",
+          "required": [
+            "count",
+            "model",
+            "notice"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "model": {
+              "type": "string"
+            },
+            "min_conf": {
+              "type": "number"
+            },
+            "notice": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -199,6 +222,13 @@
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       },
       "description": "Publication days present under fresh/ (only when a recent-CVE window was published)"
+    },
+    "estimate_days": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
     }
   }
 }

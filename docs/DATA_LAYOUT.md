@@ -25,3 +25,12 @@ Published only when the pipeline runs with `--fresh-days N` (the daily job uses 
 - Slim on purpose: description capped at 1,500 characters, at most 8 reference URLs, at most 12 vendor:product pairs. Full records stay in `nvd/<year>.json` (known exploited CVEs only).
 - Real run 2026-12-17: 5,413 CVEs in 7 days, 469 unscored, 62 files, fresh part about 1.3 MB gzipped.
 - Manifest: `sources.fresh` (count, per-state counts, notice, MITRE copyright) and `fresh_days`.
+
+
+## Estimates (`estimates/`, added 2026-12-17)
+Written by `ml/estimate.py` after the pipeline, only when a model is available. NOT official scores.
+- `estimates/index.json`: `{model: {version, min_conf, trained_on, calibration_window, evaluation, evaluation_protocol}, notice, generated_at, days: [{date, count, bytes}]}`. The `notice` must be shown wherever an estimate is.
+- `estimates/<YYYY-MM-DD>.json`: `{CVE: {band, conf, expected, bands, vector, score, metrics: {AV..A: {v, p, why[]}}}}`, grouped by CVE publication day.
+- Only CVEs with `fresh` state `none` (no CVSS 3.x/4.0 score from anyone) and a calibrated confidence of at least `model.min_conf` appear. A CVE that later gets an official score disappears from the next build.
+- Manifest: `sources.estimates` (count, model, min_conf, notice) and `estimate_days`. Schemas: `estimates-index`, `estimates-day`.
+- Real run 2026-12-17: 218 estimates for 469 unscored CVEs (47%), about 200 kB.

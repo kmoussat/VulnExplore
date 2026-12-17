@@ -1,8 +1,8 @@
 <h1>Recent CVEs</h1>
 <p class="ve-lede">
   Vulnerabilities published in the last seven days, including those that have no severity score yet. Each row shows who
-  scored it: NVD, only the CNA that reported it, or nobody so far. Estimated scores will appear here later, clearly
-  labelled.
+  scored it: NVD, only the CNA that reported it, or nobody so far. Where a CVE has no score at all, a statistical model
+  may add an estimate, always labelled as such and never mixed into the official columns.
 </p>
 
 @switch (fresh.state().status) {
@@ -24,6 +24,9 @@
       <div class="ve-stat"><span class="ve-stat-n">{{ counts().none }}</span><span class="ve-stat-l">not scored yet</span></div>
       <div class="ve-stat"><span class="ve-stat-n">{{ counts().cna }}</span><span class="ve-stat-l">scored by the CNA only</span></div>
       <div class="ve-stat"><span class="ve-stat-n">{{ counts().nvd }}</span><span class="ve-stat-l">scored by NVD</span></div>
+      @if (fresh.estimateInfo(); as info) {
+        <div class="ve-stat ve-stat-est"><span class="ve-stat-n">{{ estimated() }}</span><span class="ve-stat-l">with a model estimate</span></div>
+      }
     </section>
 
     <div class="ve-controls">
@@ -62,6 +65,7 @@
       <clr-dg-column [clrDgSortBy]="'v3Sort'">CVSS 3</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'v4Sort'">CVSS 4</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'state'">Scoring status</clr-dg-column>
+      @if (fresh.estimateInfo()) { <clr-dg-column>Estimate (model, not official)</clr-dg-column> }
 
       <clr-dg-row *clrDgItems="let r of filtered()">
         <clr-dg-cell>
@@ -83,6 +87,13 @@
           } @else { <span class="ve-muted">None</span> }
         </clr-dg-cell>
         <clr-dg-cell><span [class.ve-unscored]="r.state === 'none'">{{ STATE_LABEL[r.state] }}</span></clr-dg-cell>
+        @if (fresh.estimateInfo()) {
+          <clr-dg-cell>
+            @if (r.est; as e) {
+              <a class="ve-est" [routerLink]="['/recent', r.cve]" [attr.aria-label]="'Estimated ' + bandLabel(e.band) + ', ' + pct(e.conf) + ' sure. Not an official score.'">Estimated {{ bandLabel(e.band) }}, {{ pct(e.conf) }} sure</a>
+            } @else { <span class="ve-muted">{{ r.state === 'none' ? 'No estimate' : 'Official score exists' }}</span> }
+          </clr-dg-cell>
+        }
       </clr-dg-row>
 
       <clr-dg-footer>
@@ -92,6 +103,9 @@
         </clr-dg-pagination>
       </clr-dg-footer>
     </clr-datagrid>
+    @if (fresh.estimateInfo(); as info) {
+      <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time (within one band {{ pct(ev.within_one_band) }}) and covered {{ pct(ev.coverage) }} of unscored CVEs. } Model {{ info.model.version }}. <a routerLink="/about" fragment="estimates">How the estimates work</a></p>
+    }
     <p class="ve-muted ve-attrib">
       Recent CVEs come from NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by
       the NVD. CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation; CVE Records are used

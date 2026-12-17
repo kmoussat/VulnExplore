@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { sevLabel } from '../shared/format';
-import { STATE_LABEL, StateFilter, countStates, filterRecent, isStateFilter } from './recent-model';
+import { STATE_LABEL, StateFilter, bandLabel, countStates, filterRecent, isStateFilter, pct } from './recent-model';
 
 @Component({
   selector: 'app-recent',
@@ -19,11 +19,14 @@ export class Recent implements OnInit {
   protected readonly SortDesc = ClrDatagridSortOrder.DESC;
   protected readonly sevLabel = sevLabel;
   protected readonly STATE_LABEL = STATE_LABEL;
+  protected readonly bandLabel = bandLabel;
+  protected readonly pct = pct;
 
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
   protected readonly query = signal((this.params.get('q') ?? '').slice(0, 200));
   protected readonly state = signal<StateFilter>(isStateFilter(this.params.get('state')) ? (this.params.get('state') as StateFilter) : 'all');
 
+  protected readonly estimated = computed(() => this.fresh.rows().filter((r) => r.est).length);
   protected readonly counts = computed(() => countStates(this.fresh.rows()));
   protected readonly filtered = computed(() => filterRecent(this.fresh.rows(), this.query(), this.state()));
   protected readonly kevIds = computed(() => new Set(this.data.rows().map((r) => r.cve)));

@@ -47,6 +47,9 @@ for (const mode of ['light', 'dark']) {
     await p.goto(BASE + '/recent'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=1'); await run('recent', mode);
     await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await run('recent-detail', mode);
   }
+  if (SAMPLE.estimated) {
+    await p.goto(BASE + '/recent/' + SAMPLE.estimated); await p.waitForSelector('.ve-estimate'); await run('recent-estimate', mode);
+  }
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', SAMPLE.product); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
   await p.evaluate(() => localStorage.clear());
 }

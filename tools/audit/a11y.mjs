@@ -37,6 +37,10 @@ for (const mode of ['light', 'dark']) {
     await p.goto(BASE + '/recent/' + SAMPLE.fresh); await p.waitForSelector('.ve-kv'); await theme(mode);
     await audit(`recent-detail-${mode}`);
   }
+  if (SAMPLE.estimated) {
+    await p.goto(BASE + '/recent/' + SAMPLE.estimated); await p.waitForSelector('.ve-estimate'); await theme(mode);
+    await audit(`recent-estimate-${mode}`);
+  }
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
   await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); // let the modal's fade-in finish: axe would otherwise measure a half-transparent dialog
   await audit(`calculator-v4-${mode}`, MODAL_UPSTREAM);

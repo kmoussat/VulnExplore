@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/estimates-day.schema.json",
+  "title": "Estimated CVSS v3 severity for unscored CVEs, one publication day (v1)",
+  "description": "estimates/<YYYY-MM-DD>.json. Produced by a statistical model, NOT an official score. Present only for CVEs that had no CVSS 3.x/4.0 score when the data was built, and only when the calibrated confidence reached the model's minimum.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "required": [
+      "band",
+      "conf",
+      "expected",
+      "bands",
+      "vector",
+      "score",
+      "metrics"
+    ],
+    "properties": {
+      "band": {
+        "enum": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      "conf": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "calibrated chance that the band is right, measured on held-out recent CVEs"
+      },
+      "expected": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "bands": {
+        "type": "object",
+        "propertyNames": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "additionalProperties": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "vector": {
+        "type": "string",
+        "pattern": "^CVSS:3\\.1/AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[HLN]/I:[HLN]/A:[HLN]$"
+      },
+      "score": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "metrics": {
+        "type": "object",
+        "required": [
+          "AV",
+          "AC",
+          "PR",
+          "UI",
+          "S",
+          "C",
+          "I",
+          "A"
+        ],
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "v",
+            "p",
+            "why"
+          ],
+          "properties": {
+            "v": {
+              "type": "string"
+            },
+            "p": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "why": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "description": "terms of the CVE text that pushed the model toward this value; statistical cues, not proof"
+            }
+          }
+        }
+      }
+    }
+  }
+}

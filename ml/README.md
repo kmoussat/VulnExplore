@@ -19,3 +19,9 @@ python3 download_nvd.py                 # about 215 requests, 6 s apart, resumab
 `baseline.py --smoke` runs on a partial download with a random split to check the code path; its numbers are not results.
 
 Results and interpretation: ../docs/ml/ESTIMATED_SEVERITY_RESULTS.md.
+
+## Severity estimator (ADR 0010, phase C)
+- `estimator.py`: model, band distribution, calibration, explanations. `test_estimator.py`: unit tests (`.venv/bin/python -m unittest test_estimator`).
+- `train.py --mode eval|final`: evaluation on a time-based split, and the production fit (newest six months used only to calibrate). The 13 MB model is written to `ml/models/<version>/` (git-ignored, `current` points at the latest).
+- `estimate.py --data <data/v1>`: writes `estimates/` into a published data directory and appends each estimate to `ml/ledger/estimates.jsonl` so it can be graded once an official score exists.
+- Model card: `docs/ml/MODEL_CARD.md`.

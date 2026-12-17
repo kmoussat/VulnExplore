@@ -46,6 +46,26 @@
   <li><strong>SSVC:</strong> decision points published by CISA (exploitation, automatable, technical impact), shown as published.</li>
 </ul>
 
+<h2 id="estimates">Estimated severity (model)</h2>
+<p>
+  Many new CVEs have no CVSS score for days. For those, and only those, the Recent page can show an
+  <strong>estimate</strong>: a statistical model (a linear model on the words of the description, the weakness type and
+  the reference hosts) guesses the eight CVSS 3 base metrics, and the official formula turns them into a severity band.
+  Estimates are always labelled, drawn with a dashed outline, kept out of the official score columns, and dropped the moment
+  an official score appears.
+</p>
+<ul>
+  <li><strong>Confidence is measured, not asserted.</strong> The raw model probabilities are over-confident, so they are
+    recalibrated on the newest scored CVEs. The page shows the chance, measured on held-out recent CVEs, that the band is right.</li>
+  <li><strong>No estimate is better than a poor one.</strong> Below the minimum confidence nothing is shown. At the current
+    setting the held-out tests show about 73% of shown estimates in the right band (97% within one band), covering about 56% of unscored CVEs.</li>
+  <li><strong>Humans disagree too.</strong> NVD analysts and CNAs agree on the band only about 64% of the time, so no model can
+    be much better than that against such labels.</li>
+  <li><strong>The listed reasons are cues, not causes.</strong> They are the terms that pushed the model toward each value.
+    The eight metrics are estimated separately and treated as independent, which is a simplification.</li>
+</ul>
+<p>Details: <a href="https://github.com/kmoussat/VulnExplore/blob/main/docs/ml/ESTIMATED_SEVERITY_RESULTS.md" target="_blank" rel="noopener noreferrer">results and method</a>.</p>
+
 <h2 id="stack">How "My stack" works and where it falls short</h2>
 <ul>
   <li>Your list is compared with the affected-product data (CPE) that NVD publishes for each known exploited vulnerability.</li>

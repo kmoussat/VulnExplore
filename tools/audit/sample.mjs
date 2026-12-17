@@ -18,5 +18,10 @@ export async function sample(base) {
     const { days } = await get('fresh/index.json');
     fresh = Object.keys(await get(`fresh/${days[0].date}.json`)).sort()[0] ?? '';
   } catch { /* the recent-CVE window is optional */ }
-  return { cve, vendor, product, fresh, rows: Object.keys(items).length };
+  let estimated = '';
+  try {
+    const { days } = await get('estimates/index.json');
+    estimated = Object.keys(await get(`estimates/${days[0].date}.json`)).sort()[0] ?? '';
+  } catch { /* estimates are optional */ }
+  return { cve, vendor, product, fresh, estimated, rows: Object.keys(items).length };
 }

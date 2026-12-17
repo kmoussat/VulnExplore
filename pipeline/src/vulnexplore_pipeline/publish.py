@@ -113,3 +113,39 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
     if old:
         shutil.rmtree(old)
     return manifest
+
+
+def add_files(out_dir: pathlib.Path, files: dict[str, bytes], sources: dict | None = None, extra: dict | None = None, replace_prefix: str | None = None) -> dict:
+    """Add (or replace) files in an already published data directory and update its manifest.
+
+    For add-on steps that run after `build`, such as the severity estimates, which need a heavier toolchain than the
+    pipeline itself. `replace_prefix` removes the files under that prefix that are not in `files` (a stale day must not
+    linger). Each file is written through a temporary name and renamed; the manifest goes last, so a reader never
+    sees a manifest that lists a missing file. Returns the new manifest.
+    """
+    out_dir = pathlib.Path(out_dir)
+    mpath = out_dir / "manifest.json"
+    manifest = json.loads(mpath.read_text())
+    for name in files:
+        if name.startswith("/") or ".." in pathlib.PurePosixPath(name).parts or name == "manifest.json":
+            raise ContractError(f"refusing to write {name!r}")
+    if replace_prefix:
+        for name in [n for n in manifest["files"] if n.startswith(replace_prefix) and n not in files]:
+            (out_dir / name).unlink(missing_ok=True)
+            del manifest["files"][name]
+    for name, blob in files.items():
+        path = out_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + f".tmp-{os.getpid()}")
+        tmp.write_bytes(blob)
+        os.replace(tmp, path)
+        manifest["files"][name] = {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
+    manifest["files"] = dict(sorted(manifest["files"].items()))
+    if sources:
+        manifest["sources"].update(sources)
+    if extra:
+        manifest.update(extra)
+    tmp = mpath.with_name(mpath.name + f".tmp-{os.getpid()}")
+    tmp.write_bytes(dumps(manifest) + b"\n")
+    os.replace(tmp, mpath)
+    return manifest

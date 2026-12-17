@@ -99,3 +99,28 @@ export type FreshShard = Record<string, FreshRecord>;
 export interface FreshIndex {
   days: { date: string; count: number; unscored: number; bytes: number }[];
 }
+
+/** Model-made severity estimate for a CVE that has no official CVSS 3.x/4.0 score (estimates/<day>.json). Never an official score. */
+export interface Estimate {
+  band: 'none' | 'low' | 'medium' | 'high' | 'critical';
+  /** calibrated chance, measured on held-out recent CVEs, that the band is right */
+  conf: number;
+  expected: number;
+  bands: Record<string, number>;
+  vector: string;
+  score: number;
+  metrics: Record<string, { v: string; p: number; why: string[] }>;
+}
+export type EstimateShard = Record<string, Estimate>;
+export interface EstimateIndex {
+  model: {
+    version: string;
+    min_conf: number;
+    trained_on?: { n?: number; last_pub?: string };
+    calibration_window?: string[] | null;
+    evaluation?: { coverage: number; band_accuracy: number; within_one_band: number } | null;
+  };
+  notice: string;
+  generated_at: string;
+  days: { date: string; count: number; bytes: number }[];
+}

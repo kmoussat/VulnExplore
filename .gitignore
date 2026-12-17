@@ -19,3 +19,4 @@ mcp/node_modules/
 mcp/dist/
 mcp/dist-test/
 pipeline/.venv/
+ml/models/

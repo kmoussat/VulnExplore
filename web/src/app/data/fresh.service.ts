@@ -1,10 +1,10 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { FreshIndex, FreshShard } from './models';
+import { EstimateIndex, EstimateShard, FreshIndex, FreshShard } from './models';
 import { RecentRow, toRecentRow } from '../recent/recent-model';
 
 export type FreshState = { status: 'idle' | 'loading' | 'ready' | 'unavailable' } | { status: 'error'; message: string };
 
-const BASE = 'data/v1/fresh/';
+const BASE = 'data/v1/';
 /** Days loaded on first view; older days load on request. */
 export const INITIAL_DAYS = 3;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -12,7 +12,7 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 async function getJson<T>(path: string): Promise<{ status: number; body: T | null }> {
   const res = await fetch(new URL(BASE + path, document.baseURI).toString());
   if (res.status === 404) return { status: 404, body: null };
-  if (!res.ok) throw new Error(`fresh/${path}: HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   return { status: res.status, body: (await res.json()) as T };
 }
 
@@ -25,6 +25,9 @@ export class FreshService {
   readonly rows = computed(() => Object.values(this.shards()).flat());
   readonly moreDays = computed(() => this.index().filter((d) => !(d.date in this.shards())).length);
   readonly loadingMore = signal(false);
+  /** model card and notice of the estimates, when the data set has any */
+  readonly estimateInfo = signal<EstimateIndex | null>(null);
+  private estimateDays = new Set<string>();
 
   find(cve: string): RecentRow | undefined {
     return this.rows().find((r) => r.cve === cve);
@@ -32,20 +35,38 @@ export class FreshService {
 
   private async loadDay(date: string): Promise<void> {
     if (!DAY_RE.test(date)) return; // never build a URL from an unvalidated value
-    const { body } = await getJson<FreshShard>(`${date}.json`);
+    const { body } = await getJson<FreshShard>(`fresh/${date}.json`);
     if (!body) return;
-    this.shards.update((s) => ({ ...s, [date]: Object.entries(body).map(([cve, rec]) => toRecentRow(cve, rec)) }));
+    let est: EstimateShard = {};
+    // Estimates are optional: a data set without them still works, and so does a failed estimate fetch.
+    if (this.estimateDays.has(date)) {
+      try {
+        est = (await getJson<EstimateShard>(`estimates/${date}.json`)).body ?? {};
+      } catch (err) {
+        console.warn('Estimates unavailable for', date, err);
+      }
+    }
+    this.shards.update((s) => ({ ...s, [date]: Object.entries(body).map(([cve, rec]) => toRecentRow(cve, rec, est[cve] ?? null)) }));
   }
 
   async load(): Promise<void> {
     if (this.state().status !== 'idle') return;
     this.state.set({ status: 'loading' });
     try {
-      const { body } = await getJson<FreshIndex>('index.json');
+      const { body } = await getJson<FreshIndex>('fresh/index.json');
       if (!body) {
         // A data set built without --fresh-days has no recent-CVE files: not an error.
         this.state.set({ status: 'unavailable' });
         return;
+      }
+      try {
+        const est = (await getJson<EstimateIndex>('estimates/index.json')).body;
+        if (est) {
+          this.estimateInfo.set(est);
+          this.estimateDays = new Set(est.days.map((d) => d.date));
+        }
+      } catch (err) {
+        console.warn('Estimates unavailable:', err);
       }
       this.index.set(body.days);
       await Promise.all(body.days.slice(0, INITIAL_DAYS).map((d) => this.loadDay(d.date)));

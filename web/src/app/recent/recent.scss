@@ -100,3 +100,20 @@
     line-height: 1.2;
   }
 }
+
+/* An estimate must never look like an official score: dashed outline, plain words. */
+.ve-est {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1px dashed var(--ve-accent);
+  border-radius: 3px;
+  color: var(--ve-accent);
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+.ve-est:hover {
+  text-decoration: underline;
+}
+.ve-stat-est {
+  border-left-style: dashed;
+}
