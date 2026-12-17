@@ -12,3 +12,6 @@ data-out/
 web/public/data/
 pipeline/.cache/
 tools/audit/node_modules/
+ml/cache/
+ml/.venv/
+ml/out/
