@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+.ve-lede {
+  max-width: 52rem;
+  color: var(--ve-text-muted);
+}
+.ve-muted {
+  color: var(--ve-text-muted);
+}
+.ve-form {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cds-alias-object-border-color);
+  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-radius: 4px;
+  background: var(--cds-alias-object-container-background);
+}
+.ve-form h2 {
+  margin: 0 0 0.5rem;
+}
+.ve-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.ve-fields .clr-input {
+  width: 14rem;
+  max-width: 100%;
+}
+.ve-error {
+  color: var(--ve-error-text);
+  font-weight: 600;
+}
+.ve-empty {
+  margin-top: 1.5rem;
+}
+.ve-items {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.ve-items li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  min-height: 1.5rem;
+}
+.ve-summary {
+  font-size: 1rem;
+}
+.ve-cve {
+  font-family: monospace;
+  white-space: nowrap;
+}
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+}
+h2 {
+  margin: 1.5rem 0 0.5rem;
+}

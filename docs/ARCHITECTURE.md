@@ -21,6 +21,7 @@ public sources --> pipeline (Python, GitHub Actions, daily)
 
 ## Routes
 - `/` known exploited vulnerabilities table (search, filters, sort, inline details).
+- `/my-stack` the user's product list and the known exploited vulnerabilities that affect it (ADR 0007). Lazy-loaded; the list lives in localStorage.
 - `/cve/:id` detail page for one CVE. Lazy-loaded. Ids that are not CVE-shaped are rejected before any lookup; a well-formed CVE outside the data set gets a clear "not in the data set" page with links to NVD and CVE.org. Unknown paths redirect to `/`.
 - Deep links work on hosting because `firebase.json` rewrites every non-file path to `index.html`; `ng serve` does the same locally.
 - Only http(s) links from upstream data are ever rendered as links (`shared/format.ts: isSafeUrl`), and all external links use `rel="noopener noreferrer"`.

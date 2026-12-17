@@ -1,0 +1,120 @@
+<h1>My stack</h1>
+<p class="ve-lede">
+  List the products you run, and VulnExplore shows which known exploited vulnerabilities affect them, most urgent
+  first. Your list stays in this browser: nothing is uploaded or sent anywhere.
+</p>
+
+@switch (data.state().status) {
+  @case ('error') {
+    <div class="alert alert-danger" role="alert">
+      <div class="alert-items">
+        <div class="alert-item static"><span class="alert-text">Could not load the data: {{ errorMessage() }}.</span></div>
+      </div>
+    </div>
+  }
+  @case ('ready') {
+    <form class="ve-form" novalidate (submit)="add($event)" aria-labelledby="ve-add-h">
+      <h2 id="ve-add-h">Add a product</h2>
+      <div class="ve-fields">
+        <div class="clr-control-container">
+          <label for="ve-vendor" class="clr-control-label">Vendor (optional)</label>
+          <div class="clr-input-wrapper">
+            <input id="ve-vendor" class="clr-input" list="ve-vendors" autocomplete="off" placeholder="fortinet" [value]="vendor()" (input)="onInput('vendor', $event)" />
+          </div>
+          <datalist id="ve-vendors">
+            @for (v of vendorOptions(); track v) { <option [value]="v"></option> }
+          </datalist>
+        </div>
+        <div class="clr-control-container">
+          <label for="ve-product" class="clr-control-label">Product</label>
+          <div class="clr-input-wrapper">
+            <input id="ve-product" class="clr-input" list="ve-products" autocomplete="off" required placeholder="fortios" [value]="product()" (input)="onInput('product', $event)" [attr.aria-describedby]="formError() ? 've-form-error' : null" [attr.aria-invalid]="formError() ? 'true' : null" />
+          </div>
+          <datalist id="ve-products">
+            @for (p of productOptions(); track p) { <option [value]="p"></option> }
+          </datalist>
+        </div>
+        <div class="clr-control-container">
+          <label for="ve-version" class="clr-control-label">Version (optional)</label>
+          <div class="clr-input-wrapper">
+            <input id="ve-version" class="clr-input" autocomplete="off" placeholder="6.0.3" [value]="version()" (input)="onInput('version', $event)" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Add</button>
+      </div>
+      @if (formError()) {
+        <p id="ve-form-error" class="ve-error" role="alert">{{ formError() }}</p>
+      }
+      <p class="ve-muted">
+        Product names follow NVD's naming, for example "pan-os" or "adaptive_security_appliance_software"; the
+        suggestions list the products that appear in known exploited vulnerabilities. Without a version, every
+        vulnerability for the product is shown as a possible match.
+      </p>
+    </form>
+
+    @if (inventory.persistFailed()) {
+      <div class="alert alert-warning" role="alert">
+        <div class="alert-items">
+          <div class="alert-item static"><span class="alert-text">This browser blocked storage, so your list will be forgotten when you close the tab.</span></div>
+        </div>
+      </div>
+    }
+
+    @if (inventory.items().length === 0) {
+      <p class="ve-empty">Your list is empty. Add a product above to see which known exploited vulnerabilities affect it.</p>
+    } @else {
+      <h2>Your products ({{ inventory.items().length }})</h2>
+      <ul class="ve-items">
+        @for (i of inventory.items(); track i.id) {
+          <li>
+            <span>{{ itemLabel(i.vendor, i.product, i.version) }}@if (!i.version) { <span class="ve-muted"> (any version)</span> }</span>
+            <button type="button" class="btn btn-sm btn-link" (click)="inventory.remove(i.id)" [attr.aria-label]="'Remove ' + itemLabel(i.vendor, i.product, i.version)">Remove</button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="btn btn-sm btn-outline" (click)="inventory.clear()">Remove all</button>
+
+      <h2>Known exploited vulnerabilities that affect your stack</h2>
+      <p role="status" class="ve-summary">
+        {{ counts().total }} found:
+        <strong>{{ counts().affected }}</strong> affect the version you listed,
+        <strong>{{ counts().possible }}</strong> possibly (no version given).
+      </p>
+      @if (results().length) {
+        <table class="table table-compact">
+          <thead>
+            <tr><th>CVE</th><th>Vulnerability</th><th>Your product</th><th>Match</th><th>Ransomware</th><th>CVSS</th><th>EPSS</th></tr>
+          </thead>
+          <tbody>
+            @for (r of results(); track r.match.row.cve) {
+              <tr>
+                <td><a class="ve-cve" [routerLink]="['/cve', r.match.row.cve]">{{ r.match.row.cve }}</a></td>
+                <td>{{ r.match.row.name }}</td>
+                <td>{{ r.items.join('; ') }}</td>
+                <td>
+                  @if (r.status === 'affected') { <strong>Affects your version</strong> } @else { Version not given }
+                  @if (versions(r)) { <br /><span class="ve-muted">{{ versions(r) }}</span> }
+                </td>
+                <td>@if (r.match.row.ransomwareKnown) { <span class="label label-danger">Known</span> } @else { <span class="ve-muted">Not known</span> }</td>
+                <td>
+                  @if (r.match.row.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">No score</span> }
+                </td>
+                <td>{{ fmtScore(r.match.row.epss) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p>No known exploited vulnerability matches what you listed.</p>
+      }
+      <p class="ve-muted">
+        Matching uses NVD's product data for CISA's Known Exploited Vulnerabilities catalog only. No match does not
+        mean a product is safe: it may have other vulnerabilities, NVD may name the product differently, and the
+        version comparison is a best-effort heuristic. Ordering: ransomware use, then EPSS, then CVSS, then newest.
+      </p>
+    }
+  }
+  @default {
+    <p class="ve-muted" role="status">Loading data...</p>
+  }
+}

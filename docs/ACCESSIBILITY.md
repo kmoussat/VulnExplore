@@ -8,6 +8,7 @@ Target: WCAG 2.2 AA. Checked on the production build with axe-core (`tools/audit
 | List with an expanded row | 1 (upstream, below) | 1 (upstream) |
 | CVE detail | 0 | 0 |
 | CVE not in the data set | 0 | 0 |
+| My stack: empty, with results, with a form error | 0 | 0 |
 
 ## Fixed during the audit
 - Header brand link used Clarity's global link colour (blue on dark brown, failed contrast); now cream.

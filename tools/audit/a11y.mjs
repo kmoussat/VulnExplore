@@ -24,6 +24,14 @@ for (const mode of ['light', 'dark']) {
   await audit(`detail-${mode}`);
   await p.goto(BASE + '/cve/CVE-2024-3094'); await p.waitForSelector('h1'); await theme(mode);
   await audit(`notfound-${mode}`);
+  await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
+  await audit(`my-stack-empty-${mode}`);
+  await p.fill('#ve-vendor', 'fortinet'); await p.fill('#ve-product', 'fortios'); await p.fill('#ve-version', '6.0.3');
+  await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await theme(mode);
+  await audit(`my-stack-results-${mode}`);
+  await p.click('button[type=submit]'); await p.waitForSelector('#ve-form-error');
+  await audit(`my-stack-error-${mode}`);
+  await p.evaluate(() => localStorage.clear());
 }
 await b.close();
 let failures = 0;

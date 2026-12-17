@@ -25,6 +25,20 @@ export function isSafeUrl(url: string): boolean {
 
 const unescapeCpe = (s: string) => s.replace(/\\(.)/g, '$1');
 
+export interface ParsedCpe {
+  part: string;
+  vendor: string;
+  product: string;
+  version: string;
+}
+
+/** Split a CPE 2.3 name into its main fields (escapes removed). Null when it is not a CPE 2.3 name. */
+export function parseCpe(c: string): ParsedCpe | null {
+  const f = c.split(/(?<!\\):/);
+  if (f.length < 6 || f[0] !== 'cpe' || f[1] !== '2.3') return null;
+  return { part: f[2], vendor: unescapeCpe(f[3]), product: unescapeCpe(f[4]), version: unescapeCpe(f[5]) };
+}
+
 export interface ProductRow {
   vendor: string;
   product: string;
@@ -34,15 +48,15 @@ export interface ProductRow {
 
 /** Turn a CPE 2.3 match into a readable row. Returns null when the string is not a CPE 2.3 name. */
 export function cpeToRow(m: Cpe): ProductRow | null {
-  const f = m.c.split(/(?<!\\):/);
-  if (f.length < 6 || f[0] !== 'cpe' || f[1] !== '2.3') return null;
+  const p = parseCpe(m.c);
+  if (!p) return null;
   const partNames: Record<string, string> = { a: 'Application', o: 'Operating system', h: 'Hardware' };
-  const version = unescapeCpe(f[5]);
+  const version = p.version;
   const start = m.si ? `from ${m.si}` : m.sx ? `after ${m.sx}` : '';
   const end = m.ee ? `before ${m.ee}` : m.ei ? `up to and including ${m.ei}` : '';
   let versions = [start, end].filter(Boolean).join(' ');
   if (!versions) versions = version === '*' ? 'All versions' : version === '-' ? 'Not applicable' : version;
-  return { vendor: unescapeCpe(f[3]), product: unescapeCpe(f[4]), versions, part: partNames[f[2]] ?? f[2] };
+  return { vendor: p.vendor, product: p.product, versions, part: partNames[p.part] ?? p.part };
 }
 
 /** True for ids shaped like CVE-YYYY-NNNN+ (used to reject junk in the URL before any lookup). */

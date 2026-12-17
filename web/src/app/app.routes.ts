@@ -7,5 +7,10 @@ export const routes: Routes = [
     path: 'cve/:id',
     loadComponent: () => import('./cve-detail/cve-detail').then((m) => m.CveDetail),
   },
+  {
+    path: 'my-stack',
+    loadComponent: () => import('./my-stack/my-stack').then((m) => m.MyStack),
+    title: 'My stack | VulnExplore',
+  },
   { path: '**', redirectTo: '' },
 ];
