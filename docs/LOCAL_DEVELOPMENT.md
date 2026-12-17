@@ -20,3 +20,6 @@ cd pipeline && PYTHONPATH=src python3 -m vulnexplore_pipeline build --out ../web
 cd ../web && npm start   # http://localhost:4200
 ```
 Without `web/public/data/v1/` the page shows a load error that tells you to run the pipeline.
+
+## Production-like checks
+`tools/audit/` serves the production build with Firebase-style rewrites and headers and runs an offline/CSP smoke test and an axe accessibility audit. See tools/audit/README.md. Run these before every deploy.

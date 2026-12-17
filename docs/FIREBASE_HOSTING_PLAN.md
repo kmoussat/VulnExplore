@@ -31,7 +31,7 @@ Global CDN, automatic HTTPS, one-command rollbacks, free preview channels per pu
 - Whether free plan allows everything we want later (Functions generally need a paid plan: UNVERIFIED).
 - Cost exposure if traffic spikes: set alerts; the CDN absorbs most load, and static serving has no per-request compute.
 - Vendor lock-in is low (static files); GitHub Pages or Cloudflare Pages are drop-in fallbacks.
-- CSP uses `style-src 'unsafe-inline'` because Angular/Clarity inject styles; revisit if Clarity allows nonces.
+- CSP uses `style-src 'unsafe-inline'` because Angular/Clarity inject styles, and `font-src 'self' data:` because Clarity's stylesheet embeds its fonts as data URIs. Both were found by running the production build behind this CSP locally (2026-12-17); revisit if Clarity allows nonces or file-based fonts. The Angular production build must keep `inlineCritical: false` (angular.json), otherwise it injects an inline `onload` handler that `script-src 'self'` blocks.
 
 ## Verification checklist for Phase 0b
 - [ ] Current Hosting quotas and pricing read from Firebase docs, dated here.

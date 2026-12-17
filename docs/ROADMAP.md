@@ -8,7 +8,7 @@
 | 1c | Pipeline: NVD for all CVEs (needs bucketed v2 layout and incremental updates), then OSV | planned |
 | 2a | Web: KEV + EPSS table (search, filters, sort, expandable details, light/dark tokens), reads local data | done (2026-12-17) |
 | 2b | Web: CVE detail page `/cve/<id>` (risk signals, CVSS list, SSVC, timeline, CWE, affected products, references), table links to it | done (2026-12-17) |
-| 2c | Web: theme toggle, offline/PWA behaviour, a11y audit, mobile pass on the table, bundle trim | planned |
+| 2c | Web polish: theme toggle (system/light/dark), real icons, offline PWA (data cached), CSP-compatible production build, axe audit, phone layout | done (2026-12-17); Clarity CSS trim deferred (see ADR 0002) |
 | 3 | "My stack": local inventory, SBOM upload, OSV matching, ranked view, push/RSS | planned |
 | 4 | CWE explainers, PoC tracking, documented data API, Android (TWA) | planned |
 | 5 | Archive legacy repos (strip to minimum, README pointing here) | planned |

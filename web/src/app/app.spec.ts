@@ -17,6 +17,17 @@ describe('App', () => {
     expect(text).toContain('FIRST EPSS SIG');
   });
 
+  it('has a theme toggle and a home link in the header', () => {
+    const f = TestBed.createComponent(App);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.ve-theme-btn')?.textContent).toContain('system');
+    expect(el.querySelector('a.ve-brand')?.getAttribute('href')).toBe('/');
+    (el.querySelector('.ve-theme-btn') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(el.querySelector('.ve-theme-btn')?.textContent).toContain('light');
+  });
+
   it('shows data versions once the manifest is loaded', () => {
     TestBed.inject(DataService).manifest.set({
       schema: 1, generated_at: 'x', epss_years: [],

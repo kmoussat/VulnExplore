@@ -14,7 +14,9 @@
 .ve-stat {
   display: flex;
   flex-direction: column;
-  min-width: 11rem;
+  flex: 1 1 8.5rem;
+  max-width: 14rem;
+  min-width: 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--cds-alias-object-border-color);
   border-left: 0.35rem solid var(--ve-yellow-500);
@@ -37,7 +39,11 @@
   margin-bottom: 0.75rem;
 }
 .ve-controls .clr-input {
-  min-width: 22rem;
+  width: 22rem;
+  max-width: 100%;
+}
+.ve-controls .clr-control-container {
+  max-width: 100%;
 }
 .ve-cve {
   font-family: monospace;
@@ -98,4 +104,23 @@
 }
 .ve-detail .ve-muted {
   margin-left: 0.35rem;
+}
+
+@media (max-width: 600px) {
+  .ve-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .ve-stat {
+    max-width: none;
+    padding: 0.5rem 0.6rem;
+  }
+  .ve-stat-n {
+    font-size: 1.3rem;
+  }
+  .ve-stat-l {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
 }

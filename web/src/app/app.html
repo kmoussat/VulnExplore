@@ -1,7 +1,18 @@
 <div class="main-container">
   <header class="header ve-header">
     <div class="branding">
-      <span class="ve-brand"><span class="ve-brand-mark" aria-hidden="true"></span>VulnExplore</span>
+      <a class="ve-brand" routerLink="/" aria-label="VulnExplore home">
+        <svg class="ve-brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+          <rect x="64" y="64" width="384" height="384" rx="60" fill="#f2b705" />
+          <path d="M170 190 L256 346 L342 190" stroke="#3e2723" stroke-width="56" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        VulnExplore
+      </a>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: ' + theme.mode() + '. Activate to change.'">
+        Theme: {{ theme.mode() }}
+      </button>
     </div>
   </header>
   <div class="content-container">

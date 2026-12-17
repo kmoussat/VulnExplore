@@ -1,0 +1,16 @@
+{
+  "name": "vulnexplore-audit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local production-like checks: Firebase-style static server, offline/CSP smoke test, axe accessibility audit",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve-fb.mjs ../../web/dist/web/browser ../../firebase.json 4300",
+    "check": "node prod-check.mjs",
+    "a11y": "node a11y.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright-core": "^1.50.0"
+  }
+}
