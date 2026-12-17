@@ -87,7 +87,7 @@
           </div>
           <p class="ve-muted">The listed terms are cues the model learned from past CVEs, not proof of the cause. The eight metrics are estimated separately.</p>
           @if (fresh.estimateInfo()?.model; as mm) {
-            <p class="ve-muted">Model {{ mm.version }}. @if (mm.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time and were within one band {{ pct(ev.within_one_band) }} of the time. } An official score replaces this estimate as soon as one is published.</p>
+            <p class="ve-muted">Model {{ mm.version }}. @if (mm.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time and were within one band {{ pct(ev.within_one_band) }} of the time. } @if (fresh.estimateInfo()?.track_record; as tr) { Track record so far: of {{ tr.graded }} earlier estimates that have since been scored officially, {{ pct(tr.band_correct) }} had the right band. } An official score replaces this estimate as soon as one is published.</p>
           }
         </section>
       } @else if (r.state === 'none') {

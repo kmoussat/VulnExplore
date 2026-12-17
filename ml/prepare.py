@@ -45,6 +45,26 @@ def hosts(refs) -> list[str]:
     return out[:30]
 
 
+def best_v4(metrics: dict):
+    """NVD's own CVSS 4.0 score when present, else the first other one (used only to grade estimates by band when no v3 exists)."""
+    c = [m for m in (metrics.get("cvssMetricV40") or []) if isinstance((m.get("cvssData") or {}).get("baseScore"), (int, float))]
+    c.sort(key=lambda m: m.get("type") != "Primary")
+    return {"score": c[0]["cvssData"]["baseScore"], "type": c[0].get("type", "")} if c else None
+
+
+def record_from_cve(c: dict):
+    """The training record for one NVD CVE object, or None when it has no English description."""
+    desc = next((d["value"] for d in c.get("descriptions", []) if d.get("lang") == "en"), "")
+    if not desc:
+        return None
+    metrics = c.get("metrics") or {}
+    label = pick_label(metrics)
+    any_cvss = any(metrics.get(k) for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"))
+    cwes = sorted({d["value"] for w in c.get("weaknesses", []) for d in w.get("description", []) if d.get("value", "").startswith("CWE-")})
+    return {"id": c["id"], "pub": c["published"][:10], "status": c.get("vulnStatus"), "desc": desc, "cwes": cwes,
+            "hosts": hosts(c.get("references")), "label": label, "v4": best_v4(metrics), "any_cvss": any_cvss}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages", type=pathlib.Path, default=HERE / "cache" / "nvd")
@@ -66,18 +86,12 @@ def main() -> int:
                 if cid in seen:
                     continue  # pagination over a changing dataset can repeat a CVE
                 seen.add(cid)
-                desc = next((d["value"] for d in c.get("descriptions", []) if d.get("lang") == "en"), "")
-                if not desc:
+                rec = record_from_cve(c)
+                if rec is None:
                     continue
-                metrics = c.get("metrics") or {}
-                label = pick_label(metrics)
-                any_cvss = any(metrics.get(k) for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"))
-                cwes = sorted({d["value"] for w in c.get("weaknesses", []) for d in w.get("description", []) if d.get("value", "").startswith("CWE-")})
-                rec = {"id": cid, "pub": c["published"][:10], "status": c.get("vulnStatus"), "desc": desc, "cwes": cwes,
-                       "hosts": hosts(c.get("references")), "label": label, "any_cvss": any_cvss}
                 out.write(json.dumps(rec, separators=(",", ":")) + "\n")
                 n += 1
-                labeled += label is not None
+                labeled += rec["label"] is not None
     tmp.replace(args.out)
     print(f"{len(files)} pages -> {n} CVEs ({labeled} with a CVSS v3.x vector, {n - labeled} without) -> {args.out}")
     return 0

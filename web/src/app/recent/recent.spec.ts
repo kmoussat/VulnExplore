@@ -213,6 +213,13 @@ describe('Estimates', () => {
     expect(svc.find('CVE-2026-0003')?.est?.band).toBe('high');
   });
 
+  it('shows the track record once earlier estimates have been graded', async () => {
+    mockFetch({ ...mockEstimates(), 'estimates/index.json': { ...estIndex, track_record: { graded: 120, band_correct: 0.66, within_one: 0.96 } }, 'fresh/index.json': index, 'fresh/2026-12-16.json': day16, 'fresh/2026-12-15.json': day15 });
+    const svc = TestBed.inject(FreshService);
+    await svc.load();
+    expect(svc.estimateInfo()?.track_record?.graded).toBe(120);
+  });
+
   it('works without any estimate files', async () => {
     const { el } = await setup(Recent);
     expect(el.textContent).not.toContain('Estimate (model');

@@ -104,7 +104,7 @@
       </clr-dg-footer>
     </clr-datagrid>
     @if (fresh.estimateInfo(); as info) {
-      <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time (within one band {{ pct(ev.within_one_band) }}) and covered {{ pct(ev.coverage) }} of unscored CVEs. } Model {{ info.model.version }}. <a routerLink="/about" fragment="estimates">How the estimates work</a></p>
+      <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time (within one band {{ pct(ev.within_one_band) }}) and covered {{ pct(ev.coverage) }} of unscored CVEs. } @if (info.track_record; as tr) { Track record: {{ tr.graded }} earlier estimates have since received an official score, and {{ pct(tr.band_correct) }} had the right band ({{ pct(tr.within_one) }} within one band). } Model {{ info.model.version }}. <a routerLink="/about" fragment="estimates">How the estimates work</a></p>
     }
     <p class="ve-muted ve-attrib">
       Recent CVEs come from NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by

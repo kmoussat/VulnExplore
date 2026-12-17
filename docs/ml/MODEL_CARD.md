@@ -37,5 +37,13 @@ A less careful protocol (calibrate on 2024, test on 2025 and later) gave 58.9% a
 - The metrics are modelled independently; real vectors have correlations the model ignores.
 - Not for decisions on its own. It is a hint to look at an unscored CVE sooner, and it is replaced by the official score when one appears.
 
+## How it keeps learning
+1. `refresh.py` asks NVD only for CVEs modified since the last pull (the way NVD recommends) and replaces the stored records. CVEs that were unscored when estimated, and have since been scored, arrive here as new training examples.
+2. `grade.py` compares every estimate in the ledger with the official score that appeared later (CVSS 3.x metric by metric and by band; a CVSS 4.0-only score by band) and appends the result to `ledger/grades.jsonl`. After 20 graded estimates the track record (share of right bands, calibration by confidence) is published in `estimates/index.json` and shown next to every estimate. Until then nothing is claimed.
+3. `retrain.py` fits a challenger on the newest data and compares it with the current model on the same recent holdout (the newest 60 days of scored CVEs, used by neither for fitting). The challenger replaces the current model only if it is not worse by more than 0.01 on band accuracy and on the accuracy of published estimates, is not worse-calibrated by more than 0.02, and keeps at least half the coverage. Every decision, with its numbers, is appended to `ledger/retrain_log.jsonl`, whether it promotes or not. The previous model files are kept, so a rollback is repointing `models/current`.
+4. Retraining on more data does not by itself make the model better: the first dry run (2026-12-17, 60-day holdout) kept the current model, since the challenger was not better (band accuracy 63.7% vs 64.6%, 49% vs 57% coverage, similar calibration).
+
+What it does not do: it does not learn from its own published estimates as if they were truth (only official scores count), and it does not change its own settings. A person decides on changes to features or hyperparameters.
+
 ## Reproduce
 `ml/train.py --mode eval --train-end 2025-06-30 --val-end 2025-12-31 --tag rolling` then `ml/train.py --mode final`; `ml/estimate.py --data web/public/data/v1`. The model file (13 MB) is git-ignored; its card is published inside the data (`estimates/index.json`).

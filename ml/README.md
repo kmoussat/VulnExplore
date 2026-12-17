@@ -25,3 +25,6 @@ Results and interpretation: ../docs/ml/ESTIMATED_SEVERITY_RESULTS.md.
 - `train.py --mode eval|final`: evaluation on a time-based split, and the production fit (newest six months used only to calibrate). The 13 MB model is written to `ml/models/<version>/` (git-ignored, `current` points at the latest).
 - `estimate.py --data <data/v1>`: writes `estimates/` into a published data directory and appends each estimate to `ml/ledger/estimates.jsonl` so it can be graded once an official score exists.
 - Model card: `docs/ml/MODEL_CARD.md`.
+
+## Learning loop (ADR 0010, phase D)
+`run_cycle.sh [--retrain]` runs: `refresh.py` (incremental NVD update of `cache/cves.jsonl`), `grade.py` (ledger vs official scores), optionally `retrain.py` (champion/challenger with a gate, logs every decision to `ledger/retrain_log.jsonl`), then the pipeline build and `estimate.py`. Tests: `.venv/bin/python -m unittest test_refresh test_grade test_retrain test_estimator`.

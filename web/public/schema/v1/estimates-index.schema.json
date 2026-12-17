@@ -77,6 +77,62 @@
           }
         }
       }
+    },
+    "track_record": {
+      "type": "object",
+      "required": [
+        "graded",
+        "band_correct",
+        "within_one"
+      ],
+      "description": "How earlier published estimates compared with the official scores that appeared later. Present once at least 20 have been graded.",
+      "properties": {
+        "graded": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "band_correct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "within_one": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mean_score_error": {
+          "type": "number"
+        },
+        "against_cvss3": {
+          "type": "integer"
+        },
+        "against_cvss4_band_only": {
+          "type": "integer"
+        },
+        "first_graded": {
+          "type": "string"
+        },
+        "last_graded": {
+          "type": "string"
+        },
+        "by_confidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

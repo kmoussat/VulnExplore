@@ -123,4 +123,6 @@ export interface EstimateIndex {
   notice: string;
   generated_at: string;
   days: { date: string; count: number; bytes: number }[];
+  /** how earlier published estimates fared against the official scores that came later (present once 20 are graded) */
+  track_record?: { graded: number; pending?: number; band_correct: number; within_one: number; mean_score_error?: number; first_graded?: string; last_graded?: string };
 }

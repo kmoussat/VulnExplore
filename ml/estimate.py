@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 import joblib
 
 import estimator
+import grade
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "pipeline" / "src"))
@@ -85,7 +86,14 @@ def main() -> int:
     card = {"version": model.version, "trained_on": model.trained_on, "min_conf": model.min_conf,
             "calibration_window": model.notes.get("calibration_window"), "evaluation": model.notes.get("evaluation_test", {}).get("at_min_conf"),
             "evaluation_protocol": model.notes.get("evaluation_protocol")}
-    files["estimates/index.json"] = publish.dumps({"model": card, "notice": NOTICE, "generated_at": now, "days": days})
+    grades_path = args.ledger.parent / "grades.jsonl"
+    grades = grade.read_jsonl(grades_path)
+    ledger_n = len(grade.read_jsonl(args.ledger))
+    track = grade.summarize(grades, pending=max(0, ledger_n - len(grades)))
+    index_doc = {"model": card, "notice": NOTICE, "generated_at": now, "days": days}
+    if track:
+        index_doc["track_record"] = track
+    files["estimates/index.json"] = publish.dumps(index_doc)
 
     # ledger: one line per (CVE, model version), so each estimate can be graded later against the official score
     args.ledger.parent.mkdir(parents=True, exist_ok=True)
