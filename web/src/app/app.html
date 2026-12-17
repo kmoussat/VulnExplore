@@ -23,6 +23,21 @@
   </header>
   <div class="content-container">
     <main class="content-area">
+      @if (update.ready()) {
+        <div class="alert alert-info ve-banner" role="status">
+          <div class="alert-items"><div class="alert-item static">
+            <span class="alert-text">A new version of VulnExplore is ready.</span>
+            <button type="button" class="btn btn-sm btn-primary" (click)="update.reload()">Reload to update</button>
+          </div></div>
+        </div>
+      }
+      @if (stale()) {
+        <div class="alert alert-warning ve-banner" role="status">
+          <div class="alert-items"><div class="alert-item static">
+            <span class="alert-text">This data was generated {{ age() }}. The daily update may have failed, so recent entries could be missing.</span>
+          </div></div>
+        </div>
+      }
       <router-outlet />
       <footer class="ve-footer">
         <p>
@@ -33,7 +48,7 @@
             {{ n.notice }}
           }
           @if (data.manifest(); as m) {
-            KEV catalog {{ m.sources.kev.catalog_version }}; EPSS model {{ m.sources.epss.model_version }}, scored {{ m.sources.epss.score_date }}.
+            Data generated {{ age() }}. KEV catalog {{ m.sources.kev.catalog_version }}; EPSS model {{ m.sources.epss.model_version }}, scored {{ m.sources.epss.score_date }}.
           }
         </p>
         <p><a routerLink="/about">About and methodology</a></p>

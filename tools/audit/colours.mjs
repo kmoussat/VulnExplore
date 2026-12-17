@@ -1,6 +1,8 @@
 // Fails if any rendered colour (text, background, border, outline) is blue-ish (hue 165-285, saturation > 8%) on the list, detail and my-stack pages, in both themes.
 import { chromium } from 'playwright-core';
+import { sample } from './sample.mjs';
 const BASE = process.env.BASE ?? 'http://localhost:4300';
+const SAMPLE = await sample(BASE);
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: 'block' });
 const p = await ctx.newPage();
@@ -37,9 +39,9 @@ async function run(name, mode) {
 for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
   await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
-  await p.goto(BASE + '/cve/CVE-2018-13379'); await p.waitForSelector('.ve-signals'); await run('detail', mode);
+  await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
-  await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', 'fortios'); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
+  await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await p.fill('#ve-product', SAMPLE.product); await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await run('mystack', mode);
   await p.evaluate(() => localStorage.clear());
 }
 const total = Object.values(report).reduce((n, v) => n + v.length, 0);

@@ -1,7 +1,9 @@
 // axe-core audit (WCAG 2.0 to 2.2 A/AA + best practices) of the production build, light and dark, list (with the column chooser open), trends, detail, not-found, about and my-stack.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
+import { sample } from './sample.mjs';
 const BASE = process.env.BASE ?? 'http://localhost:4300';
+const SAMPLE = await sample(BASE);
 const axeSrc = fs.readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const ctx = await b.newContext({ viewport: { width: 1400, height: 900 }, bypassCSP: true, serviceWorkers: 'block' });
@@ -19,7 +21,7 @@ for (const mode of ['light', 'dark']) {
   await p.getByRole('button', { name: /show columns|column/i }).first().click().catch(() => {}); await p.waitForTimeout(300);
   await audit(`list-column-chooser-${mode}`);
   await p.keyboard.press('Escape');
-  await p.goto(BASE + '/cve/CVE-2018-13379'); await p.waitForSelector('.ve-signals'); await theme(mode);
+  await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await theme(mode);
   await audit(`detail-${mode}`);
   await p.goto(BASE + '/cve/CVE-2024-3094'); await p.waitForSelector('h1'); await theme(mode);
   await audit(`notfound-${mode}`);
@@ -29,7 +31,7 @@ for (const mode of ['light', 'dark']) {
   await audit(`about-${mode}`);
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
-  await p.fill('#ve-vendor', 'fortinet'); await p.fill('#ve-product', 'fortios'); await p.fill('#ve-version', '6.0.3');
+  await p.fill('#ve-vendor', SAMPLE.vendor); await p.fill('#ve-product', SAMPLE.product);
   await p.click('button[type=submit]'); await p.waitForSelector('tbody tr'); await theme(mode);
   await audit(`my-stack-results-${mode}`);
   await p.click('button[type=submit]'); await p.waitForSelector('#ve-form-error');

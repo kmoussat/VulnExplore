@@ -15,5 +15,7 @@
 | 3d | About and methodology page (sources, licences, what scores mean, matching limits, privacy, data files) | done (2026-12-17) |
 | 3e | Data API contract (JSON Schemas, CORS, API.md, CI validation) and a local read-only MCP server (get_cve, search_known_exploited, check_stack, data_status) | done (2026-12-17) |
 | 3f | Polish: trends charts, copy-for-ticket, CISA required action, column chooser, vendor filter; inline row expansion removed (fixes the last accessibility error) | done (2026-12-17) |
+| 3g | Platform: data freshness banner and stale warning, "new version ready" prompt, static pre-rendered CVE pages + sitemap + robots (ADR 0009), browser checks in CI (offline/CSP, axe, no-blue) on fixture data | done (2026-12-17) |
+| 3h | Deploy to Firebase (project, preview channel, verify limits and rewrites, Workload Identity Federation, custom domain) | needs the owner's Google account |
 | 4 | CWE explainers, PoC tracking, Android (TWA) | planned |
 | 5 | Archive legacy repos (strip to minimum, README pointing here) | planned |

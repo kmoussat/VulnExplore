@@ -1,0 +1,17 @@
+// Picks test subjects from whatever data set is being served, so the audits run on real data and on the small CI fixtures.
+export async function sample(base) {
+  const get = async (p) => (await fetch(`${base}/data/v1/${p}`)).json();
+  const { items } = await get('kev.json');
+  const cve = Object.keys(items).sort()[0];
+  const year = cve.split('-')[1];
+  let vendor = '', product = '';
+  try {
+    const nvd = await get(`nvd/${year}.json`);
+    for (const [id, rec] of Object.entries(nvd)) {
+      const c = rec.cpes.find((x) => x.c.startsWith('cpe:2.3:'));
+      if (c) { [, , , vendor, product] = c.c.split(':'); if (id) break; }
+    }
+  } catch { /* NVD data is optional */ }
+  if (!product) { vendor = ''; product = items[cve].product; }
+  return { cve, vendor, product, rows: Object.keys(items).length };
+}

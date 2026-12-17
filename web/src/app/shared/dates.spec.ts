@@ -1,4 +1,4 @@
-import { daysBetween, dueInfo, today } from './dates';
+import { ageLabel, daysBetween, dueInfo, isStale, today } from './dates';
 
 describe('dates', () => {
   it('counts whole days across month, year and leap-day boundaries', () => {
@@ -21,5 +21,22 @@ describe('dates', () => {
 
   it("today() is an ISO date in the user's zone", () => {
     expect(today()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('describes data age in plain words and never shows a negative age', () => {
+    const now = Date.parse('2026-12-17T12:00:00Z');
+    expect(ageLabel('2026-12-17T11:59:30Z', now)).toBe('just now');
+    expect(ageLabel('2026-12-17T11:30:00Z', now)).toBe('30 minutes ago');
+    expect(ageLabel('2026-12-17T07:00:00Z', now)).toBe('5 hours ago');
+    expect(ageLabel('2026-12-14T12:00:00Z', now)).toBe('3 days ago');
+    expect(ageLabel('2026-12-18T12:00:00Z', now)).toBe('just now'); // clock skew
+    expect(ageLabel('garbage', now)).toBeNull();
+  });
+
+  it('flags data older than 48 hours as stale', () => {
+    const now = Date.parse('2026-12-17T12:00:00Z');
+    expect(isStale('2026-12-16T13:00:00Z', now)).toBe(false);
+    expect(isStale('2026-12-15T11:00:00Z', now)).toBe(true);
+    expect(isStale('garbage', now)).toBe(false);
   });
 });

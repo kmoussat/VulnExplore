@@ -10,6 +10,8 @@ http.createServer((req, res) => {
   let file = path.join(root, p);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   let status = 200;
+  // a directory with an index.html is served at the path without a trailing slash (firebase.json: trailingSlash false)
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory() && fs.existsSync(path.join(file, 'index.html'))) file = path.join(file, 'index.html');
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     if (p.startsWith('/data/')) { res.writeHead(404, global).end('not found'); return; }
     file = path.join(root, 'index.html');

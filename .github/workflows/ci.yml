@@ -61,3 +61,47 @@ jobs:
         working-directory: mcp
       - run: npm test
         working-directory: mcp
+  browser-checks:
+    runs-on: ubuntu-latest
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the data set from the test fixtures
+        working-directory: pipeline
+        run: |
+          PYTHONPATH=src python -m vulnexplore_pipeline build --out ../web/public/data/v1 \
+            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json \
+            --min-kev 1 --min-epss 1 --site-url https://example.invalid
+      - name: Build the production app (with pre-rendered CVE pages)
+        working-directory: web
+        env:
+          SITE_URL: https://example.invalid
+        run: |
+          npm ci
+          npm run build
+          npm run test:scripts
+      - name: Install the audit tools
+        working-directory: tools/audit
+        run: npm ci
+      - name: Serve the build with Firebase-style headers
+        working-directory: tools/audit
+        run: |
+          node serve-fb.mjs ../../web/dist/web/browser ../../firebase.json 4300 &
+          sleep 2
+          curl -fsS http://localhost:4300/data/v1/manifest.json > /dev/null
+      - name: Offline, CSP and console-error smoke test
+        working-directory: tools/audit
+        run: node prod-check.mjs
+      - name: Accessibility audit (axe-core, light and dark)
+        working-directory: tools/audit
+        run: node a11y.mjs
+      - name: No blue colours
+        working-directory: tools/audit
+        run: node colours.mjs

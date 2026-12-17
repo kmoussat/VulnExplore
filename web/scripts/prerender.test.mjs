@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { esc, facts, normalizeSite, renderPage, run, sitemap } from './prerender.mjs';
+
+const TEMPLATE = `<!doctype html><html><head><title>VulnExplore</title>
+<meta name="description" content="x" />
+</head><body><app-root></app-root></body></html>`;
+const kevItem = (over = {}) => ({ vendor: 'Acme', product: 'Widget', name: 'Widget flaw', desc: 'kev text', added: '2024-01-01', ransomware: 'known', ...over });
+const nvd = { best: 0, cvss: [{ score: 9.8, sev: 'critical' }], desc: 'NVD text' };
+
+test('escapes every HTML-significant character', () => {
+  assert.equal(esc(`<a href="x" onclick='y'>&`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
+});
+
+test('hostile third-party text can never become markup or script', () => {
+  const evil = `</title><script>alert(1)</script><img src=x onerror=alert(1)>`;
+  const html = renderPage(TEMPLATE, facts('CVE-2024-0001', kevItem({ name: evil, vendor: evil, desc: evil }), [0.5, 0.9], { ...nvd, desc: evil }), 'https://s.example');
+  assert.ok(!html.includes('<script'), 'no script tag');
+  assert.ok(!/<img/i.test(html), 'no img tag');
+  assert.equal(html.split('<title>').length, 2);
+  assert.ok(html.includes('&lt;script&gt;'));
+});
+
+test('the page carries a specific title, description, canonical URL and preview tags', () => {
+  const html = renderPage(TEMPLATE, facts('CVE-2024-0001', kevItem(), [0.99999, 1], nvd), 'https://s.example');
+  assert.match(html, /<title>CVE-2024-0001: Widget flaw \| VulnExplore<\/title>/);
+  assert.match(html, /<meta name="description" content="Acme Widget\. Known exploited vulnerability \(CISA KEV, added 2024-01-01\)\. CVSS 9\.8 critical, EPSS &gt;99\.9%, used in ransomware campaigns\./);
+  assert.match(html, /<link rel="canonical" href="https:\/\/s\.example\/cve\/CVE-2024-0001" \/>/);
+  assert.match(html, /og:image" content="https:\/\/s\.example\/icons\/icon-512x512\.png"/);
+  assert.match(html, /<app-root>[\s\S]*<h1>CVE-2024-0001<\/h1>[\s\S]*<\/app-root>/);
+});
+
+test('without a site URL there are no absolute URLs (no canonical, no og:url, no og:image)', () => {
+  const html = renderPage(TEMPLATE, facts('CVE-2024-0001', kevItem(), null, null), null);
+  assert.ok(!html.includes('canonical'));
+  assert.ok(!html.includes('og:url'));
+  assert.ok(!html.includes('og:image'));
+  assert.ok(html.includes('kev text')); // falls back to the KEV description when NVD data is missing
+});
+
+test('the description stays short', () => {
+  const html = renderPage(TEMPLATE, facts('CVE-2024-0001', kevItem({ desc: 'x'.repeat(5000) }), null, null), null);
+  const m = html.match(/<meta name="description" content="([^"]*)"/);
+  assert.ok(m[1].length <= 220);
+});
+
+test('a changed template fails loudly instead of producing broken pages', () => {
+  assert.throws(() => renderPage('<html><head><title>x</title></head><body></body></html>', facts('CVE-2024-0001', kevItem(), null, null), null), /template changed/);
+  assert.throws(() => renderPage(TEMPLATE.replace('<app-root></app-root>', '<app-root></app-root><app-root></app-root>'), facts('CVE-2024-0001', kevItem(), null, null), null), /exactly one/);
+});
+
+test('SITE_URL must be a plain https URL', () => {
+  assert.equal(normalizeSite('https://s.example/'), 'https://s.example');
+  assert.equal(normalizeSite(''), null);
+  for (const bad of ['http://s.example', 'https://u:p@s.example', 'https://s.example/?x=1', 'javascript:alert(1)']) assert.throws(() => normalizeSite(bad));
+});
+
+test('sitemap lists the app pages and every CVE', () => {
+  const xml = sitemap('https://s.example', ['CVE-2024-0001', 'CVE-2024-0002']);
+  assert.ok(xml.includes('<loc>https://s.example/cve/CVE-2024-0002</loc>'));
+  assert.ok(xml.includes('<loc>https://s.example/trends</loc>'));
+});
+
+test('run() writes one page per CVE, robots.txt and the sitemap, and skips cleanly without data', () => {
+  const dist = mkdtempSync(path.join(tmpdir(), 'prer-'));
+  writeFileSync(path.join(dist, 'index.html'), TEMPLATE);
+  assert.deepEqual(run(dist, undefined), { pages: 0 }); // no data yet
+  const data = path.join(dist, 'data', 'v1');
+  mkdirSync(path.join(data, 'epss'), { recursive: true });
+  mkdirSync(path.join(data, 'nvd'), { recursive: true });
+  writeFileSync(path.join(data, 'manifest.json'), JSON.stringify({ epss_years: [2024], nvd_years: [2024] }));
+  writeFileSync(path.join(data, 'kev.json'), JSON.stringify({ items: { 'CVE-2024-0001': kevItem(), '../../evil': kevItem() } }));
+  writeFileSync(path.join(data, 'epss', '2024.json'), JSON.stringify({ 'CVE-2024-0001': [0.5, 0.9] }));
+  writeFileSync(path.join(data, 'nvd', '2024.json'), JSON.stringify({ 'CVE-2024-0001': nvd }));
+  assert.deepEqual(run(dist, 'https://s.example'), { pages: 1 }); // the malformed id is not turned into a path
+  assert.ok(existsSync(path.join(dist, 'cve', 'CVE-2024-0001', 'index.html')));
+  assert.ok(!existsSync(path.join(dist, 'evil')));
+  assert.match(readFileSync(path.join(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/s\.example\/sitemap\.xml/);
+  assert.ok(existsSync(path.join(dist, 'sitemap.xml')));
+});

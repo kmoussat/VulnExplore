@@ -33,12 +33,19 @@ Global CDN, automatic HTTPS, one-command rollbacks, free preview channels per pu
 - Vendor lock-in is low (static files); GitHub Pages or Cloudflare Pages are drop-in fallbacks.
 - CSP uses `style-src 'unsafe-inline'` because Angular/Clarity inject styles, and `font-src 'self' data:` because Clarity's stylesheet embeds its fonts as data URIs. Both were found by running the production build behind this CSP locally (2026-12-17); revisit if Clarity allows nonces or file-based fonts. The Angular production build must keep `inlineCritical: false` (angular.json), otherwise it injects an inline `onload` handler that `script-src 'self'` blocks.
 
+## Added since the plan was written
+- `trailingSlash: false` so pre-rendered `cve/<id>/index.html` serves at `/cve/<id>` (ADR 0009); about 1,850 extra small files (7 MB) per deploy.
+- CORS (`Access-Control-Allow-Origin: *`) on `/data/**` and `/schema/**` for the public data API (docs/API.md).
+- The daily data build (`data-refresh`) validates the data against the JSON Schemas; a deploy job should run the production build with `SITE_URL` set and then `tools/audit` against a preview channel (`BASE=<preview url>`).
+
 ## Verification checklist for Phase 0b
 - [ ] Current Hosting quotas and pricing read from Firebase docs, dated here.
 - [ ] `firebase emulators:start --only hosting` serves the build; SPA rewrite and `/data` 404 behave.
 - [ ] Lighthouse PWA/accessibility run on a preview channel; service worker update flow tested.
 - [ ] Security headers confirmed on the live URL.
 - [ ] Rollback rehearsed once.
+- [ ] `/cve/<id>` serves the pre-rendered page (view source) and an id outside the data set still opens the app.
+- [ ] File count and size of a deploy (about 1,900 pages plus data) are within Hosting limits; read the current limits and note the date here.
 
 ## Custom domain: vulnexplore.com (planned by the owner, not yet registered)
 Status 2026-12-17: the owner intends to buy `vulnexplore.com` once the app is good enough. A passive lookup that day showed no registry record and no DNS records, i.e. apparently unregistered; only a registrar can confirm availability, and nothing here registers or pays for anything.

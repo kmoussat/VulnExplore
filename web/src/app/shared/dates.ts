@@ -33,3 +33,24 @@ export function dueInfo(due: string | null, now: string = today()): DueInfo {
   if (days === 0) return { state: 'today', days, label: 'Due today' };
   return { state: 'past', days, label: days === -1 ? 'Past federal deadline (yesterday)' : `Past federal deadline (${-days} days ago)` };
 }
+
+/** "just now", "5 hours ago", "3 days ago" for an ISO timestamp; null when the timestamp is unusable. */
+export function ageLabel(iso: string, now: number = Date.now()): string | null {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return null;
+  const minutes = Math.floor((now - t) / 60_000);
+  if (minutes < 0) return 'just now'; // clock skew: never show a negative age
+  if (minutes < 2) return 'just now';
+  if (minutes < 120) return `${minutes} minutes ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return `${hours} hours ago`;
+  return `${Math.floor(hours / 24)} days ago`;
+}
+
+/** The daily job tolerates one missed run; older than this the data is flagged as possibly stale. */
+export const STALE_AFTER_HOURS = 48;
+
+export function isStale(iso: string, now: number = Date.now()): boolean {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) && now - t > STALE_AFTER_HOURS * 3_600_000;
+}

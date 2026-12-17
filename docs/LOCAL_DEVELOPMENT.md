@@ -30,3 +30,6 @@ Without `web/public/data/v1/` the page shows a load error that tells you to run 
 - A failed scheduled run emails the repository owner (GitHub's default notification).
 - GitHub disables scheduled workflows in a public repository after 60 days without repository activity; re-enable it in the Actions tab if that happens.
 - NVD can take several minutes to answer; the job allows 30 minutes in total.
+
+## Build output and static CVE pages
+`npm run build` (in `web/`) runs the Angular build and then `scripts/prerender.mjs`, which writes a static page per known-exploited CVE from `dist/.../data/v1` (skipped with a notice when no data is present). Set `SITE_URL=https://...` to also get canonical URLs and `sitemap.xml`. `npm run test:scripts` tests that script. CI's `browser-checks` job builds from the test fixtures and runs the three audits in `tools/audit` against the result.
