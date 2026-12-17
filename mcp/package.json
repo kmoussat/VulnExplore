@@ -9,7 +9,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs",
-    "test": "npm run typecheck && esbuild src/*.test.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist-test --out-extension:.js=.mjs && npm run build && node --test dist-test/",
+    "test": "npm run typecheck && esbuild src/*.test.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist-test --out-extension:.js=.mjs && npm run build && node --test dist-test/*.mjs",
     "start": "node dist/server.mjs"
   },
   "devDependencies": {
