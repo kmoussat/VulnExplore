@@ -20,19 +20,26 @@ out.swControls = await p.evaluate(() => !!navigator.serviceWorker.controller);
 // visit a detail page online so its (lazy) chunk and data get cached
 await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals');
 await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await p.waitForTimeout(1500);
-// keyboard: the skip link appears on the first Tab and moves focus to the content
-await p.goto(BASE + '/about'); await p.waitForSelector('#sources');
-await p.keyboard.press('Tab'); await p.waitForTimeout(300); // the link slides in over 0.1 s
-out.skipLinkVisible = await p.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains('ve-skip') && a.getBoundingClientRect().top >= 0; });
-await p.keyboard.press('Enter');
-out.skipLinkFocusesMain = await p.evaluate(() => document.activeElement?.id === 'main');
-// EPSS history: allowed by the CSP (connect-src), answered here by a stub so the check needs no network
-await p.route('https://api.first.org/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: [{ cve: SAMPLE.cve, epss: '0.5', date: '2026-12-17', 'time-series': [{ epss: '0.4', date: '2026-12-16' }, { epss: '0.3', date: '2026-12-15' }] }] }) }));
-await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals');
-await p.getByRole('button', { name: /EPSS history/i }).click();
-try { await p.waitForSelector('svg.ve-eh-chart', { timeout: 8000 }); out.epssHistory = 'chart drawn'; } catch { out.epssHistory = 'FAILED'; }
-await p.unroute('https://api.first.org/**'); // a Playwright route would also sit in front of the service worker in the offline check below
-await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await p.waitForTimeout(1500); // back on the list: the offline check reloads this page
+// keyboard and EPSS-history checks run in a second browser context without a service worker, so that Playwright's request interception
+// (needed to stub FIRST's API) cannot interfere with the service worker used for the offline check below
+{
+  const ctx2 = await b.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: 'block' });
+  await ctx2.addInitScript(() => localStorage.setItem('ve-tour-v1', 'done'));
+  const q = await ctx2.newPage();
+  const errs2 = []; q.on('console', (m) => { if (m.type() === 'error') errs2.push(m.text().slice(0, 200)); });
+  await q.goto(BASE + '/about'); await q.waitForSelector('#sources');
+  await q.keyboard.press('Tab'); await q.waitForTimeout(300); // the link slides in over 0.1 s
+  out.skipLinkVisible = await q.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains('ve-skip') && a.getBoundingClientRect().top >= 0; });
+  await q.keyboard.press('Enter');
+  out.skipLinkFocusesMain = await q.evaluate(() => document.activeElement?.id === 'main');
+  // EPSS history: allowed by the CSP (connect-src), answered here by a stub so the check needs no network
+  await q.route('https://api.first.org/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: [{ cve: SAMPLE.cve, epss: '0.5', date: '2026-12-17', 'time-series': [{ epss: '0.4', date: '2026-12-16' }, { epss: '0.3', date: '2026-12-15' }] }] }) }));
+  await q.goto(BASE + '/cve/' + SAMPLE.cve); await q.waitForSelector('.ve-signals');
+  await q.getByRole('button', { name: /EPSS history/i }).click();
+  try { await q.waitForSelector('svg.ve-eh-chart', { timeout: 8000 }); out.epssHistory = 'chart drawn'; } catch { out.epssHistory = 'FAILED'; }
+  if (errs2.some((e) => /Content Security Policy|Refused/i.test(e))) out.epssHistory = 'CSP violation';
+  await ctx2.close();
+}
 // wait until the service worker is active and controls this page, and has had time to store what the page just loaded (slow CI machines need longer than a fixed pause)
 out.swControlsBeforeOffline = await p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 2500)); return !!navigator.serviceWorker.controller; });
 await ctx.setOffline(true);
