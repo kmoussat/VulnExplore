@@ -22,6 +22,7 @@
     </form>
     <div class="header-actions">
       <button type="button" class="ve-calc-btn" (click)="calc.open()">CVSS calculator</button>
+      <a class="ve-calc-btn ve-settings-link" routerLink="/settings">Settings</a>
       <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: ' + theme.mode() + '. Activate to change.'">
         <span class="ve-theme-prefix">Theme: </span>{{ theme.mode() }}
       </button>

@@ -5,13 +5,15 @@ import { CvssCalculator } from './cvss/calculator';
 import { DataService } from './data/data.service';
 import { ageLabel, isStale } from './shared/dates';
 import { SearchService } from './search/search.service';
+import { I18nService } from './i18n/i18n.service';
+import { TPipe } from './i18n/t.pipe';
 import { InstallService } from './shared/install.service';
 import { UpdateService } from './shared/update.service';
 import { ThemeService } from './theme';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CvssCalculator],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CvssCalculator, TPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -22,7 +24,12 @@ export class App {
   protected readonly calc = inject(CalculatorService);
   protected readonly search = inject(SearchService);
   protected readonly install = inject(InstallService);
+  private readonly i18n = inject(I18nService);
   protected readonly online = this.install.online;
+
+  constructor() {
+    void this.i18n.init();
+  }
 
   protected readonly generatedAt = computed(() => this.data.manifest()?.generated_at ?? null);
   protected readonly age = computed(() => {

@@ -1,0 +1,9 @@
+:host { display: block; }
+.ve-lede, .ve-muted { color: var(--ve-text-muted); }
+.ve-lede { max-width: 52rem; }
+.ve-set-group { border: 0; margin: 0 0 1rem; padding: 0; }
+.ve-set-group legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
+.ve-set-options { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.ve-palette { flex: 1 1 18rem; }
+.ve-swatches { display: inline-flex; gap: 2px; margin-inline-end: 0.5rem; vertical-align: middle; }
+.ve-swatch { width: 1rem; height: 1rem; border: 1px solid var(--cds-alias-object-border-color); border-radius: 2px; }

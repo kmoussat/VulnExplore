@@ -104,7 +104,7 @@
 }
 .ve-theme-btn,
 .ve-calc-btn {
-  margin: 0 1rem;
+  margin: 0 0.5rem;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--ve-cream);
   border-radius: 4px;
@@ -304,4 +304,136 @@
 .ve-plain li .ve-muted,
 .ve-products li .ve-muted {
   margin-left: 0.5rem;
+}
+
+/*
+ * Colour palettes (Settings page). The default is "warm" (above). Every palette is blue-free (tools/audit/colours.mjs) and passes
+ * WCAG AA in light and dark: all text pairs are at least 5.7:1 (computed 2026-12-18; see docs/adr/0011-settings-and-palettes.md).
+ * A palette only changes the base tokens; components never use colour values directly.
+ */
+body[data-ve-palette='earth'] {
+  --cds-global-color-construction-25: hsl(90deg 20% 99%);
+  --cds-global-color-construction-50: hsl(90deg 20% 96%);
+  --cds-global-color-construction-100: hsl(90deg 16% 91%);
+  --cds-global-color-construction-200: hsl(90deg 11% 82%);
+  --cds-global-color-construction-300: hsl(90deg 8% 71%);
+  --cds-global-color-construction-400: hsl(90deg 7% 56%);
+  --cds-global-color-construction-500: hsl(90deg 8% 46%);
+  --cds-global-color-construction-600: hsl(90deg 12% 36%);
+  --cds-global-color-construction-700: hsl(90deg 16% 28%);
+  --cds-global-color-construction-800: hsl(90deg 19% 23%);
+  --cds-global-color-construction-900: hsl(90deg 20% 18%);
+  --cds-global-color-construction-1000: hsl(90deg 20% 15%);
+  --cds-global-color-construction-1100: hsl(90deg 20% 13%);
+  --ve-brown-900: #252e19;
+  --ve-brown-700: #3f4d2a;
+  --ve-orange-700: #46661a;
+  --ve-orange-800: #3a5416;
+  --ve-orange-900: #2e4312;
+  --ve-yellow-500: #b7cc3f;
+  --ve-cream: #f7f9ee;
+  --ve-error-text: #a8261e;
+}
+body[data-ve-palette='ruby'] {
+  --cds-global-color-construction-25: hsl(350deg 20% 99%);
+  --cds-global-color-construction-50: hsl(350deg 20% 96%);
+  --cds-global-color-construction-100: hsl(350deg 16% 91%);
+  --cds-global-color-construction-200: hsl(350deg 11% 82%);
+  --cds-global-color-construction-300: hsl(350deg 8% 71%);
+  --cds-global-color-construction-400: hsl(350deg 7% 56%);
+  --cds-global-color-construction-500: hsl(350deg 8% 46%);
+  --cds-global-color-construction-600: hsl(350deg 12% 36%);
+  --cds-global-color-construction-700: hsl(350deg 16% 28%);
+  --cds-global-color-construction-800: hsl(350deg 19% 23%);
+  --cds-global-color-construction-900: hsl(350deg 20% 18%);
+  --cds-global-color-construction-1000: hsl(350deg 20% 15%);
+  --cds-global-color-construction-1100: hsl(350deg 20% 13%);
+  --ve-brown-900: #3b1219;
+  --ve-brown-700: #5c2a33;
+  --ve-orange-700: #a3182f;
+  --ve-orange-800: #85132a;
+  --ve-orange-900: #680f21;
+  --ve-yellow-500: #ef8a99;
+  --ve-cream: #fff5f5;
+  --ve-error-text: #a8261e;
+}
+body[data-ve-palette='contrast'] {
+  --cds-global-color-construction-25: #ffffff;
+  --cds-global-color-construction-50: #f5f5f5;
+  --cds-global-color-construction-100: #e8e8e8;
+  --cds-global-color-construction-200: #cfcfcf;
+  --cds-global-color-construction-300: #9e9e9e;
+  --cds-global-color-construction-400: #6b6b6b;
+  --cds-global-color-construction-500: #4d4d4d;
+  --cds-global-color-construction-600: #333333;
+  --cds-global-color-construction-700: #1f1f1f;
+  --cds-global-color-construction-800: #141414;
+  --cds-global-color-construction-900: #0a0a0a;
+  --cds-global-color-construction-1000: #050505;
+  --cds-global-color-construction-1100: #000000;
+  --ve-brown-900: #000000;
+  --ve-brown-700: #1a1a1a;
+  --ve-orange-700: #000000;
+  --ve-orange-800: #000000;
+  --ve-orange-900: #000000;
+  --ve-yellow-500: #ffd800;
+  --ve-cream: #ffffff;
+  --ve-error-text: #8f0000;
+}
+body[data-ve-palette='earth'][cds-theme~='dark'] {
+  --ve-orange-300: #b4d36a;
+  --ve-yellow-300: #d2e57b;
+  --ve-bg: #12170d;
+  --ve-text-muted: #cdd8bf;
+  --ve-error-text: #ff9c8f;
+  --cds-alias-status-info: #cdd8bf;
+  --cds-alias-typography-link-color-visited: #cdd8bf;
+}
+body[data-ve-palette='ruby'][cds-theme~='dark'] {
+  --ve-orange-300: #ff8fa0;
+  --ve-yellow-300: #ffb3be;
+  --ve-bg: #1c0f12;
+  --ve-text-muted: #e6c9cf;
+  --ve-error-text: #ffa99f;
+  --cds-alias-status-info: #e6c9cf;
+  --cds-alias-typography-link-color-visited: #e6c9cf;
+}
+body[data-ve-palette='contrast'][cds-theme~='dark'] {
+  --ve-orange-300: #ffd800;
+  --ve-yellow-300: #ffd800;
+  --ve-bg: #000000;
+  --ve-text-muted: #ffffff;
+  --ve-error-text: #ff9c8f;
+  --cds-alias-status-info: #ffffff;
+  --cds-alias-typography-link-color-visited: #ffffff;
+}
+/* In the high-contrast palette the accent is black on white (light) or yellow on black (dark): underline links so colour is never the only cue */
+body[data-ve-palette='contrast'] a {
+  text-decoration: underline;
+}
+
+/* Density (Settings): tighter table cells */
+body[data-ve-density='compact'] .table td,
+body[data-ve-density='compact'] .table th,
+body[data-ve-density='compact'] clr-dg-cell,
+body[data-ve-density='compact'] clr-dg-column {
+  padding-top: 0.1rem;
+  padding-bottom: 0.1rem;
+}
+body[data-ve-density='compact'] .ve-card,
+body[data-ve-density='compact'] .ve-stat {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.ve-settings-link,
+.ve-settings-link:link,
+.ve-settings-link:visited {
+  display: inline-block;
+  color: var(--ve-cream);
+  text-decoration: none;
+}
+.ve-settings-link:hover {
+  background: rgba(255, 248, 236, 0.15);
+  text-decoration: none;
 }
