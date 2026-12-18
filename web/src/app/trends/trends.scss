@@ -21,7 +21,7 @@
   max-width: 16rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--cds-alias-object-border-color);
-  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-inline-start: 0.35rem solid var(--ve-yellow-500);
   border-radius: 4px;
   background: var(--cds-alias-object-container-background);
 }
@@ -94,7 +94,7 @@
 .ve-bars td,
 .table th,
 .table td {
-  text-align: left;
+  text-align: start;
 }
 .ve-barcell {
   width: 45%;
@@ -128,7 +128,7 @@
   display: inline-block;
   width: 0.8rem;
   height: 0.8rem;
-  margin-right: 0.5rem;
+  margin-inline-end: 0.5rem;
   vertical-align: middle;
   border-radius: 2px;
   border: 1px solid var(--cds-alias-object-border-color);

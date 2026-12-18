@@ -33,7 +33,8 @@ function scan() {
 }
 const report = {};
 async function run(name, mode) {
-  await p.evaluate((m) => { if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, mode);
+  const PALETTE = process.env.PALETTE ?? 'warm';
+  await p.evaluate(([m, pal]) => { if (pal !== 'warm') document.body.setAttribute('data-ve-palette', pal); else document.body.removeAttribute('data-ve-palette'); if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, [mode, PALETTE]);
   await p.waitForTimeout(300); report[`${name}-${mode}`] = await p.evaluate(scan);
 }
 for (const mode of ['light', 'dark']) {
@@ -44,7 +45,7 @@ for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
   await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); await run('calculator', mode);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2']]) {
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await run(name, mode);
   }
   if (SAMPLE.fresh) {

@@ -12,7 +12,7 @@
   margin: 1rem 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--cds-alias-object-border-color);
-  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-inline-start: 0.35rem solid var(--ve-yellow-500);
   border-radius: 4px;
   background: var(--cds-alias-object-container-background);
 }
@@ -57,7 +57,7 @@
 }
 .table th,
 .table td {
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 h2 {
@@ -66,7 +66,7 @@ h2 {
 
 .ve-new {
   display: inline-block;
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
   padding: 0 0.4rem;
   border-radius: 3px;
   background: var(--ve-yellow-500);
@@ -77,5 +77,5 @@ h2 {
   letter-spacing: 0.04em;
 }
 .ve-new-note {
-  margin-left: 0.5rem;
+  margin-inline-start: 0.5rem;
 }

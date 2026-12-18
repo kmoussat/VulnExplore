@@ -24,7 +24,7 @@
       <button type="button" class="ve-calc-btn" (click)="calc.open()">{{ 'CVSS calculator' | t }}</button>
       <a class="ve-calc-btn ve-settings-link" routerLink="/settings">{{ 'Settings' | t }}</a>
       <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: {0}. Activate to change.' | t: [(theme.mode() | t)]">
-        <span class="ve-theme-prefix">{{ 'Theme:' | t }} </span>{{ theme.mode() }}
+        <span class="ve-theme-prefix">{{ 'Theme:' | t }} </span>{{ theme.mode() | t }}
       </button>
     </div>
   </header>

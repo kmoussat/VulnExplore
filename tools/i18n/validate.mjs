@@ -15,7 +15,8 @@ const META = JSON.parse(fs.readFileSync(path.join(web, 'i18n', 'languages.json')
 const placeholders = (s) => (s.match(/\{\d+\}/g) ?? []).sort().join(',');
 let problems = 0;
 const index = [];
-for (const f of fs.readdirSync(dir).filter((x) => /^[a-zA-Z-]+\.json$/.test(x) && x !== 'index.json').sort()) {
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+for (const f of fs.readdirSync(dir).filter((x) => /^[a-zA-Z-]+\.json$/.test(x) && x !== 'index.json' && (!only || x === only + '.json')).sort()) {
   const code = f.replace('.json', '');
   const cat = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
   const meta = META[code];

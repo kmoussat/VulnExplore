@@ -19,7 +19,7 @@
   min-width: 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--cds-alias-object-border-color);
-  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-inline-start: 0.35rem solid var(--ve-yellow-500);
   border-radius: 4px;
   background: var(--cds-alias-object-container-background);
 }
@@ -54,7 +54,7 @@
   white-space: nowrap;
 }
 .ve-kev {
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
 }
 .ve-muted {
   color: var(--ve-text-muted);
@@ -64,7 +64,7 @@
 }
 .ve-cvss {
   font-weight: 600;
-  margin-right: 0.35rem;
+  margin-inline-end: 0.35rem;
 }
 .ve-desc {
   display: -webkit-box;
@@ -115,5 +115,5 @@
   text-decoration: underline;
 }
 .ve-stat-est {
-  border-left-style: dashed;
+  border-inline-start-style: dashed;
 }

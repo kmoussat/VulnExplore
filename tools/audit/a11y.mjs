@@ -16,7 +16,8 @@ async function audit(name, exclude = []) {
   const r = await p.evaluate(async (exclude) => await window.axe.run(exclude.length ? { exclude: exclude.map((x) => [x]) } : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }), exclude);
   results[name] = r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, sample: v.nodes[0].html.slice(0, 160), target: v.nodes[0].target.join(' ') }));
 }
-async function theme(mode) { await p.evaluate((m) => { if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, mode); await p.waitForTimeout(300); }
+const PALETTE = process.env.PALETTE ?? 'warm';
+async function theme(mode) { await p.evaluate(([m, pal]) => { if (pal !== 'warm') document.body.setAttribute('data-ve-palette', pal); else document.body.removeAttribute('data-ve-palette'); if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, [mode, PALETTE]); await p.waitForTimeout(300); }
 for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/'); await p.waitForSelector('.ve-hero'); await p.waitForSelector('.ve-digest'); await theme(mode);
   await audit(`home-${mode}`);
@@ -55,7 +56,7 @@ for (const mode of ['light', 'dark']) {
   await p.getByLabel('CVSS 3.1 / 3.0').check(); await p.waitForTimeout(200);
   await audit(`calculator-v3-${mode}`, MODAL_UPSTREAM);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2']]) {
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await theme(mode);
     await audit(`${name}-${mode}`);
   }

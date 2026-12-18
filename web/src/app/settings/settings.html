@@ -40,7 +40,7 @@
             <span class="ve-swatches" aria-hidden="true">
               @for (c of p.swatch; track c) { <span class="ve-swatch" [style.background]="c"></span> }
             </span>
-            {{ p.name | t }}<span class="ve-muted"> {{ p.blurb | t }}</span>
+            <strong>{{ p.name | t }}</strong><span class="ve-muted ve-blurb">{{ p.blurb | t }}</span>
           </label>
         </div>
       }
