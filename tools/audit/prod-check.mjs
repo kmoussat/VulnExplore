@@ -41,13 +41,16 @@ await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await 
   await ctx2.close();
 }
 // wait until the service worker is active and controls this page, and has had time to store what the page just loaded (slow CI machines need longer than a fixed pause)
+out.swStateBefore = await p.evaluate(async () => (await (await fetch('/ngsw/state')).text()).split('\n').slice(0, 14).join(' | ')).catch((e) => String(e).slice(0, 80));
 out.swControlsBeforeOffline = await p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 2500)); return !!navigator.serviceWorker.controller; });
 await ctx.setOffline(true);
 try { await p.reload({ waitUntil: 'load' }); } catch (e) {
   // say what the service worker holds, so a failure on a slow or different machine can be understood from the log
   await ctx.setOffline(false);
   out.reloadFailed = String(e).slice(0, 120);
-  out.swCaches = await p.evaluate(async () => { const names = await caches.keys(); const info = {}; for (const n of names) info[n.slice(-40)] = (await (await caches.open(n)).keys()).length; return { controller: !!navigator.serviceWorker.controller, info }; }).catch((x) => String(x));
+  const q2 = await ctx.newPage(); await q2.goto(BASE + '/about');
+  out.swCaches = await q2.evaluate(async () => { const names = await caches.keys(); const info = {}; for (const n of names) { const c = await caches.open(n); const keys = await c.keys(); info[n.slice(-34)] = keys.length + ' entries; index.html: ' + keys.some((k) => /\/index\.html$/.test(k.url)) + '; exploited route: ' + keys.some((k) => /\/exploited$/.test(k.url)); } return info; }).catch((x) => String(x).slice(0, 100));
+  out.swStateAfter = await q2.evaluate(async () => (await (await fetch('/ngsw/state')).text()).split('\n').slice(0, 14).join(' | ')).catch((e) => String(e).slice(0, 80));
   console.log(JSON.stringify(out, null, 1));
   process.exit(1);
 }
