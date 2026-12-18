@@ -1,4 +1,4 @@
-import { format } from './i18n.service';
+import { format } from './format';
 
 /** The one translator the plain TypeScript helpers use (set by I18nService). Without it (unit tests) text stays English. */
 let active: { t(key: string, params?: readonly unknown[]): string } | null = null;

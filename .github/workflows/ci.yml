@@ -22,6 +22,13 @@ jobs:
       - run: npm test -- --watch=false
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
+      - name: Script tests (pre-render, preview images, badges)
+        run: npm run test:scripts
+      - name: Interface strings are extracted and every language catalog is valid
+        working-directory: ${{ github.workspace }}
+        run: |
+          node tools/i18n/extract.mjs web --check
+          node tools/i18n/validate.mjs web
   pipeline:
     runs-on: ubuntu-latest
     defaults:

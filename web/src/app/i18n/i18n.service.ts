@@ -44,11 +44,8 @@ export function pickLocale(requested: readonly string[], available: readonly str
   return 'en';
 }
 
-/** Fills {0}, {1}... into a message. Values are inserted as text; nothing here can produce markup. */
-export function format(message: string, params?: readonly unknown[]): string {
-  if (!params?.length) return message;
-  return message.replace(/\{(\d+)\}/g, (_, i: string) => String(params[Number(i)] ?? ''));
-}
+export { format } from './format';
+import { format } from './format';
 
 /** Accepts only a plain object of short strings, so a damaged or tampered catalog cannot break the interface. */
 export function validateCatalog(doc: unknown): Record<string, string> | null {
