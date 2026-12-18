@@ -35,6 +35,9 @@ def main(argv) -> int:
         for f in sorted((root / kind).glob("*.json")) if (root / kind).exists() else []:
             check(f"{kind}/{f.name}", json.loads(f.read_text()), schema_file, problems)
             n += 1
+    if (root / "signals.json").exists():
+        check("signals.json", json.loads((root / "signals.json").read_text()), "signals.schema.json", problems)
+        n += 1
     fresh_dir = root / "fresh"
     if fresh_dir.exists():
         check("fresh/index.json", json.loads((fresh_dir / "index.json").read_text()), "fresh-index.schema.json", problems)

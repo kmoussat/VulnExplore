@@ -9,7 +9,7 @@ import time
 from . import feed, publish
 from .errors import ContractError, FetchError
 from .http import fetch_cached
-from .sources import epss, fresh, kev, nvd
+from .sources import epss, fresh, kev, nvd, signals
 
 
 def _load(name, url, file_arg, cache, offline):
@@ -71,6 +71,11 @@ def main(argv=None) -> int:
     b.add_argument("--fresh-days", type=int, default=0, help="also publish NVD records published in the last N days (1..90), scored or not; 0 = off")
     b.add_argument("--fresh-file", action="append", help="read a recent-CVE NVD page from this file (repeatable) instead of downloading; implies a fresh window")
     b.add_argument("--min-fresh", type=int, default=50, help="refuse to publish a fresh window with fewer records than this")
+    b.add_argument("--signals", action="store_true", help="also publish public exploit code signals (Exploit-DB and Metasploit; two downloads of about 11 MB each)")
+    b.add_argument("--edb-file", help="read the Exploit-DB CSV from this file instead of downloading (implies --signals)")
+    b.add_argument("--msf-file", help="read the Metasploit metadata JSON from this file instead of downloading (implies --signals)")
+    b.add_argument("--min-edb", type=int, default=signals.MIN_EDB_ROWS)
+    b.add_argument("--min-msf", type=int, default=signals.MIN_MSF_MODULES)
     b.add_argument("--min-kev", type=int, default=500)
     b.add_argument("--min-epss", type=int, default=100_000)
     b.add_argument("--force", action="store_true", help="skip the shrink guard")
@@ -107,8 +112,16 @@ def main(argv=None) -> int:
             for w in fwarn:
                 print("warning:", w, file=sys.stderr)
             fresh_result = (fmeta, frecs)
-        fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {}), **({"fresh": finfo} if finfo else {})}
-        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url, fresh=fresh_result)
+        signals_result, sinfo = None, None
+        if args.signals or args.edb_file or args.msf_file:
+            eraw, einfo2 = _load("edb.csv", signals.EDB_URL, args.edb_file, args.cache, args.offline)
+            mraw, minfo = _load("msf.json", signals.MSF_URL, args.msf_file, args.cache, args.offline)
+            wanted = set(kitems) | (set(fresh_result[1]) if fresh_result else set())
+            sigs = signals.build_signals(signals.parse_edb(eraw, args.min_edb), signals.parse_msf(mraw, args.min_msf), wanted)
+            signals_result = ({"count": len(sigs), "edb_cves": sum(1 for v in sigs.values() if "edb" in v), "msf_cves": sum(1 for v in sigs.values() if "msf" in v), "notices": [signals.EDB_NOTICE, signals.MSF_NOTICE]}, sigs)
+            sinfo = {"edb": einfo2, "msf": minfo}
+        fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {}), **({"fresh": finfo} if finfo else {}), **({"signals": sinfo} if sinfo else {})}
+        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url, fresh=fresh_result, signals=signals_result)
     except (ContractError, FetchError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

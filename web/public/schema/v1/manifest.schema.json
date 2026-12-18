@@ -209,6 +209,37 @@
               "type": "string"
             }
           }
+        },
+        "signals": {
+          "type": "object",
+          "required": [
+            "count",
+            "notices"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "edb_cves": {
+              "type": "integer"
+            },
+            "msf_cves": {
+              "type": "integer"
+            },
+            "edb": {
+              "type": "object"
+            },
+            "msf": {
+              "type": "object"
+            },
+            "notices": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },

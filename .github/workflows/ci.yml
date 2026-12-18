@@ -45,7 +45,7 @@ jobs:
         run: |
           pip install -r requirements-dev.lock
           PYTHONPATH=src python -m vulnexplore_pipeline build --out "$RUNNER_TEMP/v1" \
-            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json --fresh-file tests/fixtures/nvd_fresh_sample.json --min-fresh 1 \
+            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json --fresh-file tests/fixtures/nvd_fresh_sample.json --min-fresh 1 --edb-file tests/fixtures/edb_sample.csv --msf-file tests/fixtures/msf_sample.json --min-edb 1 --min-msf 1 \
             --min-kev 1 --min-epss 1 --site-url https://example.invalid
           python validate_schemas.py "$RUNNER_TEMP/v1"
   mcp:
@@ -77,7 +77,7 @@ jobs:
         working-directory: pipeline
         run: |
           PYTHONPATH=src python -m vulnexplore_pipeline build --out ../web/public/data/v1 \
-            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json --fresh-file tests/fixtures/nvd_fresh_sample.json --min-fresh 1 \
+            --kev-file tests/fixtures/kev_sample.json --epss-file tests/fixtures/epss_sample.csv.gz --nvd-file tests/fixtures/nvd_sample.json --fresh-file tests/fixtures/nvd_fresh_sample.json --min-fresh 1 --edb-file tests/fixtures/edb_sample.csv --msf-file tests/fixtures/msf_sample.json --min-edb 1 --min-msf 1 \
             --min-kev 1 --min-epss 1 --site-url https://example.invalid
       - name: Build the production app (with pre-rendered CVE pages)
         working-directory: web

@@ -1,0 +1,414 @@
+{
+"exploit_linux/http/advantech_switch_bash_env_exec": {
+"name": "Advantech Switch Bash Environment Variable Code Injection (Shellshock)",
+"fullname": "exploit/linux/http/advantech_switch_bash_env_exec",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2015-12-01",
+"type": "exploit",
+"description": "This module exploits the Shellshock vulnerability, a flaw in how the Bash shell\n",
+"references": [
+"CVE-2014-6271",
+"CWE-94",
+"OSVDB-112004",
+"EDB-34765",
+"URL-https://www.rapid7.com/blog/post/2015/12/01/r7-2015-25-advantech-eki-multiple-known-vulnerabilities",
+"URL-https://access.redhat.com/articles/1200223",
+"URL-https://seclists.org/oss-sec/2014/q3/649"
+],
+"platform": "Unix",
+"arch": "cmd",
+"rport": 80,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:54:55 +0000",
+"path": "/modules/exploits/linux/http/advantech_switch_bash_env_exec.rb",
+"is_install_path": true,
+"ref_name": "linux/http/advantech_switch_bash_env_exec",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_linux/http/ipfire_bashbug_exec": {
+"name": "IPFire Bash Environment Variable Injection (Shellshock)",
+"fullname": "exploit/linux/http/ipfire_bashbug_exec",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2014-09-29",
+"type": "exploit",
+"description": "IPFire, a free linux based open source firewall distribution,\n          version ",
+"references": [
+"EDB-34839",
+"CVE-2014-6271"
+],
+"platform": "Linux,Unix",
+"arch": "cmd",
+"rport": 444,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:54:55 +0000",
+"path": "/modules/exploits/linux/http/ipfire_bashbug_exec.rb",
+"is_install_path": true,
+"ref_name": "linux/http/ipfire_bashbug_exec",
+"check": true,
+"post_auth": true,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_linux/http/mobileiron_core_log4shell": {
+"name": "MobileIron Core Unauthenticated JNDI Injection RCE (via Log4Shell)",
+"fullname": "exploit/linux/http/mobileiron_core_log4shell",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2021-12-12",
+"type": "exploit",
+"description": "MobileIron Core is affected by the Log4Shell vulnerability whereby a JNDI string",
+"references": [
+"CVE-2021-44228",
+"URL-https://attackerkb.com/topics/in9sPR2Bzt/cve-2021-44228-log4shell/rapid7-analysis",
+"URL-https://forums.ivanti.com/s/article/Security-Bulletin-CVE-2021-44228-Remote-code-injection-in-Log4j?language=en_US",
+"URL-https://www.mandiant.com/resources/mobileiron-log4shell-exploitation"
+],
+"platform": "Unix",
+"arch": "cmd",
+"rport": 443,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:55:15 +0000",
+"path": "/modules/exploits/linux/http/mobileiron_core_log4shell.rb",
+"is_install_path": true,
+"ref_name": "linux/http/mobileiron_core_log4shell",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_multi/ftp/pureftpd_bash_env_exec": {
+"name": "Pure-FTPd External Authentication Bash Environment Variable Code Injection (Shellshock)",
+"fullname": "exploit/multi/ftp/pureftpd_bash_env_exec",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2014-09-24",
+"type": "exploit",
+"description": "This module exploits the Shellshock vulnerability, a flaw in how the Bash shell\n",
+"references": [
+"CVE-2014-6271",
+"CWE-94",
+"OSVDB-112004",
+"EDB-34765",
+"URL-https://gist.github.com/jedisct1/88c62ee34e6fa92c31dc",
+"URL-http://download.pureftpd.org/pub/pure-ftpd/doc/README.Authentication-Modules"
+],
+"platform": "Linux",
+"arch": "x86, x64",
+"rport": 21,
+"autofilter_ports": [
+21,
+2121
+],
+"autofilter_services": [
+"ftp"
+],
+"mod_time": "2026-04-22 11:58:09 +0000",
+"path": "/modules/exploits/multi/ftp/pureftpd_bash_env_exec.rb",
+"is_install_path": true,
+"ref_name": "multi/ftp/pureftpd_bash_env_exec",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_multi/http/apache_mod_cgi_bash_env_exec": {
+"name": "Apache mod_cgi Bash Environment Variable Code Injection (Shellshock)",
+"fullname": "exploit/multi/http/apache_mod_cgi_bash_env_exec",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2014-09-24",
+"type": "exploit",
+"description": "This module exploits the Shellshock vulnerability, a flaw in how the Bash shell\n",
+"references": [
+"CVE-2014-6271",
+"CVE-2014-6278",
+"CWE-94",
+"OSVDB-112004",
+"EDB-34765",
+"URL-https://access.redhat.com/articles/1200223",
+"URL-https://seclists.org/oss-sec/2014/q3/649"
+],
+"platform": "Linux",
+"arch": "x86, x64",
+"rport": 80,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:57:58 +0000",
+"path": "/modules/exploits/multi/http/apache_mod_cgi_bash_env_exec.rb",
+"is_install_path": true,
+"ref_name": "multi/http/apache_mod_cgi_bash_env_exec",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_multi/http/cups_bash_env_exec": {
+"name": "CUPS Filter Bash Environment Variable Code Injection (Shellshock)",
+"fullname": "exploit/multi/http/cups_bash_env_exec",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2014-09-24",
+"type": "exploit",
+"description": "This module exploits the Shellshock vulnerability, a flaw in how the Bash shell\n",
+"references": [
+"CVE-2014-6271",
+"CVE-2014-6278",
+"CWE-94",
+"OSVDB-112004",
+"EDB-34765",
+"URL-https://access.redhat.com/articles/1200223",
+"URL-https://seclists.org/oss-sec/2014/q3/649"
+],
+"platform": "Unix",
+"arch": "cmd",
+"rport": 631,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:57:58 +0000",
+"path": "/modules/exploits/multi/http/cups_bash_env_exec.rb",
+"is_install_path": true,
+"ref_name": "multi/http/cups_bash_env_exec",
+"check": true,
+"post_auth": true,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_multi/http/log4shell_header_injection": {
+"name": "Log4Shell HTTP Header Injection",
+"fullname": "exploit/multi/http/log4shell_header_injection",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2021-12-09",
+"type": "exploit",
+"description": "Versions of Apache Log4j2 impacted by CVE-2021-44228 which allow JNDI features u",
+"references": [
+"CVE-2021-44228"
+],
+"platform": "Java,Unix,Windows",
+"arch": "java, cmd",
+"rport": 80,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-03-11 21:31:08 +0000",
+"path": "/modules/exploits/multi/http/log4shell_header_injection.rb",
+"is_install_path": true,
+"ref_name": "multi/http/log4shell_header_injection",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"exploit_multi/http/ubiquiti_unifi_log4shell": {
+"name": "UniFi Network Application Unauthenticated JNDI Injection RCE (via Log4Shell)",
+"fullname": "exploit/multi/http/ubiquiti_unifi_log4shell",
+"aliases": [],
+"rank": 600,
+"disclosure_date": "2021-12-09",
+"type": "exploit",
+"description": "The Ubiquiti UniFi Network Application versions 5.13.29 through 6.5.53 are affec",
+"references": [
+"CVE-2021-44228",
+"URL-https://www.sprocketsecurity.com/blog/another-log4j-on-the-fire-unifi",
+"URL-https://github.com/puzzlepeaches/Log4jUnifi",
+"URL-https://community.ui.com/releases/UniFi-Network-Application-6-5-54/d717f241-48bb-4979-8b10-99db36ddabe1"
+],
+"platform": "Unix,Windows",
+"arch": "cmd",
+"rport": 8443,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2026-04-22 11:58:04 +0000",
+"path": "/modules/exploits/multi/http/ubiquiti_unifi_log4shell.rb",
+"is_install_path": true,
+"ref_name": "multi/http/ubiquiti_unifi_log4shell",
+"check": true,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": null
+},
+"auxiliary_admin/2wire/xslt_password_reset": {
+"name": "2Wire Cross-Site Request Forgery Password Reset Vulnerability",
+"fullname": "auxiliary/admin/2wire/xslt_password_reset",
+"aliases": [],
+"rank": 300,
+"disclosure_date": "2007-08-15",
+"type": "auxiliary",
+"description": "This module will reset the admin password on a 2Wire wireless router.  This is\n ",
+"references": [
+"CVE-2007-4387",
+"OSVDB-37667",
+"BID-36075",
+"URL-https://seclists.org/bugtraq/2007/Aug/225"
+],
+"platform": "",
+"arch": "",
+"rport": 80,
+"autofilter_ports": [
+80,
+8080,
+443,
+8000,
+8888,
+8880,
+8008,
+3000,
+8443
+],
+"autofilter_services": [
+"http",
+"https"
+],
+"mod_time": "2025-05-21 08:32:40 +0000",
+"path": "/modules/auxiliary/admin/2wire/xslt_password_reset.rb",
+"is_install_path": true,
+"ref_name": "admin/2wire/xslt_password_reset",
+"check": false,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": false,
+"actions": []
+},
+"auxiliary_admin/android/google_play_store_uxss_xframe_rce": {
+"name": "Android Browser RCE Through Google Play Store XFO",
+"fullname": "auxiliary/admin/android/google_play_store_uxss_xframe_rce",
+"aliases": [],
+"rank": 300,
+"disclosure_date": "2014-09-01",
+"type": "auxiliary",
+"description": "This module combines two vulnerabilities to achieve remote code\n          execut",
+"references": [
+"URL-http://web.archive.org/web/20230321034739/https://www.rapid7.com/blog/post/2014/09/15/major-android-bug-is-a-privacy-disaster-cve-2014-6041/",
+"URL-https://web.archive.org/web/20150316151817/http://1337day.com/exploit/description/22581",
+"OSVDB-110664",
+"CVE-2014-6041"
+],
+"platform": "",
+"arch": "",
+"rport": null,
+"autofilter_ports": [],
+"autofilter_services": [],
+"mod_time": "2026-12-17 00:10:25 +0000",
+"path": "/modules/auxiliary/admin/android/google_play_store_uxss_xframe_rce.rb",
+"is_install_path": true,
+"ref_name": "admin/android/google_play_store_uxss_xframe_rce",
+"check": false,
+"post_auth": false,
+"default_credential": false,
+"session_types": false,
+"needs_cleanup": false,
+"actions": [
+{
+"name": "WebServer",
+"description": "Serve exploit via web server"
+}
+]
+}
+}

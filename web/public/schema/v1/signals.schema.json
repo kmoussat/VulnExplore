@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/signals.schema.json",
+  "title": "Public exploit code signals (v1)",
+  "description": "signals.json. For each CVE the site shows: Exploit-DB entries and Metasploit exploit modules that list it (links only; no exploit code). Exploit-DB: OffSec. Metasploit: Rapid7, BSD-3-Clause. Free text is third-party data.",
+  "type": "object",
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "items": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "edb": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "type",
+                "date",
+                "verified"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "type": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "edb_total": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "msf": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "name",
+                "fullname"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/modules/exploits/[A-Za-z0-9_./-]+\\.rb$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "fullname": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "msf_total": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
