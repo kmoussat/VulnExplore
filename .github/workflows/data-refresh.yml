@@ -65,7 +65,7 @@ jobs:
           total = sum(f["bytes"] for f in m["files"].values())
           print(f"- Files: {len(m['files'])}, {total/1e6:.1f} MB raw")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vulnexplore-data
           path: data-out
