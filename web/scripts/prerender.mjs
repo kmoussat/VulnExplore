@@ -11,6 +11,7 @@
  * images, about 1,850 PNGs / 57 MB / 2 minutes; OG_IMAGES=off skips the images)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -116,6 +117,22 @@ export function badgeSvg(f) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>` +
     `<rect width="${wl}" height="20" fill="#3e2723"/><rect x="${wl}" width="${wr}" height="20" fill="#a84300"/>` +
     `<g fill="#fff8ec" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="${wl / 2}" y="14">${esc(left)}</text><text x="${wl + wr / 2}" y="14">${esc(right)}</text></g></svg>\n`;
+}
+
+/**
+ * The service worker (ngsw.json) records a SHA-1 of every app file at build time and refuses to serve a file whose hash differs: it drops
+ * into a degraded mode and the app stops working offline. This step edits index.html after the build, so the recorded hash must be updated too.
+ * Returns true when a hash was updated.
+ */
+export function updateServiceWorkerHash(dist, file, content) {
+  const f = path.join(dist, 'ngsw.json');
+  if (!existsSync(f)) return false;
+  const doc = JSON.parse(readFileSync(f, 'utf8'));
+  const key = '/' + file;
+  if (!doc.hashTable || !(key in doc.hashTable)) return false;
+  doc.hashTable[key] = createHash('sha1').update(content).digest('hex');
+  writeFileSync(f, JSON.stringify(doc));
+  return true;
 }
 
 /** URL slug of a vendor name. Identical to feed.slug in the pipeline and shared/slug.ts in the app; keep the three in step. */
@@ -245,7 +262,9 @@ export function run(dist, siteEnv) {
     const cveDates = Object.fromEntries(ids.map((id) => [id, (nvd[id]?.modified ?? '').slice(0, 10) || kev[id].added]));
     writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(site, ids, { lastmod, vendors, cwes, cveDates }));
     writeFileSync(path.join(dist, 'llms.txt'), llmsTxt(site, { kev: ids.length }));
-    writeFileSync(path.join(dist, 'index.html'), withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest)));
+    const shell = withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest));
+    writeFileSync(path.join(dist, 'index.html'), shell);
+    updateServiceWorkerHash(dist, 'index.html', shell);
   }
   console.log(`prerender: ${ids.length} CVE pages and badges, robots.txt${site ? `, sitemap.xml, llms.txt, JSON-LD, ${images} preview images` : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
   return { pages: ids.length };

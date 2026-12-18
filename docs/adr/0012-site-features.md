@@ -14,3 +14,6 @@ Status: accepted, 2026-12-18 (owner request: build the list of interface and fea
 
 ## Consequences
 New strings from these features are in English until translated (the catalogs fall back).
+
+## A bug the browser checks found (2026-12-18)
+With `SITE_URL` set (as it will be when deployed), the build step that writes canonical URLs, preview tags and the dataset description into `index.html` ran after Angular had recorded index.html's hash in `ngsw.json`. The service worker then saw a hash mismatch, dropped into a degraded mode and the site stopped working offline. CI caught it because its build sets `SITE_URL`; local runs had not. `scripts/prerender.mjs` now updates the recorded hash whenever it rewrites index.html (`updateServiceWorkerHash`), with tests, and the offline check prints the service worker state when it fails.

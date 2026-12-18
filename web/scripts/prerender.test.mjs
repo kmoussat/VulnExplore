@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import nodeCrypto from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { badgeSvg, withShellSocial, datasetJsonLd, esc, facts, llmsTxt, normalizeSite, renderPage, run, sitemap, slug, withJsonLd } from './prerender.mjs';
+import { updateServiceWorkerHash, badgeSvg, withShellSocial, datasetJsonLd, esc, facts, llmsTxt, normalizeSite, renderPage, run, sitemap, slug, withJsonLd } from './prerender.mjs';
 
 const TEMPLATE = `<!doctype html><html><head><title>VulnExplore</title>
 <meta name="description" content="x" />
@@ -153,4 +154,32 @@ test('badges are small valid SVG with escaped ASCII text and room for the words'
   const wide = Number(/width="(\d+)"/.exec(badgeSvg({ id: 'x', ransomware: 'known', epss: '99.9%' }))[1]);
   const narrow = Number(/width="(\d+)"/.exec(badgeSvg({ id: 'x', ransomware: 'unknown', epss: null }))[1]);
   assert.ok(wide > narrow);
+});
+
+test('after the app shell is edited, the service worker hash of index.html is updated and nothing else changes', () => {
+  const dist = mkdtempSync(path.join(tmpdir(), 'ngsw-'));
+  writeFileSync(path.join(dist, 'ngsw.json'), JSON.stringify({ index: '/index.html', hashTable: { '/index.html': 'old', '/main.js': 'keep' } }));
+  assert.equal(updateServiceWorkerHash(dist, 'index.html', '<html>new</html>'), true);
+  const doc = JSON.parse(readFileSync(path.join(dist, 'ngsw.json'), 'utf8'));
+  assert.match(doc.hashTable['/index.html'], /^[0-9a-f]{40}$/);
+  assert.notEqual(doc.hashTable['/index.html'], 'old');
+  assert.equal(doc.hashTable['/main.js'], 'keep');
+  assert.equal(doc.index, '/index.html');
+  // a file the service worker does not track, or no service worker at all, is left alone
+  assert.equal(updateServiceWorkerHash(dist, 'other.html', 'x'), false);
+  assert.equal(updateServiceWorkerHash(mkdtempSync(path.join(tmpdir(), 'nosw-')), 'index.html', 'x'), false);
+});
+
+test('run() with a site URL keeps ngsw.json consistent with the rewritten index.html', () => {
+  const dist = mkdtempSync(path.join(tmpdir(), 'run-'));
+  mkdirSync(path.join(dist, 'data', 'v1', 'epss'), { recursive: true });
+  const w = (f, o) => writeFileSync(path.join(dist, f), JSON.stringify(o));
+  w('data/v1/kev.json', { items: { 'CVE-2024-0001': { vendor: 'Acme', product: 'W', name: 'n', desc: 'd', added: '2024-01-01', ransomware: 'unknown', cwes: [] } } });
+  w('data/v1/manifest.json', { epss_years: [], nvd_years: [], generated_at: '2026-12-18T00:00:00Z' });
+  writeFileSync(path.join(dist, 'index.html'), TEMPLATE);
+  w('ngsw.json', { index: '/index.html', hashTable: { '/index.html': 'stale' } });
+  run(dist, 'https://s.example');
+  const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const hash = JSON.parse(readFileSync(path.join(dist, 'ngsw.json'), 'utf8')).hashTable['/index.html'];
+  assert.equal(hash, nodeCrypto.createHash('sha1').update(html).digest('hex'));
 });
