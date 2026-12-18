@@ -33,6 +33,8 @@ await p.getByRole('button', { name: /EPSS history/i }).click();
 try { await p.waitForSelector('svg.ve-eh-chart', { timeout: 8000 }); out.epssHistory = 'chart drawn'; } catch { out.epssHistory = 'FAILED'; }
 await p.unroute('https://api.first.org/**'); // a Playwright route would also sit in front of the service worker in the offline check below
 await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await p.waitForTimeout(1500); // back on the list: the offline check reloads this page
+// wait until the service worker is active and controls this page, and has had time to store what the page just loaded (slow CI machines need longer than a fixed pause)
+out.swControlsBeforeOffline = await p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 2500)); return !!navigator.serviceWorker.controller; });
 await ctx.setOffline(true);
 await p.reload({ waitUntil: 'load' }); 
 try { await p.waitForSelector('clr-dg-row', { timeout: 15000 }); out.rowsOffline = await p.locator('clr-dg-row').count(); } catch (e) { out.rowsOffline = 'FAILED: ' + String(e).slice(0, 80); }
