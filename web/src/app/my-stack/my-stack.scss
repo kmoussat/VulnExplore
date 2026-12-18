@@ -63,3 +63,19 @@
 h2 {
   margin: 1.5rem 0 0.5rem;
 }
+
+.ve-new {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 3px;
+  background: var(--ve-yellow-500);
+  color: var(--ve-brown-900);
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ve-new-note {
+  margin-left: 0.5rem;
+}

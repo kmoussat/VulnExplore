@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { esc, facts, normalizeSite, renderPage, run, sitemap } from './prerender.mjs';
+import { withShellSocial, datasetJsonLd, esc, facts, llmsTxt, normalizeSite, renderPage, run, sitemap, slug, withJsonLd } from './prerender.mjs';
 
 const TEMPLATE = `<!doctype html><html><head><title>VulnExplore</title>
 <meta name="description" content="x" />
@@ -29,7 +29,7 @@ test('the page carries a specific title, description, canonical URL and preview 
   assert.match(html, /<title>CVE-2024-0001: Widget flaw \| VulnExplore<\/title>/);
   assert.match(html, /<meta name="description" content="Acme Widget\. Known exploited vulnerability \(CISA KEV, added 2024-01-01\)\. CVSS 9\.8 critical, EPSS &gt;99\.9%, used in ransomware campaigns\./);
   assert.match(html, /<link rel="canonical" href="https:\/\/s\.example\/cve\/CVE-2024-0001" \/>/);
-  assert.match(html, /og:image" content="https:\/\/s\.example\/icons\/icon-512x512\.png"/);
+  assert.match(html, /og:image" content="https:\/\/s\.example\/icons\/og-image\.png"/);
   assert.match(html, /<app-root>[\s\S]*<h1>CVE-2024-0001<\/h1>[\s\S]*<\/app-root>/);
 });
 
@@ -80,4 +80,52 @@ test('run() writes one page per CVE, robots.txt and the sitemap, and skips clean
   assert.ok(!existsSync(path.join(dist, 'evil')));
   assert.match(readFileSync(path.join(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/s\.example\/sitemap\.xml/);
   assert.ok(existsSync(path.join(dist, 'sitemap.xml')));
+});
+
+test('slug matches the pipeline rule', () => {
+  assert.equal(slug('Palo Alto Networks'), 'palo-alto-networks');
+  assert.equal(slug('  ACME & co. '), 'acme-co');
+  assert.equal(slug('!!!'), 'unknown');
+  assert.equal(slug('../etc/passwd'), 'etc-passwd');
+});
+
+test('the sitemap lists fixed pages, vendors, weaknesses and CVEs, with dates, and escapes everything', () => {
+  const xml = sitemap('https://s.example', ['CVE-2024-0001'], { lastmod: '2026-12-18', vendors: ['acme', 'a&b'], cwes: ['CWE-79'], cveDates: { 'CVE-2024-0001': '2026-01-02' } });
+  for (const loc of ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about']) assert.ok(xml.includes(`<loc>https://s.example${loc}</loc>`), loc);
+  assert.ok(xml.includes('<loc>https://s.example/vendor/acme</loc><lastmod>2026-12-18</lastmod>'));
+  assert.ok(xml.includes('<loc>https://s.example/vendor/a&amp;b</loc>'));
+  assert.ok(xml.includes('<loc>https://s.example/cwe/CWE-79</loc>'));
+  assert.ok(xml.includes('<loc>https://s.example/cve/CVE-2024-0001</loc><lastmod>2026-01-02</lastmod>'));
+});
+
+test('the sitemap works with no dates at all', () => {
+  assert.ok(!sitemap('https://s.example', ['CVE-2024-0001']).includes('lastmod'));
+});
+
+test('llms.txt names the site, its pages and its data, with absolute URLs', () => {
+  const t = llmsTxt('https://s.example', { kev: 1850 });
+  assert.match(t, /^# VulnExplore/);
+  assert.ok(t.includes('https://s.example/exploited'));
+  assert.ok(t.includes('1850 CVEs'));
+  assert.ok(t.includes('Model estimates are labelled'));
+});
+
+test('the dataset description is valid JSON-LD that cannot close the script element', () => {
+  const ld = datasetJsonLd('https://s.example', { generated_at: '2026-12-18T00:00:00Z' });
+  assert.equal(ld['@type'], 'Dataset');
+  assert.equal(ld.distribution[0].contentUrl, 'https://s.example/data/v1/manifest.json');
+  const html = withJsonLd(TEMPLATE, { ...ld, description: '</script><img src=x onerror=alert(1)>' });
+  assert.equal(html.split('</script>').length, 2, 'only the closing tag we wrote');
+  const body = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  assert.equal(JSON.parse(body).description, '</script><img src=x onerror=alert(1)>');
+  assert.throws(() => withJsonLd('<html></html>', ld), /exactly one/);
+});
+
+test('the app shell gets default preview tags and a canonical home URL, escaped', () => {
+  const html = withShellSocial(TEMPLATE, 'https://s.example');
+  assert.match(html, /og:title" content="VulnExplore: which known exploited vulnerabilities matter to you"/);
+  assert.match(html, /og:image" content="https:\/\/s\.example\/icons\/og-image\.png"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/s\.example\/" \/>/);
+  assert.match(html, /twitter:card" content="summary_large_image"/);
+  assert.throws(() => withShellSocial('<html></html>', 'https://s.example'), /exactly one/);
 });

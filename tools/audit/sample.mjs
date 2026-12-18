@@ -3,6 +3,10 @@ export async function sample(base) {
   const get = async (p) => (await fetch(`${base}/data/v1/${p}`)).json();
   const { items } = await get('kev.json');
   const cve = Object.keys(items).sort()[0];
+  const slugOf = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
+  const vendorSlug = slugOf(items[cve].vendor);
+  const cweId = Object.values(items).flatMap((i) => i.cwes ?? []).find((c) => /^CWE-\d+$/.test(c)) ?? 'CWE-79';
+  const second = Object.keys(items).sort()[1] ?? cve;
   const year = cve.split('-')[1];
   let vendor = '', product = '';
   try {
@@ -29,5 +33,5 @@ export async function sample(base) {
     const day = await get(`inferred/${days[0].date}.json`);
     inferred = Object.keys(day).sort().find((k) => day[k].cwe && day[k].affected) ?? Object.keys(day).sort()[0] ?? '';
   } catch { /* inferred data is optional */ }
-  return { cve, vendor, product, fresh, estimated, inferred, rows: Object.keys(items).length };
+  return { cve, vendor, product, fresh, estimated, inferred, vendorSlug, cweId, second, rows: Object.keys(items).length };
 }

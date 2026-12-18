@@ -5,6 +5,7 @@ import { CvssCalculator } from './cvss/calculator';
 import { DataService } from './data/data.service';
 import { ageLabel, isStale } from './shared/dates';
 import { SearchService } from './search/search.service';
+import { InstallService } from './shared/install.service';
 import { UpdateService } from './shared/update.service';
 import { ThemeService } from './theme';
 
@@ -20,6 +21,8 @@ export class App {
   protected readonly update = inject(UpdateService);
   protected readonly calc = inject(CalculatorService);
   protected readonly search = inject(SearchService);
+  protected readonly install = inject(InstallService);
+  protected readonly online = this.install.online;
 
   protected readonly generatedAt = computed(() => this.data.manifest()?.generated_at ?? null);
   protected readonly age = computed(() => {

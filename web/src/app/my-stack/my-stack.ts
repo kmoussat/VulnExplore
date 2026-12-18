@@ -6,6 +6,8 @@ import { ImportError, MAX_FILE_BYTES, parseInventory } from '../inventory/import
 import { buildIndex, norm } from '../inventory/match';
 import { ResultRow, checkInventory, itemLabel } from '../inventory/results';
 import { downloadText, toCsv } from '../shared/csv';
+import { stackReport } from '../inventory/report';
+import { SeenService } from '../shared/seen.service';
 import { today } from '../shared/dates';
 import { cpeToRow, fmtScore, sevLabel } from '../shared/format';
 
@@ -39,6 +41,10 @@ export class MyStack implements OnInit {
     const all = this.index().products;
     return [...new Set((v ? all.filter((p) => norm(p.vendor) === v) : all).map((p) => p.product))];
   });
+
+  protected readonly seen = inject(SeenService);
+
+  protected readonly newCount = computed(() => this.results().filter((r) => this.seen.isNew(r.match.row.added)).length);
 
   protected readonly results = computed<ResultRow[]>(() => checkInventory(this.inventory.items(), this.index()));
 
@@ -100,6 +106,11 @@ export class MyStack implements OnInit {
       r.match.row.due ?? '', r.similar ? 'similar product name' : r.nameOnly ? 'product name only' : 'vendor and product', `https://nvd.nist.gov/vuln/detail/${r.match.row.cve}`,
     ]);
     downloadText(`vulnexplore-my-stack-${today()}.csv`, toCsv(header, body));
+  }
+
+  protected exportReport(): void {
+    const labels = this.inventory.items().map((i) => itemLabel(i.vendor, i.product, i.version));
+    downloadText(`vulnexplore-my-stack-${today()}.md`, stackReport(this.results(), labels, today(), location.origin), 'text/markdown;charset=utf-8');
   }
 
   protected errorMessage(): string {

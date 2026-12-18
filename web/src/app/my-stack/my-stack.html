@@ -111,9 +111,13 @@
         {{ counts().total }} found:
         <strong>{{ counts().affected }}</strong> affect the version you listed,
         <strong>{{ counts().possible }}</strong> possibly (no version given).
+        @if (newCount() > 0) { <span class="ve-new-note"><strong>{{ newCount() }}</strong> added to the catalog since your last visit.</span> }
       </p>
       @if (results().length) {
-        <p><button type="button" class="btn btn-sm btn-outline" (click)="exportCsv()">Export {{ results().length }} results as CSV</button></p>
+        <p>
+          <button type="button" class="btn btn-sm btn-outline" (click)="exportCsv()">Export {{ results().length }} results as CSV</button>
+          <button type="button" class="btn btn-sm btn-outline" (click)="exportReport()">Download a Markdown report</button>
+        </p>
         <div class="ve-scroll" role="region" tabindex="0" aria-label="Matching vulnerabilities table">
 <table class="table table-compact">
           <thead>
@@ -122,7 +126,7 @@
           <tbody>
             @for (r of results(); track r.match.row.cve) {
               <tr>
-                <td><a class="ve-cve" [routerLink]="['/cve', r.match.row.cve]">{{ r.match.row.cve }}</a></td>
+                <td><a class="ve-cve" [routerLink]="['/cve', r.match.row.cve]">{{ r.match.row.cve }}</a>@if (seen.isNew(r.match.row.added)) { <span class="ve-new">New</span> }</td>
                 <td>{{ r.match.row.name }}</td>
                 <td>{{ r.items.join('; ') }}</td>
                 <td>

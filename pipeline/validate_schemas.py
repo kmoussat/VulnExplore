@@ -58,7 +58,7 @@ def main(argv) -> int:
             n += 1
     # the manifest must describe exactly the files present
     listed = set(manifest["files"])
-    present = {str(p.relative_to(root)) for p in root.rglob("*.json") if p.name != "manifest.json"} | ({"feed.xml"} if (root / "feed.xml").exists() else set())
+    present = {str(p.relative_to(root)) for p in root.rglob("*.json") if p.name != "manifest.json"} | {str(p.relative_to(root)) for p in list(root.glob("feed.xml")) + list(root.glob("feeds/**/*.xml"))}
     if listed != present:
         problems.append(f"manifest lists {len(listed)} files but {len(present)} are present: differences {sorted(listed ^ present)[:5]}")
     for p in problems:

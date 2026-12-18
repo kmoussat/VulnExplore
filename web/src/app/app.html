@@ -29,6 +29,11 @@
   </header>
   <div class="content-container">
     <main class="content-area">
+      @if (!online()) {
+        <div class="alert alert-info ve-banner" role="status">
+          <div class="alert-items"><div class="alert-item static"><span class="alert-text">You are offline. Showing the data saved on this device; it may be out of date.</span></div></div>
+        </div>
+      }
       @if (update.ready()) {
         <div class="alert alert-info ve-banner" role="status">
           <div class="alert-items"><div class="alert-item static">
@@ -57,7 +62,7 @@
             Data generated {{ age() }}. KEV catalog {{ m.sources.kev.catalog_version }}; EPSS model {{ m.sources.epss.model_version }}, scored {{ m.sources.epss.score_date }}.
           }
         </p>
-        <p><a routerLink="/about">About and methodology</a></p>
+        <p class="ve-footer-links"><a routerLink="/about">About and methodology</a> <a routerLink="/status">Data status</a> <a routerLink="/scoreboard">Estimate scoreboard</a> <a routerLink="/compare">Compare CVEs</a> <a href="https://github.com/kmoussat/VulnExplore" target="_blank" rel="noopener noreferrer">Source code</a>@if (install.canInstall()) { <button type="button" class="btn btn-sm btn-link" (click)="install.prompt()">Install the app</button> }</p>
       </footer>
     </main>
   </div>

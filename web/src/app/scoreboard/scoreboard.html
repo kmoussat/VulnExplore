@@ -1,0 +1,50 @@
+<h1>How good are the estimates?</h1>
+<p class="ve-lede">
+  Where a new CVE has no official score, the site may show a model's estimate. This page says how much to trust it: first what the model
+  achieved on CVEs it had never seen, then, as official scores arrive, how its published estimates actually fared.
+</p>
+
+@if (info(); as i) {
+  <h2>Held-out test (before publishing)</h2>
+  @if (i.model.evaluation; as ev) {
+    <ul>
+      <li>Model <strong>{{ i.model.version }}</strong>. It publishes an estimate only when its calibrated confidence is at least {{ pct(i.model.min_conf) }}.</li>
+      <li>On 2026 CVEs that were not used for training or calibration, estimates shown at this confidence had the right severity band <strong>{{ pct(ev.band_accuracy) }}</strong> of the time, and were within one band <strong>{{ pct(ev.within_one_band) }}</strong> of the time.</li>
+      <li>They covered <strong>{{ pct(ev.coverage) }}</strong> of unscored CVEs; for the rest, nothing is shown.</li>
+    </ul>
+  }
+
+  <h2>Track record (after publishing)</h2>
+  @if (track(); as t) {
+    <p>
+      Of <strong>{{ t.graded }}</strong> published estimates that have since received an official score, <strong>{{ pct(t.band_correct) }}</strong> had the right
+      severity band and <strong>{{ pct(t.within_one) }}</strong> were within one band@if (t.mean_score_error !== undefined) { ; the average distance between the estimated and the official score was {{ t.mean_score_error }} points }.
+      @if (t.pending) { {{ t.pending }} more are waiting for an official score. }
+    </p>
+  } @else {
+    <p>No track record yet. It is shown here once at least 20 published estimates have been compared with the official score that came later; a handful of cases would prove nothing.</p>
+  }
+} @else if (loaded() === 'idle' || loaded() === 'loading') {
+  <p class="ve-muted" role="status">Loading...</p>
+} @else {
+  <p>This data set does not include estimates.</p>
+}
+
+@if (inferred(); as inf) {
+  <h2>Inferred weakness types and affected products</h2>
+  <ul>
+    @if (inf.models.cwe?.evaluation?.published; as p) {
+      <li>Weakness type guess: when published, the first guess was among the CWEs later listed {{ pct(p.top1_right) }} of the time, for {{ pct(p.coverage_of_all_test_cves) }} of CVEs (held-out test).</li>
+    }
+    @if (inf.models.affected?.evaluation; as a) {
+      <li>Products read from descriptions: {{ pct(a.product_precision) }} were products NVD also lists; {{ pct(a.version_exact) }} of version bounds matched NVD's exactly (held-out test).</li>
+    }
+  </ul>
+}
+
+<h2>What to keep in mind</h2>
+<ul>
+  <li>Human scorers disagree too: NVD analysts and CNAs agree on the severity band only about 64% of the time, so even a perfect model could not match "the" official score.</li>
+  <li>Estimates are never mixed into the official score columns, and an official score replaces the estimate as soon as it exists.</li>
+  <li>Details of the method, limits and numbers: <a routerLink="/about" fragment="estimates">About</a>.</li>
+</ul>

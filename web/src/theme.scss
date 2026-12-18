@@ -253,3 +253,55 @@
     max-width: 30vw;
   }
 }
+
+.ve-footer-links a,
+.ve-footer-links button {
+  margin-right: 1rem;
+}
+
+/* Printing a CVE page (people paste these into tickets): content only, links spelled out */
+@media print {
+  .header,
+  .ve-header,
+  .ve-footer-links,
+  .ve-banner,
+  .ve-search,
+  .btn,
+  clr-datagrid-footer,
+  .ve-crumbs {
+    display: none !important;
+  }
+  .main-container,
+  .content-container,
+  .content-area {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.75em;
+    word-break: break-all;
+  }
+  .ve-scroll {
+    overflow: visible !important;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  tr,
+  .ve-card {
+    break-inside: avoid;
+  }
+}
+
+/* Angular drops the single space between an inline link and the text after it; list rows with a muted note need a gap */
+.ve-plain li .ve-muted,
+.ve-products li .ve-muted {
+  margin-left: 0.5rem;
+}

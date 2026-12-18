@@ -6,11 +6,14 @@ export interface Manifest {
   nvd_years?: number[];
   /** publication days present under fresh/ (only when a recent-CVE window was published) */
   fresh_days?: string[];
+  files?: Record<string, { bytes: number; sha256: string }>;
   sources: {
     kev: { catalog_version: string; date_released: string; count: number; license: string };
     epss: { model_version: string; score_date: string; count: number; attribution: string };
     nvd?: { count: number; timestamp: string; notice: string; license: string };
     fresh?: { count: number; states: { nvd: number; cna: number; none: number }; notice: string; copyright: string };
+    estimates?: { count: number; model: string; min_conf: number; notice: string };
+    inferred?: { cwe: number; affected: number; notice: string };
   };
 }
 

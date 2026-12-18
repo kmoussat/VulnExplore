@@ -64,8 +64,8 @@ export function renderPage(template, f, site) {
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(summary)}" />`,
     url ? `<meta property="og:url" content="${esc(url)}" />` : '',
-    site ? `<meta property="og:image" content="${esc(site)}/icons/icon-512x512.png" />` : '',
-    `<meta name="twitter:card" content="summary" />`,
+    site ? `<meta property="og:image" content="${esc(site)}/icons/og-image.png" />` : '',
+    `<meta name="twitter:card" content="${site ? 'summary_large_image' : 'summary'}" />`,
     url ? `<link rel="canonical" href="${esc(url)}" />` : '',
   ].filter(Boolean).join('\n    ');
   const body = `<app-root>
@@ -90,9 +90,90 @@ export function renderPage(template, f, site) {
     .replace('<app-root></app-root>', () => body);
 }
 
-export function sitemap(site, ids) {
-  const urls = [`${site}/`, `${site}/my-stack`, `${site}/trends`, `${site}/about`, ...ids.map((id) => `${site}/cve/${id}`)];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
+/** URL slug of a vendor name. Identical to feed.slug in the pipeline and shared/slug.ts in the app; keep the three in step. */
+export function slug(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
+}
+
+export const STATIC_ROUTES = ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about'];
+
+/**
+ * sitemap.xml: the fixed pages, one page per vendor and per weakness type, and one per known exploited CVE.
+ * `extra` = { lastmod, vendors: [slug], cwes: [id], cveDates: {id: 'YYYY-MM-DD'} }; every date is optional.
+ */
+export function sitemap(site, ids, extra = {}) {
+  const { lastmod = null, vendors = [], cwes = [], cveDates = {} } = extra;
+  const entry = (loc, date) => `  <url><loc>${esc(loc)}</loc>${date ? `<lastmod>${esc(date)}</lastmod>` : ''}</url>`;
+  const lines = [
+    ...STATIC_ROUTES.map((r) => entry(`${site}${r === '/' ? '/' : r}`, lastmod)),
+    ...vendors.map((v) => entry(`${site}/vendor/${v}`, lastmod)),
+    ...cwes.map((c) => entry(`${site}/cwe/${c}`, lastmod)),
+    ...ids.map((id) => entry(`${site}/cve/${id}`, cveDates[id] ?? lastmod)),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join('\n')}\n</urlset>\n`;
+}
+
+/** A short plain-text description of the site and its data for crawlers and language-model tools (the llms.txt convention). */
+export function llmsTxt(site, counts) {
+  return `# VulnExplore
+
+> An open-source reading aid for vulnerabilities: CISA's Known Exploited Vulnerabilities catalog, FIRST's EPSS forecast and NVD data side by side, plus the newest CVEs (scored or not) and your own product list, checked in your browser. No accounts, no trackers.
+
+## Pages
+- [Known exploited vulnerabilities](${site}/exploited): ${counts.kev} CVEs with EPSS, CVSS, ransomware use and federal deadlines
+- [Recent CVEs](${site}/recent): the last 7 days of CVEs, including the ones with no severity score yet
+- [My stack](${site}/my-stack): check a product list or SBOM against the catalog (runs locally)
+- [About and methodology](${site}/about): sources, licences, what the numbers mean and where they fall short
+
+## Data
+- Static JSON files under ${site}/data/v1/ (manifest.json lists every file with its hash); JSON Schemas under ${site}/schema/v1/
+- Atom feeds: ${site}/data/v1/feed.xml (new known exploited CVEs), ${site}/data/v1/feeds/unscored.xml (new CVEs with no score), one per vendor under ${site}/data/v1/feeds/vendor/
+- Source code and documentation: https://github.com/kmoussat/VulnExplore
+
+## Sources and licences
+CISA KEV (CC0), FIRST EPSS (free, attribution), NVD (public domain), CVE Program data (MITRE terms of use). Model estimates are labelled as estimates and are never official scores.
+`;
+}
+
+/** schema.org Dataset description, injected into the app shell so search engines can understand what the data files are. */
+export function datasetJsonLd(site, manifest) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'VulnExplore vulnerability data',
+    description: 'Known exploited vulnerabilities (CISA KEV) joined with EPSS and NVD data, and the newest CVEs, as static JSON files.',
+    url: `${site}/about`,
+    license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    isAccessibleForFree: true,
+    dateModified: manifest.generated_at,
+    creator: { '@type': 'Organization', name: 'VulnExplore contributors', url: 'https://github.com/kmoussat/VulnExplore' },
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${site}/data/v1/manifest.json` }],
+  };
+}
+
+/** Default link-preview tags for the app shell (every page without its own pre-rendered copy), when the site URL is known. */
+export function withShellSocial(template, site) {
+  if (template.split('</head>').length !== 2) throw new Error('index.html must contain exactly one </head>');
+  const title = 'VulnExplore: which known exploited vulnerabilities matter to you';
+  const desc = 'CISA known exploited vulnerabilities, EPSS and NVD side by side, plus the newest CVEs (scored or not) and your own product list. Open source, no accounts.';
+  const tags = [
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="VulnExplore" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:url" content="${esc(site)}/" />`,
+    `<meta property="og:image" content="${esc(site)}/icons/og-image.png" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<link rel="canonical" href="${esc(site)}/" />`,
+  ].join('\n    ');
+  return template.replace('</head>', () => `  ${tags}\n  </head>`);
+}
+
+/** Add the Dataset description to a copy of the app shell. JSON-LD is data, not script: the strict CSP does not apply to it. */
+export function withJsonLd(template, ld) {
+  if (template.split('</head>').length !== 2) throw new Error('index.html must contain exactly one </head>');
+  const json = JSON.stringify(ld).replace(/</g, '\\u003c');
+  return template.replace('</head>', () => `  <script type="application/ld+json">${json}</script>\n  </head>`);
 }
 
 function readJson(file) {
@@ -120,8 +201,16 @@ export function run(dist, siteEnv) {
     writeFileSync(path.join(dir, 'index.html'), renderPage(template, facts(id, kev[id], epss[id], nvd[id]), site));
   }
   writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}`);
-  if (site) writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(site, ids));
-  console.log(`prerender: ${ids.length} CVE pages, robots.txt${site ? ', sitemap.xml' : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
+  if (site) {
+    const vendors = [...new Set(ids.map((id) => slug(kev[id].vendor)))].sort();
+    const cwes = [...new Set(ids.flatMap((id) => [...(kev[id].cwes ?? []), ...(nvd[id]?.cwes ?? [])]).filter((c) => /^CWE-\d{1,5}$/.test(c)))].sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
+    const lastmod = String(manifest.generated_at ?? '').slice(0, 10) || null;
+    const cveDates = Object.fromEntries(ids.map((id) => [id, (nvd[id]?.modified ?? '').slice(0, 10) || kev[id].added]));
+    writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(site, ids, { lastmod, vendors, cwes, cveDates }));
+    writeFileSync(path.join(dist, 'llms.txt'), llmsTxt(site, { kev: ids.length }));
+    writeFileSync(path.join(dist, 'index.html'), withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest)));
+  }
+  console.log(`prerender: ${ids.length} CVE pages, robots.txt${site ? ', sitemap.xml, llms.txt, JSON-LD' : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
   return { pages: ids.length };
 }
 

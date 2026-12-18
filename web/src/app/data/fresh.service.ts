@@ -70,6 +70,18 @@ export class FreshService {
     }
   }
 
+  /** The model cards and notices of the estimates and inferred data (small files), without loading any day. */
+  async loadInfo(): Promise<void> {
+    for (const [file, set] of [['estimates/index.json', (b: unknown) => this.estimateInfo.set(b as EstimateIndex)], ['inferred/index.json', (b: unknown) => this.inferredInfo.set(b as InferredIndex)]] as const) {
+      try {
+        const { body } = await getJson<unknown>(file);
+        if (body) set(body);
+      } catch (err) {
+        console.warn(`${file} unavailable:`, err);
+      }
+    }
+  }
+
   async load(): Promise<void> {
     if (this.state().status !== 'idle') return;
     this.state.set({ status: 'loading' });

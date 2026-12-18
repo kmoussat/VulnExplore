@@ -28,6 +28,11 @@ export const routes: Routes = [
     loadComponent: () => import('./trends/trends').then((m) => m.Trends),
     title: 'Trends | VulnExplore',
   },
+  { path: 'vendor/:id', loadComponent: () => import('./vendor/vendor').then((m) => m.Vendor) },
+  { path: 'cwe/:id', loadComponent: () => import('./cwe/cwe').then((m) => m.Cwe) },
+  { path: 'compare', loadComponent: () => import('./compare/compare').then((m) => m.Compare), title: 'Compare two CVEs | VulnExplore' },
+  { path: 'status', loadComponent: () => import('./status/status').then((m) => m.Status), title: 'Data status | VulnExplore' },
+  { path: 'scoreboard', loadComponent: () => import('./scoreboard/scoreboard').then((m) => m.Scoreboard), title: 'How good are the estimates? | VulnExplore' },
   {
     path: 'about',
     loadComponent: () => import('./about/about').then((m) => m.About),

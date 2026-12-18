@@ -5,6 +5,7 @@ Layout under <out>/:
   kev.json                 {"items": {CVE: {...}}}
   epss/<year>.json         {CVE: [epss, percentile]}  (sharded by CVE year)
   feed.xml                 Atom feed of the newest KEV additions (only when a site URL is given)
+  feeds/vendor/<slug>.xml  the same per vendor; feeds/unscored.xml: recent CVEs with no score yet (only with a site URL)
   nvd/<year>.json          {CVE: {published, modified, status, desc, cvss[], best, cwes[], ssvc, cpes[], refs[], tags[]}}
                            (NVD records for the KEV CVEs only, sharded by CVE year)
   fresh/index.json         {window, days: [{date, count, unscored, bytes}]} newest first (only with a fresh window)
@@ -20,7 +21,7 @@ import shutil
 
 from .common import cve_year
 from .errors import ContractError
-from .feed import build_feed
+from .feed import build_feed, build_unscored_feed, build_vendor_feeds
 from .sources.fresh import by_day as fresh_by_day
 
 SCHEMA = 1
@@ -81,6 +82,9 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
     now = now or dt.datetime.now(dt.timezone.utc)
     if site_url:
         files["feed.xml"] = build_feed(site_url, kev_items, epss_scores, nvd[1] if nvd else None, now)
+        files.update(build_vendor_feeds(site_url, kev_items, epss_scores, nvd[1] if nvd else None, now))
+        if fresh:
+            files["feeds/unscored.xml"] = build_unscored_feed(site_url, fresh[1], now)
     manifest = {
         "schema": SCHEMA,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

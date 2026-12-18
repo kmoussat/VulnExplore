@@ -1,0 +1,40 @@
+<h1>Data status</h1>
+<p class="ve-lede">When each public source was last read, how much of it is here, and whether the daily update is keeping up.</p>
+
+@if (data.state().status === 'ready' && m(); as man) {
+  <div class="alert" [class.alert-warning]="stale()" [class.alert-success]="!stale()" role="status">
+    <div class="alert-items"><div class="alert-item static"><span class="alert-text">
+      @if (stale()) { The data was generated {{ age() }}. The daily update may have failed, so recent entries could be missing. }
+      @else { The data was generated {{ age() }} ({{ man.generated_at }}). }
+    </span></div></div>
+  </div>
+
+  <div class="ve-scroll" role="region" tabindex="0" aria-label="Sources table">
+    <table class="table table-compact">
+      <thead><tr><th scope="col">Source</th><th scope="col">What we hold</th><th scope="col">Version or date</th><th scope="col">Licence</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">CISA KEV catalog</th><td>{{ man.sources.kev.count }} CVEs</td><td>Catalog {{ man.sources.kev.catalog_version }}, released {{ man.sources.kev.date_released }}</td><td>{{ man.sources.kev.license }}</td></tr>
+        <tr><th scope="row">FIRST EPSS</th><td>{{ man.sources.epss.count }} scores</td><td>Model {{ man.sources.epss.model_version }}, scored {{ man.sources.epss.score_date }}</td><td>Free, attribution requested</td></tr>
+        @if (man.sources.nvd; as n) {
+          <tr><th scope="row">NVD (known exploited CVEs)</th><td>{{ n.count }} records</td><td>Response of {{ n.timestamp }}</td><td>{{ n.license }}</td></tr>
+        }
+        @if (man.sources.fresh; as f) {
+          <tr><th scope="row">NVD (recent CVEs)</th><td>{{ f.count }} CVEs: {{ f.states.nvd }} scored by NVD, {{ f.states.cna }} by the CNA only, {{ f.states.none }} not scored</td><td>@if (window(); as w) { {{ w.from }} to {{ w.to }} }</td><td>Public domain; CVE data under the CVE Program terms</td></tr>
+        }
+        @if (man.sources.estimates; as e) {
+          <tr><th scope="row">Severity estimates (model)</th><td>{{ e.count }} estimates</td><td>Model {{ e.model }}, minimum confidence {{ e.min_conf }}</td><td>Not official data</td></tr>
+        }
+        @if (man.sources.inferred; as i) {
+          <tr><th scope="row">Inferred weakness types and products</th><td>{{ i.cwe }} CWE estimates, {{ i.affected }} products read from descriptions</td><td></td><td>Not official data</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>Altogether {{ files().count }} data files, {{ mb(files().bytes) }} before compression. Every file is listed with its SHA-256 in
+    <a href="data/v1/manifest.json">manifest.json</a>; the formats are described by the <a routerLink="/about" fragment="data">data file documentation</a>.</p>
+  <p class="ve-muted">The data is rebuilt once a day. If the page says it is old, check the build log of the project before relying on "new" markers.</p>
+} @else if (data.state().status === 'error') {
+  <p role="alert">The data could not be loaded, so its status is unknown.</p>
+} @else {
+  <p class="ve-muted" role="status">Loading data...</p>
+}

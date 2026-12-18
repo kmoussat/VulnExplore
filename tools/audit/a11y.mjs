@@ -55,6 +55,10 @@ for (const mode of ['light', 'dark']) {
   await p.getByLabel('CVSS 3.1 / 3.0').check(); await p.waitForTimeout(200);
   await audit(`calculator-v3-${mode}`, MODAL_UPSTREAM);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2']]) {
+    await p.goto(BASE + url); await p.waitForSelector(wait); await theme(mode);
+    await audit(`${name}-${mode}`);
+  }
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
   await p.fill('#ve-vendor', SAMPLE.vendor); await p.fill('#ve-product', SAMPLE.product);
