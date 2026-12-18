@@ -12,7 +12,9 @@ export const REPO_URL = 'https://github.com/kmoussat/VulnExplore';
 })
 export class About implements OnInit {
   protected readonly data = inject(DataService);
-  protected readonly repo = REPO_URL;
+  protected get repo(): string {
+    return REPO_URL;
+  }
 
   ngOnInit(): void {
     void this.data.load();

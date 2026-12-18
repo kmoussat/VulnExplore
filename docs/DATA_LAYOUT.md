@@ -42,3 +42,10 @@ Written by `ml/estimate.py`. NOT official. See docs/ml/INFERENCE_CARD.md.
 - `inferred/<YYYY-MM-DD>.json`: `{CVE: {cwe?: {conf, top: [{id, p}], why[]}, affected?: [{vendor, product, op, version}]}}`.
 - `cwe` appears only for CVEs that list no real CWE (a placeholder such as NVD-CWE-noinfo does not count) and only when the calibrated confidence is at least `models.cwe.min_conf`. `affected` appears only for CVEs for which NVD lists no products yet. Both disappear from the next build once the official data exists.
 - Manifest: `sources.inferred` and `inferred_days`. Schemas: `inferred-index`, `inferred-day`.
+
+
+## Exploit signals (`signals.json`, added 2026-12-18; only with `--signals`)
+`{items: {CVE: {edb: [{id, title, type, date, verified}], edb_total, msf: [{path, name, fullname, rank, date}], msf_total}}}` for the CVEs the site shows (known exploited and the recent window) that appear in Exploit-DB or in a Metasploit exploit module. At most 5 entries per source, newest first (Metasploit: highest rank first); the totals say how many exist. Links only: Exploit-DB entries link to exploit-db.com, Metasploit modules to the source in the Metasploit repository; no exploit code is copied. Manifest: `sources.signals` (count, edb_cves, msf_cves, notices). Schema: `signals`. Real run 2026-12-18: 664 CVEs, 485 with Exploit-DB entries, 474 with Metasploit modules.
+
+## Badges (`/badges/<CVE>.svg`, written by the build step, not by the pipeline)
+A 20-pixel-high SVG badge per known exploited CVE for READMEs and tickets: `VulnExplore | KEV, ransomware, EPSS 97.4%`. Embed with `![KEV](https://<site>/badges/CVE-2021-44228.svg)`. Plain SVG, ASCII text only, about 1 kB each.

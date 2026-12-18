@@ -1,0 +1,12 @@
+.ve-dr-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 900; }
+.ve-dr { position: fixed; z-index: 901; top: 0; bottom: 0; inset-inline-end: 0; width: min(26rem, 100vw); overflow: auto; padding: 1rem 1.25rem; background: var(--cds-alias-object-app-background); border-inline-start: 1px solid var(--cds-alias-object-border-color); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25); }
+.ve-dr:focus { outline: none; }
+.ve-dr-close { float: inline-end; }
+.ve-dr-h { margin: 0.25rem 0 0; font-family: monospace; }
+.ve-dr-sub { margin: 0; color: var(--ve-text-muted); }
+.ve-dr-title { font-weight: 600; }
+.ve-dr-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ve-dr-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; }
+.ve-dr-facts dt { color: var(--ve-text-muted); }
+.ve-dr-facts dd { margin: 0; }
+.ve-dr-desc { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }

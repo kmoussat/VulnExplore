@@ -1,0 +1,29 @@
+<h1>{{ 'Vendors' | t }}</h1>
+<p class="ve-lede">{{ 'Every vendor with a known exploited vulnerability, with how many, how many were used in ransomware, and when the latest was added. Open a vendor for its products, history and feed.' | t }}</p>
+@if (data.state().status === 'ready') {
+  <clr-datagrid>
+    <clr-dg-placeholder>{{ 'No vendors.' | t }}</clr-dg-placeholder>
+    <clr-dg-column [clrDgSortBy]="'vendor'">{{ 'Vendor' | t }}</clr-dg-column>
+    <clr-dg-column [clrDgSortBy]="'count'" [clrDgSortOrder]="SortDesc">{{ 'In the catalog' | t }}</clr-dg-column>
+    <clr-dg-column [clrDgSortBy]="'ransomware'">{{ 'Used in ransomware' | t }}</clr-dg-column>
+    <clr-dg-column [clrDgSortBy]="'exploit'">{{ 'With public exploit code' | t }}</clr-dg-column>
+    <clr-dg-column [clrDgSortBy]="'last'">{{ 'Latest added' | t }}</clr-dg-column>
+    <clr-dg-row *clrDgItems="let v of rows()">
+      <clr-dg-cell><a [routerLink]="['/vendor', v.slug]">{{ v.vendor }}</a></clr-dg-cell>
+      <clr-dg-cell>{{ v.count }}</clr-dg-cell>
+      <clr-dg-cell>{{ v.ransomware }}</clr-dg-cell>
+      <clr-dg-cell>{{ v.exploit }}</clr-dg-cell>
+      <clr-dg-cell>{{ v.last }}</clr-dg-cell>
+    </clr-dg-row>
+    <clr-dg-footer>
+      <clr-dg-pagination #pagination [clrDgPageSize]="25">
+        <clr-dg-page-size [clrPageSizeOptions]="[10, 25, 50, 100]">{{ 'Rows per page' | t }}</clr-dg-page-size>
+        {{ '{0} - {1} of {2}' | t: [(pagination.firstItem + 1), (pagination.lastItem + 1), (pagination.totalItems)] }}
+      </clr-dg-pagination>
+    </clr-dg-footer>
+  </clr-datagrid>
+} @else if (data.state().status === 'error') {
+  <p role="alert">{{ 'The data could not be loaded.' | t }}</p>
+} @else {
+  <app-skeleton />
+}

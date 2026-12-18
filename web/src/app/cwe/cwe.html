@@ -19,6 +19,13 @@
         {{ 'CWE is the catalog of software weakness types.' | t }} @if (known()) { {{ 'This is one of the most common ones.' | t }} }
         <a [href]="mitreUrl()" target="_blank" rel="noopener noreferrer">{{ 'Definition at MITRE' | t }}</a>.
       </p>
+      @if (explain(); as ex) {
+        <section class="ve-explain" aria-labelledby="ve-ex-h">
+          <h2 id="ve-ex-h">{{ 'In plain words' | t }}</h2>
+          <p><strong>{{ 'What goes wrong:' | t }}</strong> {{ ex.what }}</p>
+          <p><strong>{{ 'The usual remedy:' | t }}</strong> {{ ex.fix }}</p>
+        </section>
+      }
       @if (rows().length === 0) {
         <p>{{ 'No known exploited vulnerability in the catalog is filed under this weakness type.' | t }}</p>
       } @else {
@@ -38,20 +45,13 @@
         </ul>
         <h2>{{ 'Vulnerabilities' | t }}</h2>
         <p><a routerLink="/exploited" [queryParams]="{ q: id() }">{{ 'Open these in the sortable table' | t }}</a></p>
+        <app-column-toggle [columns]="cols" [(hidden)]="hiddenCols" />
         <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Vulnerabilities table' | t">
           <table class="table table-compact">
-            <thead><tr><th>{{ 'CVE' | t }}</th><th>{{ 'Vendor' | t }}</th><th>{{ 'Product' | t }}</th><th>{{ 'Added' | t }}</th><th>{{ 'Ransomware' | t }}</th><th>{{ 'CVSS' | t }}</th><th>{{ 'EPSS' | t }}</th></tr></thead>
+            <thead><tr><th>{{ 'CVE' | t }}</th>@if (!hiddenCols().has('vendor')) { <th>{{ 'Vendor' | t }}</th> }@if (!hiddenCols().has('product')) { <th>{{ 'Product' | t }}</th> }@if (!hiddenCols().has('added')) { <th>{{ 'Added' | t }}</th> }@if (!hiddenCols().has('ransom')) { <th>{{ 'Ransomware' | t }}</th> }@if (!hiddenCols().has('cvss')) { <th>{{ 'CVSS' | t }}</th> }@if (!hiddenCols().has('epss')) { <th>{{ 'EPSS' | t }}</th> }</tr></thead>
             <tbody>
               @for (r of visible(); track r.cve) {
-                <tr>
-                  <td><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></td>
-                  <td>{{ r.vendor }}</td>
-                  <td>{{ r.product }}</td>
-                  <td class="ve-nowrap">{{ r.added }}</td>
-                  <td>@if (r.ransomwareKnown) { <span class="label label-danger">{{ 'Known' | t }}</span> } @else { <span class="ve-muted">{{ 'Not known' | t }}</span> }</td>
-                  <td>@if (r.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">{{ 'No score' | t }}</span> }</td>
-                  <td>{{ fmtScore(r.epss) }}</td>
-                </tr>
+                <tr><td><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></td>@if (!hiddenCols().has('vendor')) { <td>{{ r.vendor }}</td> }@if (!hiddenCols().has('product')) { <td>{{ r.product }}</td> }@if (!hiddenCols().has('added')) { <td class="ve-nowrap">{{ r.added }}</td> }@if (!hiddenCols().has('ransom')) { <td>@if (r.ransomwareKnown) { <span class="label label-danger">{{ 'Known' | t }}</span> } @else { <span class="ve-muted">{{ 'Not known' | t }}</span> }</td> }@if (!hiddenCols().has('cvss')) { <td>@if (r.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">{{ 'No score' | t }}</span> }</td> }@if (!hiddenCols().has('epss')) { <td>{{ fmtScore(r.epss) }}</td> }</tr>
               }
             </tbody>
           </table>
@@ -63,6 +63,6 @@
     }
   }
   @default {
-    <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
+    <app-skeleton />
   }
 }

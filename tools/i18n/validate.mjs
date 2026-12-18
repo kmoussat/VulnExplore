@@ -3,7 +3,7 @@
  * Checks every catalog in web/public/i18n/<code>.json against web/i18n/keys.json and writes web/public/i18n/index.json.
  * A catalog may be partial (missing keys fall back to English). It must not be wrong: unknown keys, changed {0} placeholders,
  * markup that is not in the source, or over-long messages fail the check.
- * Usage: node validate.mjs <web dir> [--write-index]
+ * Usage: node validate.mjs <web dir> [--write-index] [--prune] [--only <code>]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,16 @@ const index = [];
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 for (const f of fs.readdirSync(dir).filter((x) => /^[a-zA-Z-]+\.json$/.test(x) && x !== 'index.json' && (!only || x === only + '.json')).sort()) {
   const code = f.replace('.json', '');
-  const cat = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  let cat = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  if (process.argv.includes('--prune')) {
+    // drop entries whose English source no longer exists (a string was removed or reworded)
+    const kept = Object.fromEntries(Object.entries(cat).filter(([k]) => keys.includes(k)));
+    if (Object.keys(kept).length !== Object.keys(cat).length) {
+      console.log(`   pruned ${Object.keys(cat).length - Object.keys(kept).length} stale entries from ${f}`);
+      fs.writeFileSync(path.join(dir, f), JSON.stringify(kept, null, 1) + '\n');
+      cat = kept;
+    }
+  }
   const meta = META[code];
   const bad = [];
   if (!meta) bad.push('not listed in web/i18n/languages.json');

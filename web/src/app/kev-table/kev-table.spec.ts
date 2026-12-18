@@ -66,7 +66,7 @@ describe('KevTable', () => {
 
   it('shows summary counts', () => {
     const { cmp } = setup(rows);
-    expect(cmp['stats']()).toEqual({ total: 3, likely: 1, ransomware: 1, newCount: 0, dueSoon: 0 });
+    expect(cmp['stats']()).toEqual({ total: 3, likely: 1, ransomware: 1, newCount: 0, dueSoon: 0, exploit: 0 });
   });
 
   it('searches across cve, vendor, product, name and cwe', () => {

@@ -75,7 +75,7 @@
 } @else if (data.state().status === 'error') {
   <p class="ve-muted" role="status">{{ 'The data could not be loaded right now. You can still' | t }} <a routerLink="/exploited">{{ 'open the table' | t }}</a> {{ 'or' | t }} <a routerLink="/about">{{ 'read how this works' | t }}</a>.</p>
 } @else {
-  <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
+  <app-skeleton />
 }
 
 <section class="ve-how" aria-labelledby="ve-how-h">

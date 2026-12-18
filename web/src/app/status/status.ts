@@ -4,10 +4,11 @@ import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { ageLabel, isStale } from '../shared/dates';
 import { TPipe } from '../i18n/t.pipe';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-status',
-  imports: [TPipe, RouterLink],
+  imports: [Skeleton, TPipe, RouterLink],
   templateUrl: './status.html',
   styleUrl: '../vendor/vendor.scss',
 })

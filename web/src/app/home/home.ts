@@ -6,15 +6,16 @@ import { KevRow } from '../data/models';
 import { dueInfo, today } from '../shared/dates';
 import { SeenService } from '../shared/seen.service';
 import { TPipe } from '../i18n/t.pipe';
+import { Skeleton } from '../skeleton/skeleton';
 
 /** Query parameters the exploited table understands: an old link such as /?q=fortinet must still land there. */
-const TABLE_PARAMS = ['q', 'vendor', 'ransom', 'likely', 'new', 'due'];
+const TABLE_PARAMS = ['q', 'vendor', 'ransom', 'likely', 'new', 'due', 'exploit'];
 const DIGEST_ROWS = 5;
 const SOON_DAYS = 7;
 
 @Component({
   selector: 'app-home',
-  imports: [TPipe, RouterLink],
+  imports: [Skeleton, TPipe, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

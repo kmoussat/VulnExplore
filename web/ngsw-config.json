@@ -35,9 +35,21 @@
       ],
       "cacheConfig": {
         "strategy": "freshness",
-        "maxSize": 80,
+        "maxSize": 160,
         "maxAge": "7d",
         "timeout": "5s"
+      }
+    },
+    {
+      "name": "vulnexplore-i18n",
+      "urls": [
+        "/i18n/**"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 30,
+        "maxAge": "30d",
+        "timeout": "3s"
       }
     }
   ]

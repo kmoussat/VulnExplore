@@ -20,6 +20,7 @@
       <div class="ve-stat"><span class="ve-stat-n">{{ stats().ransomware }}</span><span class="ve-stat-l">{{ 'used in ransomware campaigns' | t }}</span></div>
     </section>
 
+    <app-saved-views page="exploited" />
     <div class="ve-controls">
       <div class="clr-control-container">
         <label for="ve-search" class="clr-control-label">{{ 'Search' | t }}</label>
@@ -50,6 +51,12 @@
           <label for="ve-new" class="clr-control-label">{{ 'New since your last visit ({0})' | t: [(stats().newCount)] }}</label>
         </div>
       }
+      @if (stats().exploit > 0) {
+        <div class="clr-checkbox-wrapper">
+          <input id="ve-exploit" type="checkbox" class="clr-checkbox" [checked]="onlyExploit()" (change)="toggle('exploit', $event)" />
+          <label for="ve-exploit" class="clr-control-label">{{ 'Public exploit code exists ({0})' | t: [(stats().exploit)] }}</label>
+        </div>
+      }
       <div class="clr-checkbox-wrapper">
         <input id="ve-due" type="checkbox" class="clr-checkbox" [checked]="onlyDue()" (change)="toggle('due', $event)" />
         <label for="ve-due" class="clr-control-label">{{ 'Federal deadline within 30 days ({0})' | t: [(stats().dueSoon)] }}</label>
@@ -65,6 +72,9 @@
       }
     </p>
 
+    @if (narrow()) {
+      <app-card-list [items]="cards()" [label]="'Known exploited vulnerabilities' | t" />
+    } @else {
     <clr-datagrid>
       <clr-dg-placeholder>{{ 'No vulnerabilities match these filters.' | t }}</clr-dg-placeholder>
       <clr-dg-column [clrDgSortBy]="'cve'">{{ 'CVE' | t }}</clr-dg-column>
@@ -77,7 +87,7 @@
       <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'EPSS' | t }}</ng-container></clr-dg-column>
 
       <clr-dg-row *clrDgItems="let r of filtered()">
-        <clr-dg-cell><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></clr-dg-cell>
+        <clr-dg-cell><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a> <button type="button" class="btn btn-sm btn-link ve-prev" (click)="preview(r, $event)" [attr.aria-label]="'Preview {0}' | t: [(r.cve)]">{{ 'Preview' | t }}</button>@if (r.exploitCode) { <span class="ve-exploit" [attr.title]="'Public exploit code exists (Exploit-DB or Metasploit)' | t">{{ 'Exploit' | t }}</span> }</clr-dg-cell>
         <clr-dg-cell>{{ r.vendor }}</clr-dg-cell>
         <clr-dg-cell>{{ r.product }}</clr-dg-cell>
         <clr-dg-cell><a class="ve-name" [routerLink]="['/cve', r.cve]">{{ r.name }}</a></clr-dg-cell>
@@ -121,8 +131,10 @@
         </clr-dg-pagination>
       </clr-dg-footer>
     </clr-datagrid>
+    }
+    <app-drawer [data]="drawer()" (closed)="closePreview()" />
   }
   @default {
-    <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
+    <app-skeleton />
   }
 }

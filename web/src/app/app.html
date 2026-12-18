@@ -1,3 +1,4 @@
+<a class="ve-skip" href="#main" (click)="skip($event)">{{ 'Skip to the main content' | t }}</a>
 <div class="main-container">
   <header class="header ve-header">
     <div class="branding">
@@ -21,6 +22,7 @@
       <input #q id="ve-global-search" class="ve-search-input" type="search" autocomplete="off" [placeholder]="'Search CVE, vendor, CWE ( / )' | t" maxlength="200" />
     </form>
     <div class="header-actions">
+      <button type="button" class="ve-search-btn" (click)="paletteState.isOpen.set(true)">{{ 'Search' | t }}</button>
       <button type="button" class="ve-calc-btn" (click)="calc.open()">{{ 'CVSS calculator' | t }}</button>
       <a class="ve-calc-btn ve-settings-link" routerLink="/settings">{{ 'Settings' | t }}</a>
       <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: {0}. Activate to change.' | t: [(theme.mode() | t)]">
@@ -29,7 +31,7 @@
     </div>
   </header>
   <div class="content-container">
-    <main class="content-area">
+    <main class="content-area" id="main" tabindex="-1">
       @if (!online()) {
         <div class="alert alert-info ve-banner" role="status">
           <div class="alert-items"><div class="alert-item static"><span class="alert-text">{{ 'You are offline. Showing the data saved on this device; it may be out of date.' | t }}</span></div></div>
@@ -61,7 +63,7 @@
             {{ 'Data generated {0}. KEV catalog {1}; EPSS model {2}, scored {3}.' | t: [(age()), (m.sources.kev.catalog_version), (m.sources.epss.model_version), (m.sources.epss.score_date)] }}
           }
         </p>
-        <p class="ve-footer-links"><a routerLink="/about">{{ 'About and methodology' | t }}</a> <a routerLink="/status">{{ 'Data status' | t }}</a> <a routerLink="/scoreboard">{{ 'Estimate scoreboard' | t }}</a> <a routerLink="/compare">{{ 'Compare CVEs' | t }}</a> <a href="https://github.com/kmoussat/VulnExplore" target="_blank" rel="noopener noreferrer">{{ 'Source code' | t }}</a>@if (install.canInstall()) { <button type="button" class="btn btn-sm btn-link" (click)="install.prompt()">{{ 'Install the app' | t }}</button> }</p>
+        <p class="ve-footer-links"><a routerLink="/about">{{ 'About and methodology' | t }}</a> <a routerLink="/settings">{{ 'Settings' | t }}</a> <button type="button" class="btn btn-sm btn-link" (click)="calc.open()">{{ 'CVSS calculator' | t }}</button> <a routerLink="/trends">{{ 'Trends' | t }}</a> <a routerLink="/status">{{ 'Data status' | t }}</a> <a routerLink="/scoreboard">{{ 'Estimate scoreboard' | t }}</a> <a routerLink="/vendors">{{ 'Vendors' | t }}</a> <a routerLink="/digest">{{ 'Weekly digest' | t }}</a> <a routerLink="/compare">{{ 'Compare CVEs' | t }}</a> <a href="https://github.com/kmoussat/VulnExplore" target="_blank" rel="noopener noreferrer">{{ 'Source code' | t }}</a>@if (install.canInstall()) { <button type="button" class="btn btn-sm btn-link" (click)="install.prompt()">{{ 'Install the app' | t }}</button> }</p>
       </footer>
     </main>
   </div>
@@ -69,3 +71,5 @@
 @defer (when calc.isOpen()) {
   <app-cvss-calculator />
 }
+<app-palette />
+<app-tour />

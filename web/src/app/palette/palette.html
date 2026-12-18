@@ -1,0 +1,18 @@
+@if (isOpen()) {
+  <div class="ve-pal-backdrop" (click)="close()"></div>
+  <div class="ve-pal" role="dialog" aria-modal="true" [attr.aria-label]="'Quick actions' | t">
+    <label for="ve-pal-q" class="ve-sr-only">{{ 'Type to search pages, actions, CVEs and vendors' | t }}</label>
+    <input #q id="ve-pal-q" class="ve-pal-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="ve-pal-list" [attr.aria-activedescendant]="results().length ? 've-pal-o' + active() : null" autocomplete="off" spellcheck="false" maxlength="100" [placeholder]="'Type a page, a CVE id, a vendor or an action' | t" [value]="query()" (input)="setQuery($event)" (keydown)="onInputKey($event)" />
+    <ul id="ve-pal-list" class="ve-pal-list" role="listbox">
+      @for (it of results(); track it.id; let i = $index) {
+        <li role="option" [id]="'ve-pal-o' + i" [attr.aria-selected]="i === active()" [class.active]="i === active()" (click)="choose(it)" (mousemove)="active.set(i)">
+          <span class="ve-pal-label">{{ it.label }}</span>
+          @if (it.hint) { <span class="ve-pal-hint">{{ it.hint }}</span> }
+        </li>
+      } @empty {
+        <li class="ve-pal-empty" role="presentation">{{ 'No match' | t }}</li>
+      }
+    </ul>
+    <p class="ve-pal-foot">{{ 'Up and down to move, Enter to choose, Esc to close.' | t }}</p>
+  </div>
+}

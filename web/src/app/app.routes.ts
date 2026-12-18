@@ -30,6 +30,8 @@ export const routes: Routes = [
   },
   { path: 'settings', loadComponent: () => import('./settings/settings').then((m) => m.Settings), title: 'Settings | VulnExplore' },
   { path: 'vendor/:id', loadComponent: () => import('./vendor/vendor').then((m) => m.Vendor) },
+  { path: 'vendors', loadComponent: () => import('./vendors/vendors').then((m) => m.Vendors), title: 'Vendors | VulnExplore' },
+  { path: 'digest', loadComponent: () => import('./digest/digest').then((m) => m.Digest), title: 'Weekly digest | VulnExplore' },
   { path: 'cwe/:id', loadComponent: () => import('./cwe/cwe').then((m) => m.Cwe) },
   { path: 'compare', loadComponent: () => import('./compare/compare').then((m) => m.Compare), title: 'Compare two CVEs | VulnExplore' },
   { path: 'status', loadComponent: () => import('./status/status').then((m) => m.Status), title: 'Data status | VulnExplore' },

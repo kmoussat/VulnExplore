@@ -1,0 +1,7 @@
+:host { display: block; }
+.ve-tl { list-style: none; margin: 0.5rem 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 0; border-top: 2px solid var(--cds-alias-object-border-color); }
+.ve-tl li { position: relative; flex: 1 1 10rem; min-width: 9rem; padding: 0.9rem 0.75rem 0 0; display: flex; flex-direction: column; }
+.ve-tl-dot { position: absolute; top: -0.45rem; inset-inline-start: 0; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--ve-accent-fill); border: 2px solid var(--cds-alias-object-app-background); }
+.ve-tl-date { font-family: monospace; font-weight: 600; }
+.ve-tl-off, .ve-tl-label { color: var(--ve-text-muted); font-size: 0.8rem; }
+@media (max-width: 600px) { .ve-tl { flex-direction: column; border-top: 0; border-inline-start: 2px solid var(--cds-alias-object-border-color); } .ve-tl li { padding: 0 0 0.75rem 1rem; } .ve-tl-dot { top: 0.25rem; inset-inline-start: -0.45rem; } }

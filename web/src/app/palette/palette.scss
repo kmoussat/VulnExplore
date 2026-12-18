@@ -1,0 +1,14 @@
+.ve-pal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 1000; }
+.ve-pal {
+  position: fixed; z-index: 1001; top: 12vh; inset-inline: 0; margin-inline: auto; width: min(36rem, 94vw);
+  background: var(--cds-alias-object-app-background); color: var(--cds-global-typography-color-400, inherit);
+  border: 1px solid var(--cds-alias-object-border-color); border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); padding: 0.75rem;
+}
+.ve-pal-input { width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; font: inherit; border: 2px solid var(--ve-accent); border-radius: 4px; background: transparent; color: inherit; }
+.ve-pal-list { list-style: none; margin: 0.5rem 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.ve-pal-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; }
+.ve-pal-list li.active { background: var(--ve-accent-fill); color: var(--ve-on-accent); }
+.ve-pal-hint { opacity: 0.85; font-size: 0.75rem; white-space: nowrap; }
+.ve-pal-empty, .ve-pal-foot { color: var(--ve-text-muted); font-size: 0.75rem; }
+.ve-pal-foot { margin: 0.5rem 0 0; }
+.ve-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

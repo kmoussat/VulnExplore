@@ -12,6 +12,7 @@ export interface Manifest {
     epss: { model_version: string; score_date: string; count: number; attribution: string };
     nvd?: { count: number; timestamp: string; notice: string; license: string };
     fresh?: { count: number; states: { nvd: number; cna: number; none: number }; notice: string; copyright: string };
+    signals?: { count: number; edb_cves?: number; msf_cves?: number; notices: string[] };
     estimates?: { count: number; model: string; min_conf: number; notice: string };
     inferred?: { cwe: number; affected: number; notice: string };
   };
@@ -80,6 +81,9 @@ export interface KevRow extends KevItem {
   /** sort keys: missing EPSS sorts below every real score */
   epssSort: number;
   ransomwareKnown: boolean;
+  /** public exploit code listed for this CVE (Exploit-DB, Metasploit); absent when the data set has no signals */
+  signals?: Signal | null;
+  exploitCode?: boolean;
 }
 
 /** Recent-CVE record (fresh/<day>.json): NVD data, scored or not. */
@@ -151,3 +155,12 @@ export interface InferredIndex {
   generated_at: string;
   days: { date: string; count: number; bytes: number }[];
 }
+
+/** Public exploit code listed for a CVE (signals.json): links to Exploit-DB entries and Metasploit modules, never code. */
+export interface Signal {
+  edb?: { id: number; title: string; type: string; date: string; verified: boolean }[];
+  edb_total?: number;
+  msf?: { path: string; name: string; fullname: string; rank: number | null; date: string }[];
+  msf_total?: number;
+}
+export type SignalShard = Record<string, Signal>;

@@ -18,3 +18,6 @@ A website that shows vulnerabilities: CISA's list of vulnerabilities known to be
 
 ## Process that works
 Work in chunks of about 100 keys: write each chunk to a temporary file, merge into the final catalog with a small script, then run the validator and fix what it reports (changed placeholders, unknown keys, added markup, empty values). Do not edit any file other than your catalog(s).
+
+## Adding translations for new strings only
+When the interface gains strings, `node tools/i18n/extract.mjs web` updates `keys.json`. `web/i18n/new-keys.json` (made by hand or script) lists the keys a catalog does not have yet. Add those keys to the existing `web/public/i18n/<code>.json` without changing or removing any existing entry, follow the same rules as above, and run `node tools/i18n/validate.mjs web --only <code>`; the check also fails for unknown keys, so every key you add must be in `keys.json`.

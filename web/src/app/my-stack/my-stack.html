@@ -108,6 +108,15 @@
         <strong>{{ counts().possible }}</strong> {{ 'possibly (no version given).' | t }}
         @if (newCount() > 0) { <span class="ve-new-note"><strong>{{ newCount() }}</strong> {{ 'added to the catalog since your last visit.' | t }}</span> }
       </p>
+      @if (changes(); as ch) {
+        @if (ch.appeared.length || ch.gone.length) {
+          <p class="ve-changes">
+            <strong>{{ 'Since your last visit ({0}):' | t: [(previousAt)] }}</strong>
+            @if (ch.appeared.length) { {{ '{0} new matches' | t: [(ch.appeared.length)] }}: {{ ch.appeared.slice(0, 6).join(', ') }}@if (ch.appeared.length > 6) { ... }. }
+            @if (ch.gone.length) { {{ '{0} no longer match (this includes changes you made to your list)' | t: [(ch.gone.length)] }}. }
+          </p>
+        }
+      }
       @if (results().length) {
         <p>
           <button type="button" class="btn btn-sm btn-outline" (click)="exportCsv()">{{ 'Export {0} results as CSV' | t: [(results().length)] }}</button>
@@ -142,12 +151,24 @@
       } @else {
         <p>{{ 'No known exploited vulnerability matches what you listed.' | t }}</p>
       }
+      <h2>{{ 'Alerts on this device' | t }}</h2>
+      @if (alerts.permission() === 'unsupported') {
+        <p class="ve-muted">{{ 'This browser does not support notifications.' | t }}</p>
+      } @else if (alerts.permission() === 'denied') {
+        <p class="ve-muted">{{ 'Notifications are blocked for this site in the browser settings.' | t }}</p>
+      } @else if (alerts.enabled()) {
+        <p>{{ 'Alerts are on.' | t }} <button type="button" class="btn btn-sm btn-outline" (click)="alerts.disable()">{{ 'Turn alerts off' | t }}</button></p>
+      } @else {
+        <p><button type="button" class="btn btn-sm btn-outline" (click)="alerts.enable()">{{ 'Turn on alerts on this device' | t }}</button></p>
+      }
+      <p class="ve-muted">{{ 'With alerts on, each time you open this site it checks your list against what was added to the catalog since the last time and shows a notification if something matches. There is no server that can wake your browser, so nothing appears while the site is closed. For alerts while closed, follow an Atom feed in a feed reader.' | t }}</p>
+
       <p class="ve-muted">
         {{ 'Matching uses NVD\'s product data for CISA\'s Known Exploited Vulnerabilities catalog only. No match does not mean a product is safe: it may have other vulnerabilities, NVD may name the product differently, and the version comparison is a best-effort heuristic. Ordering: ransomware use, then EPSS, then CVSS, then newest.' | t }}
       </p>
     }
   }
   @default {
-    <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
+    <app-skeleton />
   }
 }

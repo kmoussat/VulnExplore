@@ -7,17 +7,25 @@ const SAMPLE = await sample(BASE);
 const axeSrc = fs.readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const ctx = await b.newContext({ viewport: { width: 1400, height: 900 }, bypassCSP: true, serviceWorkers: 'block' });
+await ctx.addInitScript(() => { if (sessionStorage.getItem('audit-tour') !== '1') localStorage.setItem('ve-tour-v1', 'done'); }); // the first-visit tips are audited on their own
 const p = await ctx.newPage();
 const results = {};
+const mobile = await b.newContext({ viewport: { width: 390, height: 800 }, bypassCSP: true, serviceWorkers: 'block' });
+await mobile.addInitScript(() => localStorage.setItem('ve-tour-v1', 'done'));
+const mp = await mobile.newPage();
 // Clarity's modal template puts one screen-reader-only live node outside any landmark (axe 'region'). It is inside the component and cannot be fixed here; only that node is excluded, only for the modal audits (docs/ACCESSIBILITY.md).
 const MODAL_UPSTREAM = ['.modal > .clr-sr-only'];
-async function audit(name, exclude = []) {
-  await p.evaluate(axeSrc);
-  const r = await p.evaluate(async (exclude) => await window.axe.run(exclude.length ? { exclude: exclude.map((x) => [x]) } : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }), exclude);
+async function audit(name, exclude = [], page = p) {
+  await page.evaluate(axeSrc);
+  const r = await page.evaluate(async (exclude) => await window.axe.run(exclude.length ? { exclude: exclude.map((x) => [x]) } : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }), exclude);
   results[name] = r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, sample: v.nodes[0].html.slice(0, 160), target: v.nodes[0].target.join(' ') }));
 }
 const PALETTE = process.env.PALETTE ?? 'warm';
 async function theme(mode) { await p.evaluate(([m, pal]) => { if (pal !== 'warm') document.body.setAttribute('data-ve-palette', pal); else document.body.removeAttribute('data-ve-palette'); if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, [mode, PALETTE]); await p.waitForTimeout(300); }
+await mp.goto(BASE + '/exploited'); await mp.waitForSelector('.ve-cards');
+await audit('exploited-cards-mobile', [], mp);
+await mp.goto(BASE + '/recent'); await mp.waitForSelector('.ve-cards');
+await audit('recent-cards-mobile', [], mp);
 for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/'); await p.waitForSelector('.ve-hero'); await p.waitForSelector('.ve-digest'); await theme(mode);
   await audit(`home-${mode}`);
@@ -51,15 +59,27 @@ for (const mode of ['light', 'dark']) {
     await audit(`recent-inferred-${mode}`);
   }
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
-  await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); // let the modal's fade-in finish: axe would otherwise measure a half-transparent dialog
+  await p.getByRole('button', { name: 'CVSS calculator' }).first().click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); // let the modal's fade-in finish: axe would otherwise measure a half-transparent dialog
   await audit(`calculator-v4-${mode}`, MODAL_UPSTREAM);
   await p.getByLabel('CVSS 3.1 / 3.0').check(); await p.waitForTimeout(200);
   await audit(`calculator-v3-${mode}`, MODAL_UPSTREAM);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale']]) {
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale'], ['vendors', '/vendors', 'clr-dg-row'], ['digest', '/digest', 'h2']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await theme(mode);
     await audit(`${name}-${mode}`);
   }
+  await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
+  await p.keyboard.press('Control+k'); await p.waitForSelector('#ve-pal-q'); await p.fill('#ve-pal-q', 'forti'); await p.waitForTimeout(300);
+  await audit(`palette-${mode}`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await theme(mode);
+  await p.locator('.ve-prev').first().click(); await p.waitForSelector('app-drawer .ve-dr'); await p.waitForTimeout(300);
+  await audit(`drawer-${mode}`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.evaluate(() => { sessionStorage.setItem('audit-tour', '1'); localStorage.removeItem('ve-tour-v1'); });
+  await p.goto(BASE + '/'); await p.waitForSelector('.ve-tour', { timeout: 8000 }); await theme(mode);
+  await audit(`tour-${mode}`);
+  await p.evaluate(() => { sessionStorage.removeItem('audit-tour'); localStorage.setItem('ve-tour-v1', 'done'); });
   await p.goto(BASE + '/my-stack'); await p.waitForSelector('#ve-product'); await theme(mode);
   await audit(`my-stack-empty-${mode}`);
   await p.fill('#ve-vendor', SAMPLE.vendor); await p.fill('#ve-product', SAMPLE.product);

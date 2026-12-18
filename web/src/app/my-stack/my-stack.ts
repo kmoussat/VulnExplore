@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { tr } from '../i18n/tr';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
@@ -8,14 +8,17 @@ import { buildIndex, norm } from '../inventory/match';
 import { ResultRow, checkInventory, itemLabel } from '../inventory/results';
 import { downloadText, toCsv } from '../shared/csv';
 import { stackReport } from '../inventory/report';
+import { AlertService } from '../alerts/alert.service';
+import { diffSnapshot, loadSnapshot, saveSnapshot } from '../inventory/history';
 import { SeenService } from '../shared/seen.service';
 import { today } from '../shared/dates';
 import { cpeToRow, fmtScore, sevLabel } from '../shared/format';
 import { TPipe } from '../i18n/t.pipe';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-my-stack',
-  imports: [TPipe, RouterLink],
+  imports: [Skeleton, TPipe, RouterLink],
   templateUrl: './my-stack.html',
   styleUrl: './my-stack.scss',
 })
@@ -46,6 +49,12 @@ export class MyStack implements OnInit {
 
   protected readonly seen = inject(SeenService);
 
+  protected readonly alerts = inject(AlertService);
+  private readonly previous = loadSnapshot();
+  /** what changed in the match list since the last visit (null on the first visit) */
+  protected readonly changes = computed(() => diffSnapshot(this.previous, this.results().map((r) => r.match.row.cve)));
+  protected readonly previousAt = this.previous?.at ?? '';
+
   protected readonly newCount = computed(() => this.results().filter((r) => this.seen.isNew(r.match.row.added)).length);
 
   protected readonly results = computed<ResultRow[]>(() => checkInventory(this.inventory.items(), this.index()));
@@ -54,6 +63,17 @@ export class MyStack implements OnInit {
     const r = this.results();
     return { total: r.length, affected: r.filter((x) => x.status === 'affected').length, possible: r.filter((x) => x.status === 'possible').length };
   });
+
+  constructor() {
+    // remember today's matches for the next visit, once the data and the list are really there
+    effect(() => {
+      const ready = this.data.state().status === 'ready';
+      const items = this.inventory.items();
+      const ids = this.results().map((r) => r.match.row.cve);
+      if (!ready || !items.length) return;
+      untracked(() => saveSnapshot({ at: today(), ids }));
+    });
+  }
 
   ngOnInit(): void {
     void this.data.load();

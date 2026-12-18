@@ -100,6 +100,24 @@ export function renderPage(template, f, site, opts = {}) {
     .replace('<app-root></app-root>', () => body);
 }
 
+/**
+ * A small status badge for a README or a ticket: "VulnExplore | KEV, EPSS 97.4%". Plain SVG, no scripts, text is escaped and limited to
+ * ASCII. Widths are estimated from the character count (Verdana-like, 11 px), so there is room to spare rather than clipping.
+ */
+export function badgeSvg(f) {
+  const ascii = (t) => String(t).replace(/[^\x20-\x7e]/g, '?');
+  const parts = ['KEV'];
+  if (f.ransomware === 'known') parts.push('ransomware');
+  if (f.epss) parts.push(`EPSS ${ascii(f.epss)}`);
+  const left = 'VulnExplore';
+  const right = parts.join(', ');
+  const wl = Math.round(left.length * 6.6 + 14), wr = Math.round(right.length * 6.6 + 14), w = wl + wr;
+  const label = `${left}: ${right} (${ascii(f.id)})`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>` +
+    `<rect width="${wl}" height="20" fill="#3e2723"/><rect x="${wl}" width="${wr}" height="20" fill="#a84300"/>` +
+    `<g fill="#fff8ec" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle"><text x="${wl / 2}" y="14">${esc(left)}</text><text x="${wl + wr / 2}" y="14">${esc(right)}</text></g></svg>\n`;
+}
+
 /** URL slug of a vendor name. Identical to feed.slug in the pipeline and shared/slug.ts in the app; keep the three in step. */
 export function slug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
@@ -211,6 +229,8 @@ export function run(dist, siteEnv) {
     mkdirSync(dir, { recursive: true });
     const f = facts(id, kev[id], epss[id], nvd[id]);
     writeFileSync(path.join(dir, 'index.html'), renderPage(template, f, site, { ogImage: !!(site && og) }));
+    mkdirSync(path.join(dist, 'badges'), { recursive: true });
+    writeFileSync(path.join(dist, 'badges', `${id}.svg`), badgeSvg({ id, ransomware: f.ransomware, epss: f.epss }));
     if (site && og) {
       mkdirSync(path.join(dist, 'og'), { recursive: true });
       writeFileSync(path.join(dist, 'og', `${id}.png`), og.renderPng(og.ogSvg({ id, vendor: f.vendor, product: f.productOnly, name: f.name, added: f.added, ransomware: f.ransomware, cvssScore: f.cvssScore, cvssSev: f.cvssSev, epss: f.epssRaw })));
@@ -227,7 +247,7 @@ export function run(dist, siteEnv) {
     writeFileSync(path.join(dist, 'llms.txt'), llmsTxt(site, { kev: ids.length }));
     writeFileSync(path.join(dist, 'index.html'), withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest)));
   }
-  console.log(`prerender: ${ids.length} CVE pages, robots.txt${site ? `, sitemap.xml, llms.txt, JSON-LD, ${images} preview images` : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
+  console.log(`prerender: ${ids.length} CVE pages and badges, robots.txt${site ? `, sitemap.xml, llms.txt, JSON-LD, ${images} preview images` : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
   return { pages: ids.length };
 }
 

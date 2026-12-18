@@ -39,3 +39,10 @@ Source: https://www.cve.org/Legal/TermsOfUse (JavaScript-rendered; read in headl
 | CVE.org `cvelistV5` | Repo updated about every 7 min; `cves/delta.json` lists the latest changes. `cves/deltaLog.json` is 30 MB for 30 days, so it is not fetched daily. Deferred: it only closes a gap of about an hour, and its CNA `affected` data is wanted later as training data (phase E). |
 | CISA Vulnrichment (CC0-1.0) | Per-CVE files (SSVC for the sample checked; CWE/CPE/CVSS in some). NVD's API already merges the SSVC, so not fetched separately yet. Revisit for unscored CVEs and training data. |
 | GitHub Advisory Database (CC-BY-4.0), OSV | Package advisories. Phase for package ecosystems, not started. |
+
+
+## Exploit-DB and Metasploit (read 2026-12-18)
+- **Exploit-DB** `files_exploits.csv` (gitlab.com/exploit-database/exploitdb, repository licence GPL-2.0, about 10 MB, 47,000 entries, 30,000 with a CVE). We keep only the id, title, type, date and the verified flag, and link to exploit-db.com. We copy no exploit code. If OffSec's terms for the metadata change or object, remove `--signals` from the daily job; nothing else depends on it.
+- **Metasploit** `db/modules_metadata_base.json` (github.com/rapid7/metasploit-framework, BSD-3-Clause, about 11 MB, 7,300 modules). We keep exploit modules only, with path, name and rank, and link to the module source. Paths are matched against `/modules/exploits/...rb` before a link is built.
+- **FIRST EPSS API** (`api.first.org/data/v1/epss`, `Access-Control-Allow-Origin: *`): called from the visitor's browser only when they click "Show EPSS history" on a CVE page; allowed by `connect-src` in firebase.json. The build and the pipeline never call it.
+- Not used: PoC-in-GitHub (CC0) because it needs one request per CVE (the file for Log4Shell alone is 600 kB).

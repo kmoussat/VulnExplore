@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { withShellSocial, datasetJsonLd, esc, facts, llmsTxt, normalizeSite, renderPage, run, sitemap, slug, withJsonLd } from './prerender.mjs';
+import { badgeSvg, withShellSocial, datasetJsonLd, esc, facts, llmsTxt, normalizeSite, renderPage, run, sitemap, slug, withJsonLd } from './prerender.mjs';
 
 const TEMPLATE = `<!doctype html><html><head><title>VulnExplore</title>
 <meta name="description" content="x" />
@@ -136,4 +136,21 @@ test('a page with its own preview image points at it and says what it shows', ()
   assert.match(html, /og:image:width" content="800"/);
   assert.match(html, /og:image:alt" content="CVE-2024-0001: Widget flaw\. Acme Widget"/);
   assert.ok(!html.includes('/icons/og-image.png'));
+});
+
+test('badges are small valid SVG with escaped ASCII text and room for the words', () => {
+  const svg = badgeSvg({ id: 'CVE-2024-0001', ransomware: 'known', epss: '97.4%' });
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+" height="20" role="img"/);
+  assert.ok(svg.includes('VulnExplore'));
+  assert.ok(svg.includes('KEV, ransomware, EPSS 97.4%'));
+  assert.ok(svg.length < 1500);
+  assert.equal(svg.split('<svg').length, 2);
+  const evil = badgeSvg({ id: '"><script>alert(1)</script>\u4e2d', ransomware: 'unknown', epss: '<b>1</b>' });
+  assert.ok(!evil.includes('<script'));
+  assert.ok(!evil.includes('<b>'));
+  assert.ok(!/[^\x00-\x7f]/.test(evil));
+  assert.ok(!badgeSvg({ id: 'CVE-2024-0001', ransomware: 'unknown', epss: null }).includes('EPSS'));
+  const wide = Number(/width="(\d+)"/.exec(badgeSvg({ id: 'x', ransomware: 'known', epss: '99.9%' }))[1]);
+  const narrow = Number(/width="(\d+)"/.exec(badgeSvg({ id: 'x', ransomware: 'unknown', epss: null }))[1]);
+  assert.ok(wide > narrow);
 });

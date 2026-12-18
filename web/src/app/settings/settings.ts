@@ -14,8 +14,13 @@ export class Settings {
   protected readonly prefs = inject(PreferencesService);
   protected readonly theme = inject(ThemeService);
   protected readonly i18n = inject(I18nService);
-  protected readonly palettes = PALETTES;
-  protected readonly sizes = TEXT_SIZES;
+  // getters, not fields: a field initialised from an imported constant can see `undefined` in the bundled test build (see the notes in ADR 0011)
+  protected get palettes() {
+    return PALETTES;
+  }
+  protected get sizes() {
+    return TEXT_SIZES;
+  }
   protected readonly modes: { id: ThemeMode; label: string }[] = [
     { id: 'system', label: 'Follow my device' },
     { id: 'light', label: 'Light' },

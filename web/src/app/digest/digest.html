@@ -1,0 +1,63 @@
+<h1>{{ 'Weekly digest' | t }}</h1>
+@if (data.state().status === 'ready') {
+  <p class="ve-lede">{{ 'What changed between {0} and {1}.' | t: [(d().from), (d().to)] }}</p>
+  <p class="ve-noprint">
+    <button type="button" class="btn btn-sm btn-outline" (click)="print()">{{ 'Print or save as PDF' | t }}</button>
+    <button type="button" class="btn btn-sm btn-outline" (click)="download()">{{ 'Download as Markdown' | t }}</button>
+  </p>
+  <section class="ve-stats" [attr.aria-label]="'Summary' | t">
+    <div class="ve-stat"><span class="ve-stat-n">{{ d().added.length }}</span><span class="ve-stat-l">{{ 'added to the catalog' | t }}</span></div>
+    <div class="ve-stat"><span class="ve-stat-n">{{ d().ransomware }}</span><span class="ve-stat-l">{{ 'of them used in ransomware' | t }}</span></div>
+    <div class="ve-stat"><span class="ve-stat-n">{{ d().deadlines.length }}</span><span class="ve-stat-l">{{ 'deadlines in 14 days' | t }}</span></div>
+    @if (d().recent.total) { <div class="ve-stat"><span class="ve-stat-n">{{ d().recent.unscored }}</span><span class="ve-stat-l">{{ 'new CVEs not scored yet' | t }}</span></div> }
+  </section>
+
+  <h2>{{ 'Newly added to the catalog' | t }}</h2>
+  @if (d().added.length) {
+    <p class="ve-muted">{{ 'Most likely to be exploited soon first (EPSS).' | t }}</p>
+    <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Newly added table' | t">
+      <table class="table table-compact">
+        <thead><tr><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'Product' | t }}</th><th scope="col">{{ 'Vulnerability' | t }}</th><th scope="col">{{ 'Added' | t }}</th><th scope="col">{{ 'EPSS' | t }}</th><th scope="col">{{ 'Ransomware' | t }}</th></tr></thead>
+        <tbody>
+          @for (r of d().added; track r.cve) {
+            <tr>
+              <td><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></td>
+              <td>{{ r.vendor }} {{ r.product }}</td>
+              <td>{{ r.name }}</td>
+              <td class="ve-nowrap">{{ r.added }}</td>
+              <td>{{ fmtScore(r.epss) }}</td>
+              <td>@if (r.ransomwareKnown) { <span class="label label-danger">{{ 'Known' | t }}</span> } @else { <span class="ve-muted">{{ 'Not known' | t }}</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ 'Nothing was added in this period.' | t }}</p>
+  }
+
+  <h2>{{ 'Deadlines coming up' | t }}</h2>
+  @if (d().deadlines.length) {
+    <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Deadlines table' | t">
+      <table class="table table-compact">
+        <thead><tr><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'Product' | t }}</th><th scope="col">{{ 'Federal deadline' | t }}</th><th scope="col">{{ 'In' | t }}</th></tr></thead>
+        <tbody>
+          @for (x of d().deadlines; track x.row.cve) {
+            <tr><td><a class="ve-cve" [routerLink]="['/cve', x.row.cve]">{{ x.row.cve }}</a></td><td>{{ x.row.vendor }} {{ x.row.product }}</td><td class="ve-nowrap">{{ x.row.due }}</td><td>{{ '{0} days' | t: [(x.days)] }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ 'No federal deadline falls in the next 14 days.' | t }}</p>
+  }
+
+  @if (d().recent.total) {
+    <h2>{{ 'New CVEs' | t }}</h2>
+    <p>{{ '{0} CVEs were published in the last 7 days; {1} have no severity score yet.' | t: [(d().recent.total), (d().recent.unscored)] }} <a routerLink="/recent">{{ 'Recent CVEs' | t }}</a></p>
+  }
+} @else if (data.state().status === 'error') {
+  <p role="alert">{{ 'The data could not be loaded.' | t }}</p>
+} @else {
+  <app-skeleton />
+}

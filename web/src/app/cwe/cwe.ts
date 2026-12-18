@@ -6,11 +6,14 @@ import { DataService } from '../data/data.service';
 import { fmtScore, sevLabel } from '../shared/format';
 import { cweLabel, CWE_NAMES } from '../shared/cwe-names';
 import { summarize } from '../shared/stats';
+import { ColumnToggle, ColumnDef } from '../columns/column-toggle';
+import { cweExplain } from '../shared/cwe-explain';
 import { TPipe } from '../i18n/t.pipe';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-cwe',
-  imports: [TPipe, RouterLink],
+  imports: [Skeleton, TPipe, RouterLink, ColumnToggle],
   templateUrl: './cwe.html',
   styleUrl: '../vendor/vendor.scss',
 })
@@ -21,6 +24,8 @@ export class Cwe implements OnInit {
   protected readonly fmtScore = fmtScore;
   protected readonly sevLabel = sevLabel;
   protected readonly shown = signal(100);
+  protected readonly hiddenCols = signal<Set<string>>(new Set());
+  protected readonly cols: ColumnDef[] = [{ id: 'vendor', label: 'Vendor' }, { id: 'product', label: 'Product' }, { id: 'added', label: 'Added' }, { id: 'ransom', label: 'Ransomware' }, { id: 'cvss', label: 'CVSS' }, { id: 'epss', label: 'EPSS' }];
 
   protected readonly valid = computed(() => /^CWE-\d{1,5}$/.test(this.id()));
   protected readonly label = computed(() => (this.valid() ? cweLabel(this.id()) : tr('Not found')));
@@ -28,6 +33,7 @@ export class Cwe implements OnInit {
   protected readonly rows = computed(() =>
     this.valid() ? this.data.rows().filter((r) => r.allCwes.includes(this.id())).sort((a, b) => b.added.localeCompare(a.added) || b.cve.localeCompare(a.cve)) : [],
   );
+  protected readonly explain = computed(() => (this.valid() ? cweExplain(this.id()) : null));
   protected readonly summary = computed(() => summarize(this.rows()));
   protected readonly visible = computed(() => this.rows().slice(0, this.shown()));
   protected readonly topVendors = computed(() => {

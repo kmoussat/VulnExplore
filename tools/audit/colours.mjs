@@ -5,6 +5,7 @@ const BASE = process.env.BASE ?? 'http://localhost:4300';
 const SAMPLE = await sample(BASE);
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: 'block' });
+await ctx.addInitScript(() => { if (sessionStorage.getItem('audit-tour') !== '1') localStorage.setItem('ve-tour-v1', 'done'); }); // the first-visit tips are audited on their own
 const p = await ctx.newPage();
 function scan() {
   const toHsl = (css) => {
@@ -43,7 +44,7 @@ for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
   await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
-  await p.getByRole('button', { name: 'CVSS calculator' }).click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); await run('calculator', mode);
+  await p.getByRole('button', { name: 'CVSS calculator' }).first().click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); await run('calculator', mode);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await run(name, mode);

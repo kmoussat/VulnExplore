@@ -1,0 +1,25 @@
+<div class="ve-eh">
+  @if (state() === 'idle') {
+    <button type="button" class="btn btn-sm btn-outline" (click)="load()">{{ 'Show EPSS history' | t }}</button>
+    <span class="ve-muted">{{ 'Asks FIRST\'s public API from your browser, so FIRST sees which CVE you are looking at.' | t }}</span>
+  }
+  @if (state() === 'loading') { <span class="ve-muted" role="status">{{ 'Loading...' | t }}</span> }
+  @if (state() === 'error') {
+    <p class="ve-muted" role="alert">{{ 'The EPSS history could not be loaded.' | t }}</p>
+    <button type="button" class="btn btn-sm btn-outline" (click)="load()">{{ 'Try again' | t }}</button>
+  }
+  @if (state() === 'empty') { <p class="ve-muted">{{ 'FIRST has no EPSS history for this CVE.' | t }}</p> }
+  @if (state() === 'ready' && first(); as f) {
+    <svg class="ve-eh-chart" viewBox="0 0 300 64" role="img" [attr.aria-label]="'EPSS from {0} to {1}: {2} then, {3} now, highest {4}.' | t: [(f.date), (last()!.date), (pct(f.epss)), (pct(last()!.epss)), (pct(peak()))]">
+      <path [attr.d]="path()" fill="none" stroke="currentColor" stroke-width="2" />
+    </svg>
+    <details>
+      <summary>{{ 'Table of values' | t }}</summary>
+      <table class="table table-compact">
+        <thead><tr><th scope="col">{{ 'Date' | t }}</th><th scope="col">{{ 'EPSS' | t }}</th></tr></thead>
+        <tbody>@for (p of points(); track p.date) { <tr><td>{{ p.date }}</td><td>{{ pct(p.epss) }}</td></tr> }</tbody>
+      </table>
+    </details>
+    <p class="ve-muted">{{ 'Source: FIRST EPSS API.' | t }}</p>
+  }
+</div>

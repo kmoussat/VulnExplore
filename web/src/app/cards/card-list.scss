@@ -1,0 +1,11 @@
+:host { display: block; }
+.ve-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.ve-card-item { padding: 0.6rem 0.8rem; border: 1px solid var(--cds-alias-object-border-color); border-inline-start: 0.35rem solid var(--ve-yellow-500); border-radius: 4px; background: var(--cds-alias-object-container-background); }
+.ve-cve { font-family: monospace; font-weight: 600; }
+.ve-card-sub { margin: 0.1rem 0; color: var(--ve-text-muted); font-size: 0.8rem; }
+.ve-card-title { margin: 0.2rem 0; font-weight: 600; }
+.ve-card-badges { margin: 0.3rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ve-card-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.75rem; margin: 0.3rem 0 0; font-size: 0.8rem; }
+.ve-card-facts dt { color: var(--ve-text-muted); }
+.ve-card-facts dd { margin: 0; }
+.ve-card-empty { color: var(--ve-text-muted); }

@@ -27,6 +27,7 @@
       }
     </section>
 
+    <app-saved-views page="recent" />
     <div class="ve-controls">
       <div class="clr-control-container">
         <label for="ve-search" class="clr-control-label">{{ 'Search' | t }}</label>
@@ -55,19 +56,22 @@
       </p>
     }
 
+    @if (narrow()) {
+      <app-card-list [items]="cards()" [label]="'Recent CVEs' | t" />
+    } @else {
     <clr-datagrid>
       <clr-dg-placeholder>{{ 'No CVEs match these filters.' | t }}</clr-dg-placeholder>
       <clr-dg-column [clrDgSortBy]="'cve'">{{ 'CVE' | t }}</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'day'" [clrDgSortOrder]="SortDesc">{{ 'Published' | t }}</clr-dg-column>
-      <clr-dg-column>{{ 'Description' | t }}</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'v3Sort'">{{ 'CVSS 3' | t }}</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'v4Sort'">{{ 'CVSS 4' | t }}</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'day'" [clrDgSortOrder]="SortDesc"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Published' | t }}</ng-container></clr-dg-column>
+      <clr-dg-column><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Description' | t }}</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'v3Sort'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'CVSS 3' | t }}</ng-container></clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'v4Sort'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'CVSS 4' | t }}</ng-container></clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'state'">{{ 'Scoring status' | t }}</clr-dg-column>
       @if (fresh.estimateInfo()) { <clr-dg-column>{{ 'Estimate (model, not official)' | t }}</clr-dg-column> }
 
       <clr-dg-row *clrDgItems="let r of filtered()">
         <clr-dg-cell>
-          <a class="ve-cve" [routerLink]="['/recent', r.cve]">{{ r.cve }}</a>
+          <a class="ve-cve" [routerLink]="['/recent', r.cve]">{{ r.cve }}</a> <button type="button" class="btn btn-sm btn-link ve-prev" (click)="preview(r, $event)" [attr.aria-label]="'Preview {0}' | t: [(r.cve)]">{{ 'Preview' | t }}</button>
           @if (kevIds().has(r.cve)) { <span class="label label-danger ve-kev">{{ 'Known exploited' | t }}</span> }
         </clr-dg-cell>
         <clr-dg-cell><span class="ve-nowrap">{{ r.day }}</span></clr-dg-cell>
@@ -101,6 +105,8 @@
         </clr-dg-pagination>
       </clr-dg-footer>
     </clr-datagrid>
+    }
+    <app-drawer [data]="drawer()" (closed)="closePreview()" />
     @if (fresh.estimateInfo(); as info) {
       <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { {{ 'In held-out tests, estimates shown at this confidence had the right severity band {0} of the time (within one band {1}) and covered {2} of unscored CVEs.' | t: [(pct(ev.band_accuracy)), (pct(ev.within_one_band)), (pct(ev.coverage))] }} } @if (info.track_record; as tr) { {{ 'Track record: {0} earlier estimates have since received an official score, and {1} had the right band ({2} within one band).' | t: [(tr.graded), (pct(tr.band_correct)), (pct(tr.within_one))] }} } {{ 'Model {0}.' | t: [(info.model.version)] }} <a routerLink="/about" fragment="estimates">{{ 'How the estimates work' | t }}</a></p>
     }
@@ -109,6 +115,6 @@
     </p>
   }
   @default {
-    <p class="ve-muted" role="status">{{ 'Loading recent CVEs...' | t }}</p>
+    <app-skeleton />
   }
 }

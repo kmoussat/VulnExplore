@@ -36,5 +36,5 @@
 } @else if (data.state().status === 'error') {
   <p role="alert">{{ 'The data could not be loaded, so its status is unknown.' | t }}</p>
 } @else {
-  <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
+  <app-skeleton />
 }

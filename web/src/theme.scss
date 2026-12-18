@@ -38,6 +38,7 @@
   --ve-text-muted: var(--ve-brown-700);
   --ve-accent-fill: var(--ve-orange-700);
   --ve-error-text: #b3261e; /* 6.36:1 on cream #FFF8EC */
+  --ve-on-accent: var(--ve-cream); /* text on a --ve-accent-fill background */
 
   --cds-alias-primary: var(--ve-orange-700);
   /* links, focus ring and info colour: no Clarity blue anywhere */
@@ -60,6 +61,7 @@
   --ve-accent: var(--ve-orange-300);
   --ve-text-muted: #d9c7bb;
   --ve-accent-fill: var(--ve-orange-300);
+  --ve-on-accent: var(--ve-bg);
   --ve-error-text: #ff9c8f;
 
   --cds-alias-primary: var(--ve-orange-300);
@@ -257,9 +259,18 @@
   }
 }
 
+.ve-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+}
 .ve-footer-links a,
 .ve-footer-links button {
-  margin-inline-end: 1rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem; /* 24px or more: WCAG 2.2 target size */
+  margin: 0;
 }
 
 /* Printing a CVE page (people paste these into tickets): content only, links spelled out */
@@ -430,15 +441,77 @@ body[data-ve-density='compact'] .ve-stat {
   padding-bottom: 0.35rem;
 }
 
+.ve-header a.ve-settings-link {
+  display: inline-flex;
+}
 .ve-header a.ve-settings-link,
 .ve-header a.ve-settings-link:link,
 .ve-header a.ve-settings-link:visited,
 .ve-header a.ve-settings-link:hover,
 .ve-header a.ve-settings-link:focus-visible {
-  display: inline-flex;
   color: var(--ve-cream); /* Clarity's global link colour would otherwise win */
   text-decoration: none;
 }
 .ve-header a.ve-settings-link:hover {
   background: rgba(255, 248, 236, 0.15);
+}
+
+/* Skip link: invisible until it has keyboard focus */
+.ve-skip {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -4rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: var(--ve-yellow-500);
+  color: var(--ve-brown-900);
+  font-weight: 600;
+  border-radius: 0 0 4px 4px;
+  transition: top 0.1s;
+}
+.ve-skip:focus {
+  top: 0;
+}
+#main:focus {
+  outline: none;
+}
+
+/* Narrow screens: the header keeps the brand, the main links and one Search button; calculator and settings move to the footer */
+.ve-search-btn {
+  display: none;
+  align-items: center;
+  margin: 0 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--ve-cream);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ve-cream);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .ve-search,
+  .ve-header .ve-calc-btn,
+  .ve-header a.ve-settings-link {
+    display: none;
+  }
+  .ve-search-btn {
+    display: inline-flex;
+  }
+}
+
+/* CVE links are the main thing to click in tables: give them a 24px-high target (WCAG 2.2 target size) */
+a.ve-cve {
+  display: inline-block;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+}
+@media (max-width: 520px) {
+  .ve-header .ve-theme-btn {
+    display: none; /* the Settings page and the quick-actions dialog change the theme */
+  }
+  .ve-nav a:nth-child(n + 4) {
+    display: none; /* Trends, Vendors... stay reachable from the footer and the quick-actions dialog */
+  }
 }

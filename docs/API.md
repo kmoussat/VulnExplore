@@ -60,3 +60,7 @@ const [{ items }, epss] = await Promise.all(['kev.json', 'epss/2024.json'].map((
 
 ## MCP server
 The same data is available to AI assistants through a local, read-only MCP server: see `mcp/README.md`.
+
+
+## Signals and badges
+`signals.json` (see DATA_LAYOUT.md) lists public exploit code per CVE as links. Badges: `https://<site>/badges/<CVE>.svg`.

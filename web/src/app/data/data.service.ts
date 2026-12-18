@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { joinRows, neededYears } from './join';
-import { EpssShard, KevItem, KevRow, Manifest, NvdShard } from './models';
+import { EpssShard, KevItem, KevRow, Manifest, NvdShard, SignalShard } from './models';
 
 export type LoadState = { status: 'idle' | 'loading' | 'ready' } | { status: 'error'; message: string };
 
@@ -46,7 +46,16 @@ export class DataService {
       } catch (err) {
         console.warn('NVD enrichment unavailable, showing KEV and EPSS only:', err);
       }
-      const rows = joinRows(kev.items, epss, nvd);
+      // Exploit signals are optional too.
+      let signals: SignalShard = {};
+      if (manifest.sources.signals) {
+        try {
+          signals = (await getJson<{ items: SignalShard }>('signals.json')).items;
+        } catch (err) {
+          console.warn('Exploit signals unavailable:', err);
+        }
+      }
+      const rows = joinRows(kev.items, epss, nvd, signals);
       this.manifest.set(manifest);
       this.rows.set(rows);
       this.state.set({ status: 'ready' });

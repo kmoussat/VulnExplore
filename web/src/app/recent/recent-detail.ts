@@ -10,10 +10,11 @@ import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
 import { cweLabel } from '../shared/cwe-names';
 import { metricOrder, STATE_LABEL, ScoreState, bandLabel, groupAffected, metricText, pct } from './recent-model';
 import { TPipe } from '../i18n/t.pipe';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-recent-detail',
-  imports: [TPipe, RouterLink, MtBox],
+  imports: [Skeleton, TPipe, RouterLink, MtBox],
   templateUrl: './recent-detail.html',
   styleUrl: './recent-detail.scss',
 })
