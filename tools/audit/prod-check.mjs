@@ -36,7 +36,15 @@ await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await 
 // wait until the service worker is active and controls this page, and has had time to store what the page just loaded (slow CI machines need longer than a fixed pause)
 out.swControlsBeforeOffline = await p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 2500)); return !!navigator.serviceWorker.controller; });
 await ctx.setOffline(true);
-await p.reload({ waitUntil: 'load' }); 
+try { await p.reload({ waitUntil: 'load' }); } catch (e) {
+  // say what the service worker holds, so a failure on a slow or different machine can be understood from the log
+  await ctx.setOffline(false);
+  out.reloadFailed = String(e).slice(0, 120);
+  out.swCaches = await p.evaluate(async () => { const names = await caches.keys(); const info = {}; for (const n of names) info[n.slice(-40)] = (await (await caches.open(n)).keys()).length; return { controller: !!navigator.serviceWorker.controller, info }; }).catch((x) => String(x));
+  console.log(JSON.stringify(out, null, 1));
+  process.exit(1);
+}
+
 try { await p.waitForSelector('clr-dg-row', { timeout: 15000 }); out.rowsOffline = await p.locator('clr-dg-row').count(); } catch (e) { out.rowsOffline = 'FAILED: ' + String(e).slice(0, 80); }
 try { await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals', { timeout: 15000 }); out.detailOffline = await p.locator('h1').innerText(); } catch (e) { out.detailOffline = 'FAILED: ' + String(e).slice(0, 80); }
 await ctx.setOffline(false);
