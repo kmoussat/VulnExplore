@@ -7,13 +7,17 @@
  * inside <app-root>. Angular replaces that summary when it boots, so users get the normal app; link previews and search
  * engines get real content. All text comes from third-party data and is HTML-escaped; no script is ever added.
  *
- * Usage: node scripts/prerender.mjs [distDir]      (env SITE_URL=https://example.com enables absolute URLs)
+ * Usage: node scripts/prerender.mjs [distDir]      (env SITE_URL=https://example.com enables absolute URLs and the per-CVE preview
+ * images, about 1,850 PNGs / 57 MB / 2 minutes; OG_IMAGES=off skips the images)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const CVE_RE = /^CVE-\d{4}-\d{4,}$/;
+
+// Link-preview images need resvg and the bundled fonts; if either is missing the pages simply use the default image.
+const og = process.env.OG_IMAGES === 'off' ? null : await import('./og.mjs').then((m) => (m.fontsPresent() ? m : null)).catch(() => null);
 
 export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -47,10 +51,16 @@ export function facts(id, kevItem, epss, nvd) {
     ransomware: kevItem.ransomware,
     cvss: best ? `CVSS ${Number(best.score).toFixed(1)} ${clean(best.sev ?? '')}`.trim() : null,
     epss: epss ? pct(epss[0]) : null,
+    // raw values for the preview image
+    vendor: clean(kevItem.vendor),
+    productOnly: clean(kevItem.product),
+    cvssScore: best ? Number(best.score) : null,
+    cvssSev: best ? clean(best.sev ?? '') : null,
+    epssRaw: epss ? epss[0] : null,
   };
 }
 
-export function renderPage(template, f, site) {
+export function renderPage(template, f, site, opts = {}) {
   for (const marker of ['<title>', '<meta name="description"', '<app-root></app-root>', '</head>']) {
     if (template.split(marker).length !== 2) throw new Error(`index.html must contain exactly one ${marker}; the template changed, update scripts/prerender.mjs`);
   }
@@ -64,7 +74,7 @@ export function renderPage(template, f, site) {
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(summary)}" />`,
     url ? `<meta property="og:url" content="${esc(url)}" />` : '',
-    site ? `<meta property="og:image" content="${esc(site)}/icons/og-image.png" />` : '',
+    site && opts.ogImage ? `<meta property="og:image" content="${esc(site)}/og/${esc(f.id)}.png" />\n    <meta property="og:image:width" content="800" />\n    <meta property="og:image:height" content="420" />\n    <meta property="og:image:alt" content="${esc(`${f.id}: ${clip(f.name, 80)}. ${f.product}`)}" />` : site ? `<meta property="og:image" content="${esc(site)}/icons/og-image.png" />` : '',
     `<meta name="twitter:card" content="${site ? 'summary_large_image' : 'summary'}" />`,
     url ? `<link rel="canonical" href="${esc(url)}" />` : '',
   ].filter(Boolean).join('\n    ');
@@ -195,10 +205,17 @@ export function run(dist, siteEnv) {
   const nvd = {};
   for (const y of manifest.nvd_years ?? []) Object.assign(nvd, readJson(path.join(dataDir, 'nvd', `${y}.json`)));
   const ids = Object.keys(kev).filter((id) => CVE_RE.test(id)).sort();
+  let images = 0;
   for (const id of ids) {
     const dir = path.join(dist, 'cve', id);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, 'index.html'), renderPage(template, facts(id, kev[id], epss[id], nvd[id]), site));
+    const f = facts(id, kev[id], epss[id], nvd[id]);
+    writeFileSync(path.join(dir, 'index.html'), renderPage(template, f, site, { ogImage: !!(site && og) }));
+    if (site && og) {
+      mkdirSync(path.join(dist, 'og'), { recursive: true });
+      writeFileSync(path.join(dist, 'og', `${id}.png`), og.renderPng(og.ogSvg({ id, vendor: f.vendor, product: f.productOnly, name: f.name, added: f.added, ransomware: f.ransomware, cvssScore: f.cvssScore, cvssSev: f.cvssSev, epss: f.epssRaw })));
+      images++;
+    }
   }
   writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}`);
   if (site) {
@@ -210,7 +227,7 @@ export function run(dist, siteEnv) {
     writeFileSync(path.join(dist, 'llms.txt'), llmsTxt(site, { kev: ids.length }));
     writeFileSync(path.join(dist, 'index.html'), withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest)));
   }
-  console.log(`prerender: ${ids.length} CVE pages, robots.txt${site ? ', sitemap.xml, llms.txt, JSON-LD' : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
+  console.log(`prerender: ${ids.length} CVE pages, robots.txt${site ? `, sitemap.xml, llms.txt, JSON-LD, ${images} preview images` : ' (no SITE_URL: no sitemap or canonical URLs)'}`);
   return { pages: ids.length };
 }
 

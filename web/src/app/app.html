@@ -1,30 +1,30 @@
 <div class="main-container">
   <header class="header ve-header">
     <div class="branding">
-      <a class="ve-brand" routerLink="/" aria-label="VulnExplore home">
+      <a class="ve-brand" routerLink="/" [attr.aria-label]="'VulnExplore home' | t">
         <svg class="ve-brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
           <rect x="64" y="64" width="384" height="384" rx="60" fill="#f2b705" />
           <path d="M170 190 L256 346 L342 190" stroke="#3e2723" stroke-width="56" fill="none" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span class="ve-brand-text">VulnExplore</span>
+        <span class="ve-brand-text">{{ 'VulnExplore' | t }}</span>
       </a>
     </div>
-    <nav class="ve-nav" aria-label="Main">
-      <a routerLink="/exploited" routerLinkActive="active" ariaCurrentWhenActive="page">Exploited</a>
-      <a routerLink="/recent" routerLinkActive="active" ariaCurrentWhenActive="page">Recent</a>
-      <a routerLink="/my-stack" routerLinkActive="active" ariaCurrentWhenActive="page">My stack</a>
-      <a routerLink="/trends" routerLinkActive="active" ariaCurrentWhenActive="page">Trends</a>
-      <a class="ve-nav-extra" routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
+    <nav class="ve-nav" [attr.aria-label]="'Main' | t">
+      <a routerLink="/exploited" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Exploited' | t }}</a>
+      <a routerLink="/recent" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Recent' | t }}</a>
+      <a routerLink="/my-stack" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'My stack' | t }}</a>
+      <a routerLink="/trends" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'Trends' | t }}</a>
+      <a class="ve-nav-extra" routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'About' | t }}</a>
     </nav>
-    <form class="ve-search" role="search" aria-label="Site search" (submit)="$event.preventDefault(); search.go(q.value); q.blur()">
-      <label for="ve-global-search" class="ve-sr-only">Search a CVE id, vendor, product or CWE</label>
-      <input #q id="ve-global-search" class="ve-search-input" type="search" autocomplete="off" placeholder="Search CVE, vendor, CWE ( / )" maxlength="200" />
+    <form class="ve-search" role="search" [attr.aria-label]="'Site search' | t" (submit)="$event.preventDefault(); search.go(q.value); q.blur()">
+      <label for="ve-global-search" class="ve-sr-only">{{ 'Search a CVE id, vendor, product or CWE' | t }}</label>
+      <input #q id="ve-global-search" class="ve-search-input" type="search" autocomplete="off" [placeholder]="'Search CVE, vendor, CWE ( / )' | t" maxlength="200" />
     </form>
     <div class="header-actions">
-      <button type="button" class="ve-calc-btn" (click)="calc.open()">CVSS calculator</button>
-      <a class="ve-calc-btn ve-settings-link" routerLink="/settings">Settings</a>
-      <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: ' + theme.mode() + '. Activate to change.'">
-        <span class="ve-theme-prefix">Theme: </span>{{ theme.mode() }}
+      <button type="button" class="ve-calc-btn" (click)="calc.open()">{{ 'CVSS calculator' | t }}</button>
+      <a class="ve-calc-btn ve-settings-link" routerLink="/settings">{{ 'Settings' | t }}</a>
+      <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: {0}. Activate to change.' | t: [(theme.mode() | t)]">
+        <span class="ve-theme-prefix">{{ 'Theme:' | t }} </span>{{ theme.mode() }}
       </button>
     </div>
   </header>
@@ -32,38 +32,36 @@
     <main class="content-area">
       @if (!online()) {
         <div class="alert alert-info ve-banner" role="status">
-          <div class="alert-items"><div class="alert-item static"><span class="alert-text">You are offline. Showing the data saved on this device; it may be out of date.</span></div></div>
+          <div class="alert-items"><div class="alert-item static"><span class="alert-text">{{ 'You are offline. Showing the data saved on this device; it may be out of date.' | t }}</span></div></div>
         </div>
       }
       @if (update.ready()) {
         <div class="alert alert-info ve-banner" role="status">
           <div class="alert-items"><div class="alert-item static">
-            <span class="alert-text">A new version of VulnExplore is ready.</span>
-            <button type="button" class="btn btn-sm btn-primary" (click)="update.reload()">Reload to update</button>
+            <span class="alert-text">{{ 'A new version of VulnExplore is ready.' | t }}</span>
+            <button type="button" class="btn btn-sm btn-primary" (click)="update.reload()">{{ 'Reload to update' | t }}</button>
           </div></div>
         </div>
       }
       @if (stale()) {
         <div class="alert alert-warning ve-banner" role="status">
           <div class="alert-items"><div class="alert-item static">
-            <span class="alert-text">This data was generated {{ age() }}. The daily update may have failed, so recent entries could be missing.</span>
+            <span class="alert-text">{{ 'This data was generated {0}. The daily update may have failed, so recent entries could be missing.' | t: [(age())] }}</span>
           </div></div>
         </div>
       }
       <router-outlet />
       <footer class="ve-footer">
         <p>
-          Data: CISA Known Exploited Vulnerabilities catalog (CC0).
-          EPSS scores by the FIRST EPSS SIG, generated by Empirical Security
-          (<a href="https://www.first.org/epss/" target="_blank" rel="noopener noreferrer">first.org/epss</a>).
+          {{ 'Data: CISA Known Exploited Vulnerabilities catalog (CC0). EPSS scores by the FIRST EPSS SIG, generated by Empirical Security (' | t }}<a href="https://www.first.org/epss/" target="_blank" rel="noopener noreferrer">{{ 'first.org/epss' | t }}</a>).
           @if (data.manifest()?.sources?.nvd; as n) {
             {{ n.notice }}
           }
           @if (data.manifest(); as m) {
-            Data generated {{ age() }}. KEV catalog {{ m.sources.kev.catalog_version }}; EPSS model {{ m.sources.epss.model_version }}, scored {{ m.sources.epss.score_date }}.
+            {{ 'Data generated {0}. KEV catalog {1}; EPSS model {2}, scored {3}.' | t: [(age()), (m.sources.kev.catalog_version), (m.sources.epss.model_version), (m.sources.epss.score_date)] }}
           }
         </p>
-        <p class="ve-footer-links"><a routerLink="/about">About and methodology</a> <a routerLink="/status">Data status</a> <a routerLink="/scoreboard">Estimate scoreboard</a> <a routerLink="/compare">Compare CVEs</a> <a href="https://github.com/kmoussat/VulnExplore" target="_blank" rel="noopener noreferrer">Source code</a>@if (install.canInstall()) { <button type="button" class="btn btn-sm btn-link" (click)="install.prompt()">Install the app</button> }</p>
+        <p class="ve-footer-links"><a routerLink="/about">{{ 'About and methodology' | t }}</a> <a routerLink="/status">{{ 'Data status' | t }}</a> <a routerLink="/scoreboard">{{ 'Estimate scoreboard' | t }}</a> <a routerLink="/compare">{{ 'Compare CVEs' | t }}</a> <a href="https://github.com/kmoussat/VulnExplore" target="_blank" rel="noopener noreferrer">{{ 'Source code' | t }}</a>@if (install.canInstall()) { <button type="button" class="btn btn-sm btn-link" (click)="install.prompt()">{{ 'Install the app' | t }}</button> }</p>
       </footer>
     </main>
   </div>

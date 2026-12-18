@@ -1,8 +1,6 @@
-<h1>Recent CVEs</h1>
+<h1>{{ 'Recent CVEs' | t }}</h1>
 <p class="ve-lede">
-  Vulnerabilities published in the last seven days, including those that have no severity score yet. Each row shows who
-  scored it: NVD, only the CNA that reported it, or nobody so far. Where a CVE has no score at all, a statistical model
-  may add an estimate, always labelled as such and never mixed into the official columns.
+  {{ 'Vulnerabilities published in the last seven days, including those that have no severity score yet. Each row shows who scored it: NVD, only the CNA that reported it, or nobody so far. Where a CVE has no score at all, a statistical model may add an estimate, always labelled as such and never mixed into the official columns.' | t }}
 </p>
 
 @switch (fresh.state().status) {
@@ -10,40 +8,40 @@
     <div class="alert alert-danger" role="alert">
       <div class="alert-items">
         <div class="alert-item static">
-          <span class="alert-text">Could not load the recent CVEs: {{ errorMessage() }}.</span>
+          <span class="alert-text">{{ 'Could not load the recent CVEs: {0}.' | t: [(errorMessage())] }}</span>
         </div>
       </div>
     </div>
   }
   @case ('unavailable') {
-    <p>This data set does not include recent CVEs. Build it with <code>--fresh-days 7</code> (see docs/LOCAL_DEVELOPMENT.md).</p>
+    <p>{{ 'This data set does not include recent CVEs. Build it with' | t }} <code>--fresh-days 7</code> {{ '(see docs/LOCAL_DEVELOPMENT.md).' | t }}</p>
   }
   @case ('ready') {
-    <section class="ve-stats" aria-label="Summary">
-      <div class="ve-stat"><span class="ve-stat-n">{{ fresh.rows().length }}</span><span class="ve-stat-l">CVEs loaded ({{ fromDay() }} to {{ toDay() }})</span></div>
-      <div class="ve-stat"><span class="ve-stat-n">{{ counts().none }}</span><span class="ve-stat-l">not scored yet</span></div>
-      <div class="ve-stat"><span class="ve-stat-n">{{ counts().cna }}</span><span class="ve-stat-l">scored by the CNA only</span></div>
-      <div class="ve-stat"><span class="ve-stat-n">{{ counts().nvd }}</span><span class="ve-stat-l">scored by NVD</span></div>
+    <section class="ve-stats" [attr.aria-label]="'Summary' | t">
+      <div class="ve-stat"><span class="ve-stat-n">{{ fresh.rows().length }}</span><span class="ve-stat-l">{{ 'CVEs loaded ({0} to {1})' | t: [(fromDay()), (toDay())] }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ counts().none }}</span><span class="ve-stat-l">{{ 'not scored yet' | t }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ counts().cna }}</span><span class="ve-stat-l">{{ 'scored by the CNA only' | t }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ counts().nvd }}</span><span class="ve-stat-l">{{ 'scored by NVD' | t }}</span></div>
       @if (fresh.estimateInfo(); as info) {
-        <div class="ve-stat ve-stat-est"><span class="ve-stat-n">{{ estimated() }}</span><span class="ve-stat-l">with a model estimate</span></div>
+        <div class="ve-stat ve-stat-est"><span class="ve-stat-n">{{ estimated() }}</span><span class="ve-stat-l">{{ 'with a model estimate' | t }}</span></div>
       }
     </section>
 
     <div class="ve-controls">
       <div class="clr-control-container">
-        <label for="ve-search" class="clr-control-label">Search</label>
+        <label for="ve-search" class="clr-control-label">{{ 'Search' | t }}</label>
         <div class="clr-input-wrapper">
-          <input id="ve-search" type="search" class="clr-input" placeholder="CVE, text in the description, CWE or product" [value]="query()" (input)="setQuery($event)" />
+          <input id="ve-search" type="search" class="clr-input" [placeholder]="'CVE, text in the description, CWE or product' | t" [value]="query()" (input)="setQuery($event)" />
         </div>
       </div>
       <div class="clr-control-container">
-        <label for="ve-state" class="clr-control-label">Scoring status</label>
+        <label for="ve-state" class="clr-control-label">{{ 'Scoring status' | t }}</label>
         <div class="clr-select-wrapper">
           <select id="ve-state" class="clr-select" [value]="state()" (change)="setState($event)">
-            <option value="all">All</option>
-            <option value="none">Not scored yet</option>
-            <option value="cna">Scored by the CNA only</option>
-            <option value="nvd">Scored by NVD</option>
+            <option value="all">{{ 'All' | t }}</option>
+            <option value="none">{{ 'Not scored yet' | t }}</option>
+            <option value="cna">{{ 'Scored by the CNA only' | t }}</option>
+            <option value="nvd">{{ 'Scored by NVD' | t }}</option>
           </select>
         </div>
       </div>
@@ -51,26 +49,26 @@
     @if (fresh.moreDays() > 0) {
       <p class="ve-actions">
         <button type="button" class="btn btn-sm btn-outline" [disabled]="fresh.loadingMore()" (click)="fresh.loadAll()">
-          Load the other {{ fresh.moreDays() }} days (about 1 MB)
+          {{ 'Load the other {0} days (about 1 MB)' | t: [(fresh.moreDays())] }}
         </button>
-        <span class="ve-muted" role="status">{{ fresh.loadingMore() ? 'Loading...' : '' }}</span>
+        <span class="ve-muted" role="status">{{ fresh.loadingMore() ? ('Loading...' | t) : '' }}</span>
       </p>
     }
 
     <clr-datagrid>
-      <clr-dg-placeholder>No CVEs match these filters.</clr-dg-placeholder>
-      <clr-dg-column [clrDgSortBy]="'cve'">CVE</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'day'" [clrDgSortOrder]="SortDesc">Published</clr-dg-column>
-      <clr-dg-column>Description</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'v3Sort'">CVSS 3</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'v4Sort'">CVSS 4</clr-dg-column>
-      <clr-dg-column [clrDgSortBy]="'state'">Scoring status</clr-dg-column>
-      @if (fresh.estimateInfo()) { <clr-dg-column>Estimate (model, not official)</clr-dg-column> }
+      <clr-dg-placeholder>{{ 'No CVEs match these filters.' | t }}</clr-dg-placeholder>
+      <clr-dg-column [clrDgSortBy]="'cve'">{{ 'CVE' | t }}</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'day'" [clrDgSortOrder]="SortDesc">{{ 'Published' | t }}</clr-dg-column>
+      <clr-dg-column>{{ 'Description' | t }}</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'v3Sort'">{{ 'CVSS 3' | t }}</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'v4Sort'">{{ 'CVSS 4' | t }}</clr-dg-column>
+      <clr-dg-column [clrDgSortBy]="'state'">{{ 'Scoring status' | t }}</clr-dg-column>
+      @if (fresh.estimateInfo()) { <clr-dg-column>{{ 'Estimate (model, not official)' | t }}</clr-dg-column> }
 
       <clr-dg-row *clrDgItems="let r of filtered()">
         <clr-dg-cell>
           <a class="ve-cve" [routerLink]="['/recent', r.cve]">{{ r.cve }}</a>
-          @if (kevIds().has(r.cve)) { <span class="label label-danger ve-kev">Known exploited</span> }
+          @if (kevIds().has(r.cve)) { <span class="label label-danger ve-kev">{{ 'Known exploited' | t }}</span> }
         </clr-dg-cell>
         <clr-dg-cell><span class="ve-nowrap">{{ r.day }}</span></clr-dg-cell>
         <clr-dg-cell><span class="ve-desc">{{ r.rec.desc }}</span></clr-dg-cell>
@@ -78,41 +76,39 @@
           @if (r.v3; as c) {
             <span class="ve-cvss">{{ c.score.toFixed(1) }}</span>
             <span class="label" [class.label-danger]="c.sev === 'critical' || c.sev === 'high'" [class.label-warning]="c.sev === 'medium'">{{ sevLabel(c.sev) }}</span>
-          } @else { <span class="ve-muted">None</span> }
+          } @else { <span class="ve-muted">{{ 'None' | t }}</span> }
         </clr-dg-cell>
         <clr-dg-cell>
           @if (r.v4; as c) {
             <span class="ve-cvss">{{ c.score.toFixed(1) }}</span>
             <span class="label" [class.label-danger]="c.sev === 'critical' || c.sev === 'high'" [class.label-warning]="c.sev === 'medium'">{{ sevLabel(c.sev) }}</span>
-          } @else { <span class="ve-muted">None</span> }
+          } @else { <span class="ve-muted">{{ 'None' | t }}</span> }
         </clr-dg-cell>
         <clr-dg-cell><span [class.ve-unscored]="r.state === 'none'">{{ stateLabel(r.state) }}</span></clr-dg-cell>
         @if (fresh.estimateInfo()) {
           <clr-dg-cell>
             @if (r.est; as e) {
-              <a class="ve-est" [routerLink]="['/recent', r.cve]" [attr.aria-label]="'Estimated ' + bandLabel(e.band) + ', ' + pct(e.conf) + ' sure. Not an official score.'">Estimated {{ bandLabel(e.band) }}, {{ pct(e.conf) }} sure</a>
-            } @else { <span class="ve-muted">{{ r.state === 'none' ? 'No estimate' : 'Official score exists' }}</span> }
+              <a class="ve-est" [routerLink]="['/recent', r.cve]" [attr.aria-label]="'Estimated {0}, {1} sure. Not an official score.' | t: [(bandLabel(e.band)), (pct(e.conf))]">{{ 'Estimated {0}, {1} sure' | t: [(bandLabel(e.band)), (pct(e.conf))] }}</a>
+            } @else { <span class="ve-muted">{{ r.state === 'none' ? ('No estimate' | t) : ('Official score exists' | t) }}</span> }
           </clr-dg-cell>
         }
       </clr-dg-row>
 
       <clr-dg-footer>
         <clr-dg-pagination #pagination [clrDgPageSize]="25">
-          <clr-dg-page-size [clrPageSizeOptions]="[10, 25, 50, 100]">Rows per page</clr-dg-page-size>
-          {{ pagination.firstItem + 1 }} - {{ pagination.lastItem + 1 }} of {{ pagination.totalItems }}
+          <clr-dg-page-size [clrPageSizeOptions]="[10, 25, 50, 100]">{{ 'Rows per page' | t }}</clr-dg-page-size>
+          {{ '{0} - {1} of {2}' | t: [(pagination.firstItem + 1), (pagination.lastItem + 1), (pagination.totalItems)] }}
         </clr-dg-pagination>
       </clr-dg-footer>
     </clr-datagrid>
     @if (fresh.estimateInfo(); as info) {
-      <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time (within one band {{ pct(ev.within_one_band) }}) and covered {{ pct(ev.coverage) }} of unscored CVEs. } @if (info.track_record; as tr) { Track record: {{ tr.graded }} earlier estimates have since received an official score, and {{ pct(tr.band_correct) }} had the right band ({{ pct(tr.within_one) }} within one band). } Model {{ info.model.version }}. <a routerLink="/about" fragment="estimates">How the estimates work</a></p>
+      <p class="ve-muted ve-attrib">{{ info.notice }} @if (info.model.evaluation; as ev) { {{ 'In held-out tests, estimates shown at this confidence had the right severity band {0} of the time (within one band {1}) and covered {2} of unscored CVEs.' | t: [(pct(ev.band_accuracy)), (pct(ev.within_one_band)), (pct(ev.coverage))] }} } @if (info.track_record; as tr) { {{ 'Track record: {0} earlier estimates have since received an official score, and {1} had the right band ({2} within one band).' | t: [(tr.graded), (pct(tr.band_correct)), (pct(tr.within_one))] }} } {{ 'Model {0}.' | t: [(info.model.version)] }} <a routerLink="/about" fragment="estimates">{{ 'How the estimates work' | t }}</a></p>
     }
     <p class="ve-muted ve-attrib">
-      Recent CVEs come from NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by
-      the NVD. CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation; CVE Records are used
-      under the <a href="https://www.cve.org/Legal/TermsOfUse" target="_blank" rel="noopener noreferrer">CVE Program Terms of Use</a>.
+      {{ 'Recent CVEs come from NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by the NVD. CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation; CVE Records are used under the' | t }} <a href="https://www.cve.org/Legal/TermsOfUse" target="_blank" rel="noopener noreferrer">{{ 'CVE Program Terms of Use' | t }}</a>.
     </p>
   }
   @default {
-    <p class="ve-muted" role="status">Loading recent CVEs...</p>
+    <p class="ve-muted" role="status">{{ 'Loading recent CVEs...' | t }}</p>
   }
 }

@@ -1,16 +1,18 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { ClrModalModule } from '@clr/angular';
 import { copyText } from '../shared/ticket';
 import { CalculatorService } from './calculator.service';
 import { Severity } from './common';
 import { V3_DEFAULT, V3_GROUPS, V3Metrics, V3Version, formatV3, parseV3, scoreV3, severityV3 } from './v3';
 import { V4_DEFAULT, V4_GROUPS, V4Metrics, formatV4, nomenclatureV4, parseV4, scoreV4, severityV4 } from './v4';
+import { TPipe } from '../i18n/t.pipe';
 
 type Mode = '3' | '4';
 
 @Component({
   selector: 'app-cvss-calculator',
-  imports: [ClrModalModule],
+  imports: [TPipe, ClrModalModule],
   templateUrl: './calculator.html',
   styleUrl: './calculator.scss',
 })
@@ -111,11 +113,11 @@ export class CvssCalculator {
 
   protected async copyVector(): Promise<void> {
     const ok = await copyText(this.vector());
-    this.copied.set(ok ? 'Vector copied.' : 'Could not copy. Select the vector text instead.');
+    this.copied.set(ok ? tr('Vector copied.') : tr('Could not copy. Select the vector text instead.'));
     setTimeout(() => this.copied.set(''), 3000);
   }
 
   protected labelFor(sev: Severity): string {
-    return sev === 'none' ? 'None' : sev.charAt(0).toUpperCase() + sev.slice(1);
+    return tr(sev === 'none' ? 'None' : sev.charAt(0).toUpperCase() + sev.slice(1));
   }
 }

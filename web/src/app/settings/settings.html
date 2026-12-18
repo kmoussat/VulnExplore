@@ -1,10 +1,10 @@
-<h1>Settings</h1>
-<p class="ve-lede">These choices are saved in this browser only. Nothing is sent anywhere.</p>
+<h1>{{ 'Settings' | t }}</h1>
+<p class="ve-lede">{{ 'These choices are saved in this browser only. Nothing is sent anywhere.' | t }}</p>
 
 <section aria-labelledby="ve-set-lang">
-  <h2 id="ve-set-lang">Language</h2>
+  <h2 id="ve-set-lang">{{ 'Language' | t }}</h2>
   <div class="clr-control-container">
-    <label for="ve-locale" class="clr-control-label">Interface language</label>
+    <label for="ve-locale" class="clr-control-label">{{ 'Interface language' | t }}</label>
     <div class="clr-select-wrapper">
       <select id="ve-locale" class="clr-select" [value]="i18n.locale()" (change)="setLocale($event)">
         @for (l of i18n.locales(); track l.code) {
@@ -13,13 +13,13 @@
       </select>
     </div>
   </div>
-  <p class="ve-muted">Languages without a full translation show English for the missing parts. The CVE text itself comes from NVD in English; the CVE pages can translate it on your device.</p>
+  <p class="ve-muted">{{ 'Languages without a full translation show English for the missing parts. The CVE text itself comes from NVD in English; the CVE pages can translate it on your device.' | t }}</p>
 </section>
 
 <section aria-labelledby="ve-set-theme">
-  <h2 id="ve-set-theme">Appearance</h2>
+  <h2 id="ve-set-theme">{{ 'Appearance' | t }}</h2>
   <fieldset class="ve-set-group">
-    <legend>Light or dark</legend>
+    <legend>{{ 'Light or dark' | t }}</legend>
     <div class="ve-set-options">
       @for (m of modes; track m.id) {
         <div class="clr-radio-wrapper">
@@ -31,7 +31,7 @@
   </fieldset>
 
   <fieldset class="ve-set-group">
-    <legend>Colour palette</legend>
+    <legend>{{ 'Colour palette' | t }}</legend>
     <div class="ve-set-options">
       @for (p of palettes; track p.id) {
         <div class="clr-radio-wrapper ve-palette">
@@ -48,7 +48,7 @@
   </fieldset>
 
   <fieldset class="ve-set-group">
-    <legend>Text size</legend>
+    <legend>{{ 'Text size' | t }}</legend>
     <div class="ve-set-options">
       @for (s of sizes; track s) {
         <div class="clr-radio-wrapper">
@@ -60,18 +60,18 @@
   </fieldset>
 
   <fieldset class="ve-set-group">
-    <legend>Table density</legend>
+    <legend>{{ 'Table density' | t }}</legend>
     <div class="ve-set-options">
       <div class="clr-radio-wrapper">
         <input type="radio" class="clr-radio" name="ve-density" id="ve-den-comfortable" [checked]="prefs.density() === 'comfortable'" (change)="setDensity('comfortable')" />
-        <label for="ve-den-comfortable" class="clr-control-label">Comfortable</label>
+        <label for="ve-den-comfortable" class="clr-control-label">{{ 'Comfortable' | t }}</label>
       </div>
       <div class="clr-radio-wrapper">
         <input type="radio" class="clr-radio" name="ve-density" id="ve-den-compact" [checked]="prefs.density() === 'compact'" (change)="setDensity('compact')" />
-        <label for="ve-den-compact" class="clr-control-label">Compact</label>
+        <label for="ve-den-compact" class="clr-control-label">{{ 'Compact' | t }}</label>
       </div>
     </div>
   </fieldset>
 
-  <p><button type="button" class="btn btn-sm btn-outline" (click)="prefs.reset(); theme.set('system')">Reset appearance</button></p>
+  <p><button type="button" class="btn btn-sm btn-outline" (click)="prefs.reset(); theme.set('system')">{{ 'Reset appearance' | t }}</button></p>
 </section>

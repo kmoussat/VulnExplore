@@ -1,0 +1,5 @@
+:host { display: block; }
+.ve-mt { margin: 0.25rem 0 0.75rem; }
+.ve-mt-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-inline-end: 0.75rem; }
+.ve-mt-result { margin-top: 0.5rem; padding: 0.25rem 0.75rem; border: 1px dashed var(--ve-accent); border-radius: 4px; }
+.ve-mt-label, .ve-muted { color: var(--ve-text-muted); font-size: 0.75rem; margin: 0.25rem 0; }

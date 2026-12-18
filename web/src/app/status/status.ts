@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { ageLabel, isStale } from '../shared/dates';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-status',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './status.html',
   styleUrl: '../vendor/vendor.scss',
 })

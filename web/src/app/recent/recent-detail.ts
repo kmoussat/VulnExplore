@@ -1,16 +1,19 @@
 import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { MtBox } from '../translate/mt-box';
 import { CalculatorService } from '../cvss/calculator.service';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
 import { cweLabel } from '../shared/cwe-names';
 import { metricOrder, STATE_LABEL, ScoreState, bandLabel, groupAffected, metricText, pct } from './recent-model';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-recent-detail',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink, MtBox],
   templateUrl: './recent-detail.html',
   styleUrl: './recent-detail.scss',
 })
@@ -22,7 +25,7 @@ export class RecentDetail implements OnInit {
   private readonly title = inject(Title);
   protected readonly sevLabel = sevLabel;
   protected stateLabel(s: ScoreState): string {
-    return STATE_LABEL[s];
+    return tr(STATE_LABEL[s]);
   }
   protected readonly bandLabel = bandLabel;
   protected readonly pct = pct;

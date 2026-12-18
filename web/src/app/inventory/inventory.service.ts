@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { InventoryItem } from './match';
 import { INVENTORY_STORE } from './store';
 
@@ -93,7 +94,7 @@ export class InventoryService {
   /** Returns an error message, or null when the item was added (or was already present). */
   add(vendor: string, product: string, version: string): string | null {
     const p = product.trim();
-    if (!p) return 'Enter a product name.';
+    if (!p) return tr('Enter a product name.');
     if ([vendor.trim(), p, version.trim()].some((s) => s.length > MAX_LEN)) return `Keep each field under ${MAX_LEN} characters.`;
     if (this.items().length >= MAX_ITEMS) return `The list is limited to ${MAX_ITEMS} products.`;
     this.addMany([{ vendor, product: p, version }]);

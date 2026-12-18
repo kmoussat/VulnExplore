@@ -1,14 +1,14 @@
 <clr-modal [clrModalOpen]="svc.isOpen()" (clrModalOpenChange)="$event ? null : svc.close()" [clrModalSize]="'lg'">
-  <h3 class="modal-title">CVSS calculator</h3>
+  <h3 class="modal-title">{{ 'CVSS calculator' | t }}</h3>
   <div class="modal-body">
-    <div class="ve-calc-mode" role="radiogroup" aria-label="CVSS version">
+    <div class="ve-calc-mode" role="radiogroup" [attr.aria-label]="'CVSS version' | t">
       <div class="clr-radio-wrapper">
         <input type="radio" id="ve-calc-v4" name="ve-calc-mode" class="clr-radio" [checked]="mode() === '4'" (change)="setMode('4')" />
-        <label for="ve-calc-v4" class="clr-control-label">CVSS 4.0</label>
+        <label for="ve-calc-v4" class="clr-control-label">{{ 'CVSS 4.0' | t }}</label>
       </div>
       <div class="clr-radio-wrapper">
         <input type="radio" id="ve-calc-v3" name="ve-calc-mode" class="clr-radio" [checked]="mode() === '3'" (change)="setMode('3')" />
-        <label for="ve-calc-v3" class="clr-control-label">CVSS 3.1 / 3.0</label>
+        <label for="ve-calc-v3" class="clr-control-label">{{ 'CVSS 3.1 / 3.0' | t }}</label>
       </div>
     </div>
 
@@ -19,31 +19,31 @@
     </div>
 
     <div class="clr-control-container ve-calc-vector">
-      <label for="ve-calc-vector" class="clr-control-label">Vector (paste one to load it)</label>
+      <label for="ve-calc-vector" class="clr-control-label">{{ 'Vector (paste one to load it)' | t }}</label>
       <div class="clr-input-wrapper">
         <input id="ve-calc-vector" class="clr-input" autocomplete="off" spellcheck="false" [value]="vectorText()" (input)="onVectorInput($event)" [attr.aria-invalid]="error() ? 'true' : null" aria-describedby="ve-calc-error" />
       </div>
       <p id="ve-calc-error" class="ve-calc-error" role="alert">{{ error() }}</p>
     </div>
     <p class="ve-calc-actions">
-      <button type="button" class="btn btn-sm btn-outline" (click)="copyVector()">Copy vector</button>
-      <button type="button" class="btn btn-sm btn-link" (click)="reset()">Reset</button>
+      <button type="button" class="btn btn-sm btn-outline" (click)="copyVector()">{{ 'Copy vector' | t }}</button>
+      <button type="button" class="btn btn-sm btn-link" (click)="reset()">{{ 'Reset' | t }}</button>
       <span class="ve-muted" role="status">{{ copied() }}</span>
     </p>
 
     @if (mode() === '3') {
       @for (g of v3Groups; track g.id) {
         <section class="ve-calc-group">
-          <h4>{{ g.title }}</h4>
+          <h4>{{ g.title | t }}</h4>
           @for (d of g.metrics; track d.key) {
             <fieldset class="ve-calc-metric">
-              <legend>{{ d.name }}</legend>
-              <p class="ve-muted ve-calc-help" [id]="'ve-help-' + d.key">{{ d.help }}</p>
+              <legend>{{ d.name | t }}</legend>
+              <p class="ve-muted ve-calc-help" [id]="'ve-help-' + d.key">{{ d.help | t }}</p>
               <div class="ve-calc-options">
                 @for (o of d.options; track o.value) {
                   <div class="clr-radio-wrapper">
                     <input type="radio" class="clr-radio" [id]="'ve-m-' + d.key + o.value" [name]="'ve-m-' + d.key" [checked]="value(d.key) === o.value" (change)="choose(d.key, o.value)" [attr.aria-describedby]="'ve-help-' + d.key" />
-                    <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label }}</label>
+                    <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label | t }}</label>
                   </div>
                 }
               </div>
@@ -51,21 +51,21 @@
           }
         </section>
       }
-      <p class="ve-muted ve-calc-note">Base score only. Temporal and environmental metrics of CVSS 3 are not included.</p>
+      <p class="ve-muted ve-calc-note">{{ 'Base score only. Temporal and environmental metrics of CVSS 3 are not included.' | t }}</p>
     } @else {
       @for (g of v4Groups; track g.id) {
         @if (g.id === 'base' || g.id === 'threat') {
           <section class="ve-calc-group">
-            <h4>{{ g.title }}</h4>
+            <h4>{{ g.title | t }}</h4>
             @for (d of g.metrics; track d.key) {
               <fieldset class="ve-calc-metric">
-                <legend>{{ d.name }}</legend>
-                <p class="ve-muted ve-calc-help" [id]="'ve-help-' + d.key">{{ d.help }}</p>
+                <legend>{{ d.name | t }}</legend>
+                <p class="ve-muted ve-calc-help" [id]="'ve-help-' + d.key">{{ d.help | t }}</p>
                 <div class="ve-calc-options">
                   @for (o of d.options; track o.value) {
                     <div class="clr-radio-wrapper">
                       <input type="radio" class="clr-radio" [id]="'ve-m-' + d.key + o.value" [name]="'ve-m-' + d.key" [checked]="value(d.key) === o.value" (change)="choose(d.key, o.value)" [attr.aria-describedby]="'ve-help-' + d.key" />
-                      <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label }}</label>
+                      <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label | t }}</label>
                     </div>
                   }
                 </div>
@@ -74,15 +74,15 @@
           </section>
         } @else {
           <details class="ve-calc-more">
-            <summary>{{ g.title }}</summary>
+            <summary>{{ g.title | t }}</summary>
             @for (d of g.metrics; track d.key) {
               <fieldset class="ve-calc-metric">
-                <legend>{{ d.name }}</legend>
+                <legend>{{ d.name | t }}</legend>
                 <div class="ve-calc-options">
                   @for (o of d.options; track o.value) {
                     <div class="clr-radio-wrapper">
                       <input type="radio" class="clr-radio" [id]="'ve-m-' + d.key + o.value" [name]="'ve-m-' + d.key" [checked]="value(d.key) === o.value" (change)="choose(d.key, o.value)" />
-                      <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label }}</label>
+                      <label [for]="'ve-m-' + d.key + o.value" class="clr-control-label">{{ o.label | t }}</label>
                     </div>
                   }
                 </div>
@@ -93,11 +93,10 @@
       }
     }
     <p class="ve-muted ve-calc-note">
-      Scoring follows the FIRST specification (CVSS is owned by FIRST.Org, Inc.). The calculator reproduces the score NVD
-      published for every CVSS 3.0, 3.1 and 4.0 vector in its data of 2026-12-17.
+      {{ 'Scoring follows the FIRST specification (CVSS is owned by FIRST.Org, Inc.). The calculator reproduces the score NVD published for every CVSS 3.0, 3.1 and 4.0 vector in its data of 2026-12-17.' | t }}
     </p>
   </div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-primary" (click)="svc.close()">Close</button>
+    <button type="button" class="btn btn-primary" (click)="svc.close()">{{ 'Close' | t }}</button>
   </div>
 </clr-modal>

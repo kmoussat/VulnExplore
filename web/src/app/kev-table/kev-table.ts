@@ -7,13 +7,14 @@ import { downloadText, toCsv } from '../shared/csv';
 import { dueInfo, today } from '../shared/dates';
 import { fmtScore, sevLabel } from '../shared/format';
 import { SeenService } from '../shared/seen.service';
+import { TPipe } from '../i18n/t.pipe';
 
 /** Federal deadlines within this many days count as "upcoming" for the filter. */
 export const DUE_SOON_DAYS = 30;
 
 @Component({
   selector: 'app-kev-table',
-  imports: [ClrDatagridModule, RouterLink],
+  imports: [TPipe, ClrDatagridModule, RouterLink],
   templateUrl: './kev-table.html',
   styleUrl: './kev-table.scss',
 })

@@ -1,14 +1,16 @@
 import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { fmtScore, sevLabel } from '../shared/format';
 import { cweLabel, CWE_NAMES } from '../shared/cwe-names';
 import { summarize } from '../shared/stats';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-cwe',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './cwe.html',
   styleUrl: '../vendor/vendor.scss',
 })
@@ -21,7 +23,7 @@ export class Cwe implements OnInit {
   protected readonly shown = signal(100);
 
   protected readonly valid = computed(() => /^CWE-\d{1,5}$/.test(this.id()));
-  protected readonly label = computed(() => (this.valid() ? cweLabel(this.id()) : 'Not found'));
+  protected readonly label = computed(() => (this.valid() ? cweLabel(this.id()) : tr('Not found')));
   protected readonly known = computed(() => this.valid() && this.id() in CWE_NAMES);
   protected readonly rows = computed(() =>
     this.valid() ? this.data.rows().filter((r) => r.allCwes.includes(this.id())).sort((a, b) => b.added.localeCompare(a.added) || b.cve.localeCompare(a.cve)) : [],

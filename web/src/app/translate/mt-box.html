@@ -1,0 +1,42 @@
+<p [class]="textClass()">{{ text() }}</p>
+@if (text().length > 20) {
+  <div class="ve-mt">
+    @if (i18n.locale() === 'en') {
+      <label class="ve-mt-pick">
+        <span>{{ 'Translate this text into' | t }}</span>
+        <select class="clr-select" (change)="pick($event)">
+          <option value="">{{ '(choose a language)' | t }}</option>
+          @for (o of options(); track o.code) { <option [value]="o.code" [selected]="chosen() === o.code">{{ o.name }}</option> }
+        </select>
+      </label>
+    }
+    @if (target()) {
+      @if (phase() === 'idle' || phase() === 'checking') {
+        <button type="button" class="btn btn-sm btn-outline" [disabled]="phase() === 'checking'" (click)="run()">{{ 'Translate on this device' | t }}</button>
+      }
+      @if (phase() === 'working') {
+        <span class="ve-muted" role="status">
+          @if (mt.progress() !== null) { {{ 'Downloading the translation model: {0}%' | t: [(mt.progress())] }} } @else { {{ 'Translating...' | t }} }
+        </span>
+      }
+      @if (phase() === 'done') {
+        <div class="ve-mt-result" lang="{{ target() }}">
+          <p class="ve-mt-label">{{ 'Machine translation, made on your device. It may contain errors; the original is above.' | t }}</p>
+          <p [class]="textClass()">{{ result() }}</p>
+        </div>
+      }
+      @if (phase() === 'error') {
+        @if (note() === 'failed') { <p class="ve-muted" role="alert">{{ 'The translation did not work. You can try again.' | t }}</p> }
+        <p class="ve-muted">
+          @if (note() === 'unsupported') { {{ 'This browser cannot translate on the device.' | t }} } @else if (note() === 'unavailable') { {{ 'This language pair is not available on this device.' | t }} }
+          {{ 'You can translate the text with a web service instead (the text is sent to it when you open the link):' | t }}
+          @if (links(); as l) {
+            <a [href]="l.google" target="_blank" rel="noopener noreferrer">{{ 'Google Translate' | t }}</a>,
+            <a [href]="l.deepl" target="_blank" rel="noopener noreferrer">{{ 'DeepL' | t }}</a>
+          }
+        </p>
+        @if (note() === 'failed') { <button type="button" class="btn btn-sm btn-outline" (click)="run()">{{ 'Try again' | t }}</button> }
+      }
+    }
+  </div>
+}

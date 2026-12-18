@@ -1,14 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { ClrDatagridModule, ClrDatagridSortOrder } from '@clr/angular';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { sevLabel } from '../shared/format';
 import { STATE_LABEL, ScoreState, StateFilter, bandLabel, countStates, filterRecent, isStateFilter, pct } from './recent-model';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-recent',
-  imports: [ClrDatagridModule, RouterLink],
+  imports: [TPipe, ClrDatagridModule, RouterLink],
   templateUrl: './recent.html',
   styleUrl: './recent.scss',
 })
@@ -19,7 +21,7 @@ export class Recent implements OnInit {
   protected readonly SortDesc = ClrDatagridSortOrder.DESC;
   protected readonly sevLabel = sevLabel;
   protected stateLabel(s: ScoreState): string {
-    return STATE_LABEL[s];
+    return tr(STATE_LABEL[s]);
   }
   protected readonly bandLabel = bandLabel;
   protected readonly pct = pct;

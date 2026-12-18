@@ -1,40 +1,40 @@
-<h1>Compare two CVEs</h1>
-<p class="ve-lede">Enter two CVE ids to see their severity, exploitation signals and weaknesses side by side. Works for known exploited CVEs and for the recent ones loaded here.</p>
+<h1>{{ 'Compare two CVEs' | t }}</h1>
+<p class="ve-lede">{{ 'Enter two CVE ids to see their severity, exploitation signals and weaknesses side by side. Works for known exploited CVEs and for the recent ones loaded here.' | t }}</p>
 
 <form class="ve-cmp-form" (submit)="$event.preventDefault(); submit(ia.value, ib.value)">
-  <div class="clr-control-container"><label for="ve-cmp-a" class="clr-control-label">First CVE</label>
-    <div class="clr-input-wrapper"><input #ia id="ve-cmp-a" class="clr-input" autocomplete="off" placeholder="CVE-2018-13379" [value]="a()" maxlength="30" /></div></div>
-  <div class="clr-control-container"><label for="ve-cmp-b" class="clr-control-label">Second CVE</label>
-    <div class="clr-input-wrapper"><input #ib id="ve-cmp-b" class="clr-input" autocomplete="off" placeholder="CVE-2019-11510" [value]="b()" maxlength="30" /></div></div>
-  <button type="submit" class="btn btn-primary">Compare</button>
+  <div class="clr-control-container"><label for="ve-cmp-a" class="clr-control-label">{{ 'First CVE' | t }}</label>
+    <div class="clr-input-wrapper"><input #ia id="ve-cmp-a" class="clr-input" autocomplete="off" [placeholder]="'CVE-2018-13379' | t" [value]="a()" maxlength="30" /></div></div>
+  <div class="clr-control-container"><label for="ve-cmp-b" class="clr-control-label">{{ 'Second CVE' | t }}</label>
+    <div class="clr-input-wrapper"><input #ib id="ve-cmp-b" class="clr-input" autocomplete="off" [placeholder]="'CVE-2019-11510' | t" [value]="b()" maxlength="30" /></div></div>
+  <button type="submit" class="btn btn-primary">{{ 'Compare' | t }}</button>
 </form>
 
 @if (data.state().status === 'ready') {
   @if ((a() && !left()) || (b() && !right())) {
-    <p role="alert" class="ve-err">One of the ids is not a CVE id. CVE ids look like CVE-2024-3094.</p>
+    <p role="alert" class="ve-err">{{ 'One of the ids is not a CVE id. CVE ids look like CVE-2024-3094.' | t }}</p>
   }
   @if (left(); as l) {
     @if (right(); as r) {
-      <div class="ve-scroll" role="region" tabindex="0" aria-label="Comparison table">
+      <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Comparison table' | t">
         <table class="table table-compact ve-cmp">
-          <caption class="ve-sr-only">Comparison of {{ l.id }} and {{ r.id }}</caption>
+          <caption class="ve-sr-only">{{ 'Comparison of {0} and {1}' | t: [(l.id), (r.id)] }}</caption>
           <thead>
             <tr>
-              <th scope="col">Field</th>
+              <th scope="col">{{ 'Field' | t }}</th>
               <th scope="col">@if (l.link.length) { <a [routerLink]="l.link">{{ l.id }}</a> } @else { {{ l.id }} }</th>
               <th scope="col">@if (r.link.length) { <a [routerLink]="r.link">{{ r.id }}</a> } @else { {{ r.id }} }</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Title</th><td>{{ l.title }}</td><td>{{ r.title }}</td></tr>
+            <tr><th scope="row">{{ 'Title' | t }}</th><td>{{ l.title }}</td><td>{{ r.title }}</td></tr>
             @for (x of rows(); track x.label) {
               <tr [class.ve-diff]="!x.same"><th scope="row">{{ x.label }}</th><td>{{ x.l }}</td><td>{{ x.r }}</td></tr>
             }
-            <tr><th scope="row">Description</th><td class="ve-desc">{{ l.description }}</td><td class="ve-desc">{{ r.description }}</td></tr>
+            <tr><th scope="row">{{ 'Description' | t }}</th><td class="ve-desc">{{ l.description }}</td><td class="ve-desc">{{ r.description }}</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="ve-muted">Rows where the two differ are marked with a bar on the left.</p>
+      <p class="ve-muted">{{ 'Rows where the two differ are marked with a bar on the left.' | t }}</p>
     }
   }
 }

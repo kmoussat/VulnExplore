@@ -1,40 +1,40 @@
-<nav class="ve-crumbs" aria-label="Breadcrumb">
-  <a routerLink="/recent">Recent CVEs</a>
+<nav class="ve-crumbs" [attr.aria-label]="'Breadcrumb' | t">
+  <a routerLink="/recent">{{ 'Recent CVEs' | t }}</a>
   <span aria-hidden="true"> / </span>
-  <span>{{ valid() ? id() : 'Not found' }}</span>
+  <span>{{ valid() ? id() : ('Not found' | t) }}</span>
 </nav>
 
 @switch (fresh.state().status) {
   @case ('error') {
     <div class="alert alert-danger" role="alert">
-      <div class="alert-items"><div class="alert-item static"><span class="alert-text">Could not load the data: {{ errorMessage() }}.</span></div></div>
+      <div class="alert-items"><div class="alert-item static"><span class="alert-text">{{ 'Could not load the data: {0}.' | t: [(errorMessage())] }}</span></div></div>
     </div>
   }
   @case ('unavailable') {
-    <p>This data set does not include recent CVEs.</p>
+    <p>{{ 'This data set does not include recent CVEs.' | t }}</p>
   }
   @case ('ready') {
     @if (!valid()) {
-      <h1>Not found</h1>
-      <p>"{{ id() }}" is not a CVE identifier. CVE ids look like CVE-2024-3094.</p>
-      <p><a routerLink="/recent">Back to recent CVEs</a></p>
+      <h1>{{ 'Not found' | t }}</h1>
+      <p>{{ '"{0}" is not a CVE identifier. CVE ids look like CVE-2024-3094.' | t: [(id())] }}</p>
+      <p><a routerLink="/recent">{{ 'Back to recent CVEs' | t }}</a></p>
     } @else if (row(); as r) {
       <h1>{{ r.cve }}</h1>
       <p class="ve-badges">
         <span class="label" [class.label-danger]="r.state === 'none'">{{ stateLabel(r.state) }}</span>
-        @if (inKev()) { <a class="label label-danger" [routerLink]="['/cve', r.cve]">Known exploited: see the KEV page</a> }
-        @if (r.rec.status) { <span class="label">NVD status: {{ r.rec.status }}</span> }
+        @if (inKev()) { <a class="label label-danger" [routerLink]="['/cve', r.cve]">{{ 'Known exploited: see the KEV page' | t }}</a> }
+        @if (r.rec.status) { <span class="label">{{ 'NVD status: {0}' | t: [(r.rec.status)] }}</span> }
       </p>
 
-      <h2>Description</h2>
-      <p class="ve-text">{{ r.rec.desc }}</p>
-      @if (r.rec.desc.length >= 1500) { <p class="ve-muted">The description is shortened here. See the NVD record for the full text.</p> }
+      <h2>{{ 'Description' | t }}</h2>
+      <app-mt-box [text]="r.rec.desc" />
+      @if (r.rec.desc.length >= 1500) { <p class="ve-muted">{{ 'The description is shortened here. See the NVD record for the full text.' | t }}</p> }
 
-      <h2>CVSS scores</h2>
+      <h2>{{ 'CVSS scores' | t }}</h2>
       @if (r.rec.cvss.length) {
-        <div class="ve-scroll" role="region" tabindex="0" aria-label="CVSS scores table">
+        <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'CVSS scores table' | t">
           <table class="table table-compact">
-            <thead><tr><th>Score</th><th>Severity</th><th>Version</th><th>Reported by</th><th>Vector</th></tr></thead>
+            <thead><tr><th>{{ 'Score' | t }}</th><th>{{ 'Severity' | t }}</th><th>{{ 'Version' | t }}</th><th>{{ 'Reported by' | t }}</th><th>{{ 'Vector' | t }}</th></tr></thead>
             <tbody>
               @for (c of r.rec.cvss; track $index) {
                 <tr>
@@ -42,35 +42,35 @@
                   <td>{{ sevLabel(c.sev) }}</td>
                   <td>{{ c.v }}</td>
                   <td>{{ c.type === 'Primary' ? 'NVD' : c.src }}</td>
-                  <td><code>{{ c.vec ?? 'n/a' }}</code>@if (c.vec) { <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(c.vec)" [attr.aria-label]="'Open in calculator: ' + c.vec">Open in calculator</button> }</td>
+                  <td><code>{{ c.vec ?? ('n/a' | t) }}</code>@if (c.vec) { <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(c.vec)" [attr.aria-label]="'Open in calculator: {0}' | t: [(c.vec)]">{{ 'Open in calculator' | t }}</button> }</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <p class="ve-muted">No CVSS score has been published for this CVE yet.</p>
+        <p class="ve-muted">{{ 'No CVSS score has been published for this CVE yet.' | t }}</p>
       }
 
       @if (r.est; as e) {
         <section class="ve-estimate" aria-labelledby="ve-est-h">
-          <h2 id="ve-est-h">Estimated severity (model, not an official score)</h2>
+          <h2 id="ve-est-h">{{ 'Estimated severity (model, not an official score)' | t }}</h2>
           <p class="ve-est-notice">{{ fresh.estimateInfo()?.notice }}</p>
           <p class="ve-big-est">
             <strong>{{ bandLabel(e.band) }}</strong>
-            <span class="ve-muted">chance this band is right: {{ pct(e.conf) }} (calibrated on recent CVEs)</span>
+            <span class="ve-muted">{{ 'chance this band is right: {0} (calibrated on recent CVEs)' | t: [(pct(e.conf))] }}</span>
           </p>
           <p>
-            Most likely vector: <code>{{ e.vector }}</code>, which scores {{ e.score.toFixed(1) }} under the official formula.
-            <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(e.vector)">Open in calculator</button>
+            {{ 'Most likely vector:' | t }} <code>{{ e.vector }}</code>{{ ', which scores {0} under the official formula.' | t: [(e.score.toFixed(1))] }}
+            <button type="button" class="btn btn-sm btn-link ve-open-calc" (click)="calc.open(e.vector)">{{ 'Open in calculator' | t }}</button>
           </p>
-          <p class="ve-muted">Band probabilities:
+          <p class="ve-muted">{{ 'Band probabilities:' | t }}
             @for (b of bandEntries(e); track b[0]) { <span class="ve-bandp">{{ bandLabel(b[0]) }} {{ pct(b[1]) }}</span> }
           </p>
-          <h3>Why the model thinks so</h3>
-          <div class="ve-scroll" role="region" tabindex="0" aria-label="Estimated metrics table">
+          <h3>{{ 'Why the model thinks so' | t }}</h3>
+          <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Estimated metrics table' | t">
             <table class="table table-compact">
-              <thead><tr><th>Metric</th><th>Estimated value</th><th>Probability</th><th>Terms that pushed the model this way</th></tr></thead>
+              <thead><tr><th>{{ 'Metric' | t }}</th><th>{{ 'Estimated value' | t }}</th><th>{{ 'Probability' | t }}</th><th>{{ 'Terms that pushed the model this way' | t }}</th></tr></thead>
               <tbody>
                 @for (k of metricOrder; track k) {
                   @if (e.metrics[k]; as m) {
@@ -78,38 +78,38 @@
                       <td>{{ metricText(k, m.v).name }}</td>
                       <td>{{ metricText(k, m.v).label }}</td>
                       <td>{{ pct(m.p) }}</td>
-                      <td>@if (m.why.length) { {{ m.why.join(', ') }} } @else { <span class="ve-muted">no single term stands out</span> }</td>
+                      <td>@if (m.why.length) { {{ m.why.join(', ') }} } @else { <span class="ve-muted">{{ 'no single term stands out' | t }}</span> }</td>
                     </tr>
                   }
                 }
               </tbody>
             </table>
           </div>
-          <p class="ve-muted">The listed terms are cues the model learned from past CVEs, not proof of the cause. The eight metrics are estimated separately.</p>
+          <p class="ve-muted">{{ 'The listed terms are cues the model learned from past CVEs, not proof of the cause. The eight metrics are estimated separately.' | t }}</p>
           @if (fresh.estimateInfo()?.model; as mm) {
-            <p class="ve-muted">Model {{ mm.version }}. @if (mm.evaluation; as ev) { In held-out tests, estimates shown at this confidence had the right severity band {{ pct(ev.band_accuracy) }} of the time and were within one band {{ pct(ev.within_one_band) }} of the time. } @if (fresh.estimateInfo()?.track_record; as tr) { Track record so far: of {{ tr.graded }} earlier estimates that have since been scored officially, {{ pct(tr.band_correct) }} had the right band. } An official score replaces this estimate as soon as one is published.</p>
+            <p class="ve-muted">{{ 'Model {0}.' | t: [(mm.version)] }} @if (mm.evaluation; as ev) { {{ 'In held-out tests, estimates shown at this confidence had the right severity band {0} of the time and were within one band {1} of the time.' | t: [(pct(ev.band_accuracy)), (pct(ev.within_one_band))] }} } @if (fresh.estimateInfo()?.track_record; as tr) { {{ 'Track record so far: of {0} earlier estimates that have since been scored officially, {1} had the right band.' | t: [(tr.graded), (pct(tr.band_correct))] }} } {{ 'An official score replaces this estimate as soon as one is published.' | t }}</p>
           }
         </section>
       } @else if (r.state === 'none') {
-        <p class="ve-muted">No estimate: the model was not confident enough for this CVE, so none is shown rather than a poor guess.</p>
+        <p class="ve-muted">{{ 'No estimate: the model was not confident enough for this CVE, so none is shown rather than a poor guess.' | t }}</p>
       }
 
-      <h2>Timeline</h2>
+      <h2>{{ 'Timeline' | t }}</h2>
       <dl class="ve-kv">
-        <dt>Published</dt><dd>{{ r.rec.published.slice(0, 10) }}</dd>
-        <dt>Last modified</dt><dd>{{ r.rec.modified.slice(0, 10) }}</dd>
+        <dt>{{ 'Published' | t }}</dt><dd>{{ r.rec.published.slice(0, 10) }}</dd>
+        <dt>{{ 'Last modified' | t }}</dt><dd>{{ r.rec.modified.slice(0, 10) }}</dd>
       </dl>
 
       @if (r.rec.ssvc; as ss) {
-        <h2>CISA SSVC</h2>
+        <h2>{{ 'CISA SSVC' | t }}</h2>
         <dl class="ve-kv">
-          <dt>Exploitation</dt><dd>{{ ss.exploitation ?? 'n/a' }}</dd>
-          <dt>Automatable</dt><dd>{{ ss.automatable ?? 'n/a' }}</dd>
-          <dt>Technical impact</dt><dd>{{ ss.technical_impact ?? 'n/a' }}</dd>
+          <dt>{{ 'Exploitation' | t }}</dt><dd>{{ ss.exploitation ?? 'n/a' }}</dd>
+          <dt>{{ 'Automatable' | t }}</dt><dd>{{ ss.automatable ?? 'n/a' }}</dd>
+          <dt>{{ 'Technical impact' | t }}</dt><dd>{{ ss.technical_impact ?? 'n/a' }}</dd>
         </dl>
       }
 
-      <h2>Weaknesses</h2>
+      <h2>{{ 'Weaknesses' | t }}</h2>
       @if (r.rec.cwes.length) {
         <ul class="ve-plain">
           @for (w of r.rec.cwes; track w) {
@@ -119,34 +119,34 @@
       } @else {
         @if (r.inf?.cwe; as ic) {
           <div class="ve-inferred">
-            <p class="ve-est-notice">Estimated weakness type (model, not official)</p>
+            <p class="ve-est-notice">{{ 'Estimated weakness type (model, not official)' | t }}</p>
             <ul class="ve-plain">
               @for (t of ic.top; track t.id) {
                 <li><a [href]="cweUrl(t.id)" target="_blank" rel="noopener noreferrer">{{ cweLabel(t.id) }}</a> <span class="ve-muted">{{ pct(t.p) }}</span></li>
               }
             </ul>
-            <p class="ve-muted">Chance that the first one is among the weaknesses NVD or the CNA will list: {{ pct(ic.conf) }} (calibrated on recent CVEs).
-              @if (ic.why?.length) { Terms that pointed to it: {{ ic.why!.join(', ') }}. }
+            <p class="ve-muted">{{ 'Chance that the first one is among the weaknesses NVD or the CNA will list: {0} (calibrated on recent CVEs).' | t: [(pct(ic.conf))] }}
+              @if (ic.why?.length) { {{ 'Terms that pointed to it: {0}.' | t: [(ic.why!.join(', '))] }} }
               {{ inferredNotice() }}</p>
           </div>
         } @else {
-          <p class="ve-muted">No weakness (CWE) listed yet.</p>
+          <p class="ve-muted">{{ 'No weakness (CWE) listed yet.' | t }}</p>
         }
       }
 
-      <h2>Affected products</h2>
+      <h2>{{ 'Affected products' | t }}</h2>
       @if (r.rec.products.length) {
         <ul class="ve-plain">
           @for (p of r.rec.products; track p) { <li>{{ p }}</li> }
         </ul>
-        <p class="ve-muted">Vendor and product names from NVD configurations. See NVD for versions.</p>
+        <p class="ve-muted">{{ 'Vendor and product names from NVD configurations. See NVD for versions.' | t }}</p>
       } @else {
         @if (r.inf?.affected?.length) {
           <div class="ve-inferred">
-            <p class="ve-est-notice">Read from the description (extracted, unverified)</p>
-            <div class="ve-scroll" role="region" tabindex="0" aria-label="Extracted affected products table">
+            <p class="ve-est-notice">{{ 'Read from the description (extracted, unverified)' | t }}</p>
+            <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Extracted affected products table' | t">
               <table class="table table-compact">
-                <thead><tr><th>Vendor</th><th>Product</th><th>Versions</th></tr></thead>
+                <thead><tr><th>{{ 'Vendor' | t }}</th><th>{{ 'Product' | t }}</th><th>{{ 'Versions' | t }}</th></tr></thead>
                 <tbody>
                   @for (g of groupAffected(r.inf!.affected!); track g.vendor + g.product) {
                     <tr><td>{{ g.vendor }}</td><td>{{ g.product }}</td><td>{{ g.versions.join('; ') }}</td></tr>
@@ -157,43 +157,42 @@
             <p class="ve-muted">{{ inferredNotice() }}</p>
           </div>
         } @else {
-          <p class="ve-muted">NVD has not listed affected products yet.</p>
+          <p class="ve-muted">{{ 'NVD has not listed affected products yet.' | t }}</p>
         }
       }
 
-      <h2>References</h2>
+      <h2>{{ 'References' | t }}</h2>
       @if (safeRefs().length) {
         <ul class="ve-refs">
           @for (u of safeRefs(); track u) { <li><a [href]="u" target="_blank" rel="noopener noreferrer">{{ u }}</a></li> }
         </ul>
-        @if (r.rec.refs_total > safeRefs().length) { <p class="ve-muted">Showing {{ safeRefs().length }} of {{ r.rec.refs_total }} references.</p> }
+        @if (r.rec.refs_total > safeRefs().length) { <p class="ve-muted">{{ 'Showing {0} of {1} references.' | t: [(safeRefs().length), (r.rec.refs_total)] }}</p> }
       } @else {
-        <p class="ve-muted">No references.</p>
+        <p class="ve-muted">{{ 'No references.' | t }}</p>
       }
 
-      <h2>Other sources</h2>
+      <h2>{{ 'Other sources' | t }}</h2>
       <ul class="ve-plain">
-        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + r.cve" target="_blank" rel="noopener noreferrer">NVD record</a></li>
-        <li><a [href]="'https://www.cve.org/CVERecord?id=' + r.cve" target="_blank" rel="noopener noreferrer">CVE.org record</a></li>
+        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + r.cve" target="_blank" rel="noopener noreferrer">{{ 'NVD record' | t }}</a></li>
+        <li><a [href]="'https://www.cve.org/CVERecord?id=' + r.cve" target="_blank" rel="noopener noreferrer">{{ 'CVE.org record' | t }}</a></li>
       </ul>
       <p class="ve-muted ve-attrib">
-        Data: NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by the NVD.
-        CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation, used under the CVE Program Terms of Use.
+        {{ 'Data: NVD (public domain). This product uses data from the NVD API but is not endorsed or certified by the NVD. CVE is a trademark of The MITRE Corporation, copyright 1999-2026 The MITRE Corporation, used under the CVE Program Terms of Use.' | t }}
       </p>
     } @else if (pending()) {
       <h1>{{ id() }}</h1>
-      <p class="ve-muted" role="status">Looking through the older days...</p>
+      <p class="ve-muted" role="status">{{ 'Looking through the older days...' | t }}</p>
     } @else {
       <h1>{{ id() }}</h1>
-      <p>This CVE is not in the last seven days of data.</p>
+      <p>{{ 'This CVE is not in the last seven days of data.' | t }}</p>
       <ul class="ve-plain">
-        <li><a [routerLink]="['/cve', id()]">Check the known exploited catalog</a></li>
-        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + id()" target="_blank" rel="noopener noreferrer">Look it up on NVD</a></li>
-        <li><a [href]="'https://www.cve.org/CVERecord?id=' + id()" target="_blank" rel="noopener noreferrer">Look it up on CVE.org</a></li>
+        <li><a [routerLink]="['/cve', id()]">{{ 'Check the known exploited catalog' | t }}</a></li>
+        <li><a [href]="'https://nvd.nist.gov/vuln/detail/' + id()" target="_blank" rel="noopener noreferrer">{{ 'Look it up on NVD' | t }}</a></li>
+        <li><a [href]="'https://www.cve.org/CVERecord?id=' + id()" target="_blank" rel="noopener noreferrer">{{ 'Look it up on CVE.org' | t }}</a></li>
       </ul>
     }
   }
   @default {
-    <p class="ve-muted" role="status">Loading data...</p>
+    <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
   }
 }

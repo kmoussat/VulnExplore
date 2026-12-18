@@ -129,3 +129,11 @@ test('the app shell gets default preview tags and a canonical home URL, escaped'
   assert.match(html, /twitter:card" content="summary_large_image"/);
   assert.throws(() => withShellSocial('<html></html>', 'https://s.example'), /exactly one/);
 });
+
+test('a page with its own preview image points at it and says what it shows', () => {
+  const html = renderPage(TEMPLATE, facts('CVE-2024-0001', kevItem(), [0.5, 0.9], nvd), 'https://s.example', { ogImage: true });
+  assert.match(html, /og:image" content="https:\/\/s\.example\/og\/CVE-2024-0001\.png"/);
+  assert.match(html, /og:image:width" content="800"/);
+  assert.match(html, /og:image:alt" content="CVE-2024-0001: Widget flaw\. Acme Widget"/);
+  assert.ok(!html.includes('/icons/og-image.png'));
+});

@@ -1,10 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { fmtScore, isCveId, sevLabel } from '../shared/format';
 import { dueInfo } from '../shared/dates';
 import { cweLabel } from '../shared/cwe-names';
+import { TPipe } from '../i18n/t.pipe';
 
 interface Side {
   id: string;
@@ -23,11 +25,11 @@ interface Side {
   link: string[];
 }
 
-const NONE = 'None';
+const none = () => tr('None');
 
 @Component({
   selector: 'app-compare',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './compare.html',
   styleUrl: '../vendor/vendor.scss',
 })
@@ -48,19 +50,19 @@ export class Compare implements OnInit {
       const c4 = k.nvd?.cvss.find((c) => c.v === '4.0');
       return {
         id, kind: 'kev', title: k.name, product: `${k.vendor} ${k.product}`, published: k.nvd?.published.slice(0, 10) ?? 'Unknown', added: k.added, due: k.due ? `${k.due} (${dueInfo(k.due).label.toLowerCase()})` : 'Not set',
-        ransomware: k.ransomware, v3: c3 ? `${c3.score.toFixed(1)} ${sevLabel(c3.sev)}` : NONE, v4: c4 ? `${c4.score.toFixed(1)} ${sevLabel(c4.sev)}` : NONE,
+        ransomware: k.ransomware, v3: c3 ? `${c3.score.toFixed(1)} ${sevLabel(c3.sev)}` : none(), v4: c4 ? `${c4.score.toFixed(1)} ${sevLabel(c4.sev)}` : none(),
         epss: fmtScore(k.epss), cwes: k.allCwes, description: k.nvd?.desc || k.desc, link: ['/cve', id],
       };
     }
     const r = this.fresh.find(id);
     if (r) {
       return {
-        id, kind: 'recent', title: 'Recent CVE (not in the exploited catalog)', product: r.rec.products.join(', ') || 'Not listed yet', published: r.day, added: 'Not in the catalog', due: 'Not applicable',
-        ransomware: 'Not applicable', v3: r.v3 ? `${r.v3.score.toFixed(1)} ${sevLabel(r.v3.sev)}` : NONE, v4: r.v4 ? `${r.v4.score.toFixed(1)} ${sevLabel(r.v4.sev)}` : NONE,
-        epss: 'Not loaded', cwes: r.rec.cwes, description: r.rec.desc, link: ['/recent', id],
+        id, kind: 'recent', title: tr('Recent CVE (not in the exploited catalog)'), product: r.rec.products.join(', ') || tr('Not listed yet'), published: r.day, added: tr('Not in the catalog'), due: tr('Not applicable'),
+        ransomware: tr('Not applicable'), v3: r.v3 ? `${r.v3.score.toFixed(1)} ${sevLabel(r.v3.sev)}` : none(), v4: r.v4 ? `${r.v4.score.toFixed(1)} ${sevLabel(r.v4.sev)}` : none(),
+        epss: tr('Not loaded'), cwes: r.rec.cwes, description: r.rec.desc, link: ['/recent', id],
       };
     }
-    return { id, kind: 'missing', title: 'Not found in the loaded data', product: '', published: '', added: '', due: '', ransomware: '', v3: '', v4: '', epss: '', cwes: [], description: '', link: [] };
+    return { id, kind: 'missing', title: tr('Not found in the loaded data'), product: '', published: '', added: '', due: '', ransomware: '', v3: '', v4: '', epss: '', cwes: [], description: '', link: [] };
   }
 
   protected readonly left = computed(() => this.side(this.a()));
@@ -71,9 +73,9 @@ export class Compare implements OnInit {
     if (!l || !r) return [];
     const f = (label: string, get: (s: Side) => string) => ({ label, l: get(l), r: get(r), same: get(l) === get(r) });
     return [
-      f('Product', (s) => s.product), f('Published', (s) => s.published), f('Added to the catalog', (s) => s.added), f('Federal deadline', (s) => s.due),
-      f('Ransomware use', (s) => s.ransomware), f('CVSS 3', (s) => s.v3), f('CVSS 4', (s) => s.v4), f('EPSS (30-day probability)', (s) => s.epss),
-      f('Weakness types', (s) => (s.cwes.length ? s.cwes.map(cweLabel).join('; ') : 'None listed')),
+      f(tr('Product'), (s) => s.product), f(tr('Published'), (s) => s.published), f(tr('Added to the catalog'), (s) => s.added), f(tr('Federal deadline'), (s) => s.due),
+      f(tr('Ransomware use'), (s) => s.ransomware), f(tr('CVSS 3'), (s) => s.v3), f(tr('CVSS 4'), (s) => s.v4), f(tr('EPSS (30-day probability)'), (s) => s.epss),
+      f(tr('Weakness types'), (s) => (s.cwes.length ? s.cwes.map(cweLabel).join('; ') : tr('None listed'))),
     ];
   });
 

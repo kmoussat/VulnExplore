@@ -6,12 +6,13 @@ import { KevRow } from '../data/models';
 import { fmtScore, sevLabel } from '../shared/format';
 import { slug } from '../shared/slug';
 import { summarize } from '../shared/stats';
+import { TPipe } from '../i18n/t.pipe';
 
 const PAGE = 100;
 
 @Component({
   selector: 'app-vendor',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './vendor.html',
   styleUrl: './vendor.scss',
 })

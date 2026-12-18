@@ -1,4 +1,5 @@
 import { MetricGroup, ParseResult, Severity, severityOf } from './common';
+import { tr } from '../i18n/tr';
 
 /** CVSS v3.1 and v3.0 base score (FIRST specification, https://www.first.org/cvss/v3.1/specification-document). */
 export type V3Version = '3.1' | '3.0';
@@ -82,21 +83,21 @@ const ALLOWED: Record<string, string[]> = Object.fromEntries(V3_GROUPS.flatMap((
 /** Parse a CVSS v3.0/v3.1 base vector. Strict: all eight metrics exactly once, known values only (temporal/environmental parts are rejected, not ignored). */
 export function parseV3(vector: string): ParseResult<{ version: V3Version; metrics: V3Metrics }> {
   const text = vector.trim();
-  if (text.length > 200) return { ok: false, error: 'The vector is too long.' };
+  if (text.length > 200) return { ok: false, error: tr('The vector is too long.') };
   const parts = text.split('/');
   const head = /^CVSS:(3\.[01])$/.exec(parts[0] ?? '');
-  if (!head) return { ok: false, error: 'A CVSS 3 vector starts with CVSS:3.1/ or CVSS:3.0/.' };
+  if (!head) return { ok: false, error: tr('A CVSS 3 vector starts with CVSS:3.1/ or CVSS:3.0/.') };
   const found: Record<string, string> = {};
   for (const part of parts.slice(1)) {
     const kv = /^([A-Za-z]+):([A-Za-z]+)$/.exec(part);
-    if (!kv) return { ok: false, error: `"${part.slice(0, 20)}" is not a metric:value pair.` };
+    if (!kv) return { ok: false, error: tr('"{0}" is not a metric:value pair.', [part.slice(0, 20)]) };
     const [, key, value] = kv;
-    if (!(key in ALLOWED)) return { ok: false, error: `Metric "${key}" is not a CVSS 3 base metric. Temporal and environmental metrics are not supported here.` };
-    if (key in found) return { ok: false, error: `Metric "${key}" appears twice.` };
-    if (!ALLOWED[key].includes(value)) return { ok: false, error: `"${value}" is not a valid value for ${key}.` };
+    if (!(key in ALLOWED)) return { ok: false, error: tr('Metric "{0}" is not a CVSS 3 base metric. Temporal and environmental metrics are not supported here.', [key]) };
+    if (key in found) return { ok: false, error: tr('Metric "{0}" appears twice.', [key]) };
+    if (!ALLOWED[key].includes(value)) return { ok: false, error: tr('"{0}" is not a valid value for {1}.', [value, key]) };
     found[key] = value;
   }
   const missing = V3_KEYS.filter((k) => !(k in found));
-  if (missing.length) return { ok: false, error: `Missing base metric${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.` };
+  if (missing.length) return { ok: false, error: missing.length > 1 ? tr('Missing base metrics: {0}.', [missing.join(', ')]) : tr('Missing base metric: {0}.', [missing.join(', ')]) };
   return { ok: true, value: { version: head[1] as V3Version, metrics: found as V3Metrics } };
 }

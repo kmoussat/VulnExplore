@@ -1,4 +1,5 @@
 import { V3_GROUPS } from '../cvss/v3';
+import { tr } from '../i18n/tr';
 import { AffectedItem, Cvss, Estimate, FreshRecord, Inferred } from '../data/models';
 
 export type ScoreState = FreshRecord['state'];
@@ -63,24 +64,24 @@ const metricDefs = () => V3_GROUPS.flatMap((g) => g.metrics);
 /** Readable name and value of a CVSS 3 base metric, for example AV/N -> "Attack vector", "Network". */
 export function metricText(key: string, value: string): { name: string; label: string } {
   const d = metricDefs().find((m) => m.key === key);
-  return { name: d?.name ?? key, label: d?.options.find((o) => o.value === value)?.label ?? value };
+  return { name: tr(d?.name ?? key), label: tr(d?.options.find((o) => o.value === value)?.label ?? value) };
 }
 
 export const metricOrder = (): string[] => metricDefs().map((d) => d.key);
 
 export function bandLabel(band: string): string {
-  return band.charAt(0).toUpperCase() + band.slice(1);
+  return tr(band.charAt(0).toUpperCase() + band.slice(1));
 }
 
 export function pct(p: number): string {
   return `${Math.round(p * 100)}%`;
 }
 
-const OP_TEXT: Record<AffectedItem['op'], string> = { lt: 'before', le: 'up to and including', ge: 'from', gt: 'after', eq: 'version' };
+const OP_TEXT = (op: AffectedItem['op']): string => ({ lt: tr('before'), le: tr('up to and including'), ge: tr('from'), gt: tr('after'), eq: tr('version') })[op];
 
 /** "before 3.8.0": the version phrase of one extracted bound. */
 export function versionPhrase(i: AffectedItem): string {
-  return `${OP_TEXT[i.op]} ${i.version}`;
+  return `${OP_TEXT(i.op)} ${i.version}`;
 }
 
 /** Group bounds by product for display: one row per product with all its version phrases. */

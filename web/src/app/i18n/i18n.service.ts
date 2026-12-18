@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { setActiveTranslator } from './tr';
 
 export interface LocaleInfo {
   code: string;
@@ -64,6 +65,11 @@ export function validateCatalog(doc: unknown): Record<string, string> | null {
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
+  constructor() {
+    setActiveTranslator(this);
+  }
+
+
   readonly locales = signal<LocaleInfo[]>([ENGLISH]);
   readonly locale = signal<string>('en');
   /** bumped whenever the catalog changes, so the impure `t` pipe re-renders */

@@ -1,10 +1,11 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FreshService } from '../data/fresh.service';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-scoreboard',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './scoreboard.html',
   styleUrl: '../vendor/vendor.scss',
 })

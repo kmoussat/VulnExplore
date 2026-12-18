@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { tr } from '../i18n/tr';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { InventoryService } from '../inventory/inventory.service';
@@ -10,10 +11,11 @@ import { stackReport } from '../inventory/report';
 import { SeenService } from '../shared/seen.service';
 import { today } from '../shared/dates';
 import { cpeToRow, fmtScore, sevLabel } from '../shared/format';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
   selector: 'app-my-stack',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './my-stack.html',
   styleUrl: './my-stack.scss',
 })
@@ -73,7 +75,7 @@ export class MyStack implements OnInit {
       if (r.limited) parts.push(`${r.limited} not added (list limit reached)`);
       this.importMessage.set({ ok: true, text: `Read ${parsed.items.length} products from a ${parsed.format} file: ${parts.join(', ')}.`, warnings: parsed.warnings });
     } catch (e) {
-      this.importMessage.set({ ok: false, text: e instanceof ImportError ? e.message : 'The file could not be read.', warnings: [] });
+      this.importMessage.set({ ok: false, text: e instanceof ImportError ? e.message : tr('The file could not be read.'), warnings: [] });
     }
   }
 

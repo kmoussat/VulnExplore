@@ -1,50 +1,48 @@
-<h1>How good are the estimates?</h1>
+<h1>{{ 'How good are the estimates?' | t }}</h1>
 <p class="ve-lede">
-  Where a new CVE has no official score, the site may show a model's estimate. This page says how much to trust it: first what the model
-  achieved on CVEs it had never seen, then, as official scores arrive, how its published estimates actually fared.
+  {{ 'Where a new CVE has no official score, the site may show a model\'s estimate. This page says how much to trust it: first what the model achieved on CVEs it had never seen, then, as official scores arrive, how its published estimates actually fared.' | t }}
 </p>
 
 @if (info(); as i) {
-  <h2>Held-out test (before publishing)</h2>
+  <h2>{{ 'Held-out test (before publishing)' | t }}</h2>
   @if (i.model.evaluation; as ev) {
     <ul>
-      <li>Model <strong>{{ i.model.version }}</strong>. It publishes an estimate only when its calibrated confidence is at least {{ pct(i.model.min_conf) }}.</li>
-      <li>On 2026 CVEs that were not used for training or calibration, estimates shown at this confidence had the right severity band <strong>{{ pct(ev.band_accuracy) }}</strong> of the time, and were within one band <strong>{{ pct(ev.within_one_band) }}</strong> of the time.</li>
-      <li>They covered <strong>{{ pct(ev.coverage) }}</strong> of unscored CVEs; for the rest, nothing is shown.</li>
+      <li>{{ 'Model' | t }} <strong>{{ i.model.version }}</strong>{{ '. It publishes an estimate only when its calibrated confidence is at least {0}.' | t: [(pct(i.model.min_conf))] }}</li>
+      <li>{{ 'On 2026 CVEs that were not used for training or calibration, estimates shown at this confidence had the right severity band' | t }} <strong>{{ pct(ev.band_accuracy) }}</strong> {{ 'of the time, and were within one band' | t }} <strong>{{ pct(ev.within_one_band) }}</strong> {{ 'of the time.' | t }}</li>
+      <li>{{ 'They covered' | t }} <strong>{{ pct(ev.coverage) }}</strong> {{ 'of unscored CVEs; for the rest, nothing is shown.' | t }}</li>
     </ul>
   }
 
-  <h2>Track record (after publishing)</h2>
+  <h2>{{ 'Track record (after publishing)' | t }}</h2>
   @if (track(); as t) {
     <p>
-      Of <strong>{{ t.graded }}</strong> published estimates that have since received an official score, <strong>{{ pct(t.band_correct) }}</strong> had the right
-      severity band and <strong>{{ pct(t.within_one) }}</strong> were within one band@if (t.mean_score_error !== undefined) { ; the average distance between the estimated and the official score was {{ t.mean_score_error }} points }.
-      @if (t.pending) { {{ t.pending }} more are waiting for an official score. }
+      {{ 'Of' | t }} <strong>{{ t.graded }}</strong> {{ 'published estimates that have since received an official score,' | t }} <strong>{{ pct(t.band_correct) }}</strong> {{ 'had the right severity band and' | t }} <strong>{{ pct(t.within_one) }}</strong> {{ 'were within one band' | t }}@if (t.mean_score_error !== undefined) { {{ '; the average distance between the estimated and the official score was {0} points' | t: [(t.mean_score_error)] }} }.
+      @if (t.pending) { {{ '{0} more are waiting for an official score.' | t: [(t.pending)] }} }
     </p>
   } @else {
-    <p>No track record yet. It is shown here once at least 20 published estimates have been compared with the official score that came later; a handful of cases would prove nothing.</p>
+    <p>{{ 'No track record yet. It is shown here once at least 20 published estimates have been compared with the official score that came later; a handful of cases would prove nothing.' | t }}</p>
   }
 } @else if (loaded() === 'idle' || loaded() === 'loading') {
-  <p class="ve-muted" role="status">Loading...</p>
+  <p class="ve-muted" role="status">{{ 'Loading...' | t }}</p>
 } @else {
-  <p>This data set does not include estimates.</p>
+  <p>{{ 'This data set does not include estimates.' | t }}</p>
 }
 
 @if (inferred(); as inf) {
-  <h2>Inferred weakness types and affected products</h2>
+  <h2>{{ 'Inferred weakness types and affected products' | t }}</h2>
   <ul>
     @if (inf.models.cwe?.evaluation?.published; as p) {
-      <li>Weakness type guess: when published, the first guess was among the CWEs later listed {{ pct(p.top1_right) }} of the time, for {{ pct(p.coverage_of_all_test_cves) }} of CVEs (held-out test).</li>
+      <li>{{ 'Weakness type guess: when published, the first guess was among the CWEs later listed {0} of the time, for {1} of CVEs (held-out test).' | t: [(pct(p.top1_right)), (pct(p.coverage_of_all_test_cves))] }}</li>
     }
     @if (inf.models.affected?.evaluation; as a) {
-      <li>Products read from descriptions: {{ pct(a.product_precision) }} were products NVD also lists; {{ pct(a.version_exact) }} of version bounds matched NVD's exactly (held-out test).</li>
+      <li>{{ 'Products read from descriptions: {0} were products NVD also lists; {1} of version bounds matched NVD\'s exactly (held-out test).' | t: [(pct(a.product_precision)), (pct(a.version_exact))] }}</li>
     }
   </ul>
 }
 
-<h2>What to keep in mind</h2>
+<h2>{{ 'What to keep in mind' | t }}</h2>
 <ul>
-  <li>Human scorers disagree too: NVD analysts and CNAs agree on the severity band only about 64% of the time, so even a perfect model could not match "the" official score.</li>
-  <li>Estimates are never mixed into the official score columns, and an official score replaces the estimate as soon as it exists.</li>
-  <li>Details of the method, limits and numbers: <a routerLink="/about" fragment="estimates">About</a>.</li>
+  <li>{{ 'Human scorers disagree too: NVD analysts and CNAs agree on the severity band only about 64% of the time, so even a perfect model could not match "the" official score.' | t }}</li>
+  <li>{{ 'Estimates are never mixed into the official score columns, and an official score replaces the estimate as soon as it exists.' | t }}</li>
+  <li>{{ 'Details of the method, limits and numbers:' | t }} <a routerLink="/about" fragment="estimates">{{ 'About' | t }}</a>.</li>
 </ul>

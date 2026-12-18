@@ -5,6 +5,7 @@
  * BSD-2-Clause. See THIRD_PARTY_LICENSES.md. CVSS is owned and managed by FIRST.Org, Inc.
  */
 import { MetricDef, MetricGroup, MetricOption, ParseResult, Severity, severityOf } from './common';
+import { tr } from '../i18n/tr';
 import { V4_LOOKUP } from './v4-lookup';
 
 export type V4Metrics = Record<string, string>;
@@ -270,20 +271,20 @@ export function formatV4(sel: V4Metrics): string {
 /** Parse a CVSS v4.0 vector. Metrics may come in any order; unknown metrics, bad values, duplicates and missing base metrics are errors. */
 export function parseV4(vector: string): ParseResult<V4Metrics> {
   const text = vector.trim();
-  if (text.length > 400) return { ok: false, error: 'The vector is too long.' };
+  if (text.length > 400) return { ok: false, error: tr('The vector is too long.') };
   const parts = text.split('/');
-  if (parts[0] !== 'CVSS:4.0') return { ok: false, error: 'A CVSS 4.0 vector starts with CVSS:4.0/.' };
+  if (parts[0] !== 'CVSS:4.0') return { ok: false, error: tr('A CVSS 4.0 vector starts with CVSS:4.0/.') };
   const found: V4Metrics = {};
   for (const part of parts.slice(1)) {
     const kv = /^([A-Za-z]+):([A-Za-z]+)$/.exec(part);
-    if (!kv) return { ok: false, error: `"${part.slice(0, 20)}" is not a metric:value pair.` };
+    if (!kv) return { ok: false, error: tr('"{0}" is not a metric:value pair.', [part.slice(0, 20)]) };
     const [, key, value] = kv;
-    if (!(key in ALLOWED)) return { ok: false, error: `"${key}" is not a CVSS 4.0 metric.` };
-    if (key in found) return { ok: false, error: `Metric "${key}" appears twice.` };
-    if (!ALLOWED[key].includes(value)) return { ok: false, error: `"${value}" is not a valid value for ${key}.` };
+    if (!(key in ALLOWED)) return { ok: false, error: tr('"{0}" is not a CVSS 4.0 metric.', [key]) };
+    if (key in found) return { ok: false, error: tr('Metric "{0}" appears twice.', [key]) };
+    if (!ALLOWED[key].includes(value)) return { ok: false, error: tr('"{0}" is not a valid value for {1}.', [value, key]) };
     found[key] = value;
   }
   const missing = V4_BASE_KEYS.filter((k) => !(k in found));
-  if (missing.length) return { ok: false, error: `Missing base metric${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.` };
+  if (missing.length) return { ok: false, error: missing.length > 1 ? tr('Missing base metrics: {0}.', [missing.join(', ')]) : tr('Missing base metric: {0}.', [missing.join(', ')]) };
   return { ok: true, value: found };
 }

@@ -1,3 +1,5 @@
+import { tr } from '../i18n/tr';
+
 /** Names of the most common CWE ids (MITRE's titles, shortened where they are very long). Any id not listed is shown by its number only. */
 export const CWE_NAMES: Readonly<Record<string, string>> = {
   'CWE-20': 'Improper Input Validation',
@@ -53,5 +55,5 @@ export const CWE_NAMES: Readonly<Record<string, string>> = {
 
 export function cweLabel(id: string): string {
   const name = CWE_NAMES[id];
-  return name ? `${id} ${name}` : id;
+  return name ? `${id} ${tr(name)}` : id;
 }

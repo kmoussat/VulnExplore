@@ -1,46 +1,46 @@
-<nav class="ve-crumbs" aria-label="Breadcrumb">
-  <a routerLink="/exploited">Known exploited vulnerabilities</a>
+<nav class="ve-crumbs" [attr.aria-label]="'Breadcrumb' | t">
+  <a routerLink="/exploited">{{ 'Known exploited vulnerabilities' | t }}</a>
   <span aria-hidden="true"> / </span>
-  <span>{{ valid() ? id() : 'Not found' }}</span>
+  <span>{{ valid() ? id() : ('Not found' | t) }}</span>
 </nav>
 
 @switch (data.state().status) {
   @case ('error') {
-    <div class="alert alert-danger" role="alert"><div class="alert-items"><div class="alert-item static"><span class="alert-text">Could not load the data: {{ errorMessage() }}.</span></div></div></div>
+    <div class="alert alert-danger" role="alert"><div class="alert-items"><div class="alert-item static"><span class="alert-text">{{ 'Could not load the data: {0}.' | t: [(errorMessage())] }}</span></div></div></div>
   }
   @case ('ready') {
     @if (!valid()) {
-      <h1>Not found</h1>
-      <p>"{{ id() }}" is not a weakness id. They look like CWE-79.</p>
-      <p><a routerLink="/exploited">Back to the list</a></p>
+      <h1>{{ 'Not found' | t }}</h1>
+      <p>{{ '"{0}" is not a weakness id. They look like CWE-79.' | t: [(id())] }}</p>
+      <p><a routerLink="/exploited">{{ 'Back to the list' | t }}</a></p>
     } @else {
       <h1>{{ label() }}</h1>
       <p class="ve-lede">
-        CWE is the catalog of software weakness types. @if (known()) { This is one of the most common ones. }
-        <a [href]="mitreUrl()" target="_blank" rel="noopener noreferrer">Definition at MITRE</a>.
+        {{ 'CWE is the catalog of software weakness types.' | t }} @if (known()) { {{ 'This is one of the most common ones.' | t }} }
+        <a [href]="mitreUrl()" target="_blank" rel="noopener noreferrer">{{ 'Definition at MITRE' | t }}</a>.
       </p>
       @if (rows().length === 0) {
-        <p>No known exploited vulnerability in the catalog is filed under this weakness type.</p>
+        <p>{{ 'No known exploited vulnerability in the catalog is filed under this weakness type.' | t }}</p>
       } @else {
-        <section class="ve-stats" aria-label="Summary">
-          <div class="ve-stat"><span class="ve-stat-n">{{ summary().count }}</span><span class="ve-stat-l">known exploited CVEs</span></div>
-          <div class="ve-stat"><span class="ve-stat-n">{{ summary().ransomware }}</span><span class="ve-stat-l">used in ransomware</span></div>
-          <div class="ve-stat"><span class="ve-stat-n">{{ summary().likely }}</span><span class="ve-stat-l">EPSS 10% or more</span></div>
+        <section class="ve-stats" [attr.aria-label]="'Summary' | t">
+          <div class="ve-stat"><span class="ve-stat-n">{{ summary().count }}</span><span class="ve-stat-l">{{ 'known exploited CVEs' | t }}</span></div>
+          <div class="ve-stat"><span class="ve-stat-n">{{ summary().ransomware }}</span><span class="ve-stat-l">{{ 'used in ransomware' | t }}</span></div>
+          <div class="ve-stat"><span class="ve-stat-n">{{ summary().likely }}</span><span class="ve-stat-l">{{ 'EPSS 10% or more' | t }}</span></div>
           @if (summary().medianDaysToKev !== null) {
-            <div class="ve-stat"><span class="ve-stat-n">{{ summary().medianDaysToKev }}</span><span class="ve-stat-l">median days from CVE to catalog</span></div>
+            <div class="ve-stat"><span class="ve-stat-n">{{ summary().medianDaysToKev }}</span><span class="ve-stat-l">{{ 'median days from CVE to catalog' | t }}</span></div>
           }
         </section>
-        <h2>Most affected vendors</h2>
+        <h2>{{ 'Most affected vendors' | t }}</h2>
         <ul class="ve-products">
           @for (v of topVendors(); track v[0]) {
             <li><a routerLink="/exploited" [queryParams]="{ vendor: v[0], q: id() }">{{ v[0] }}</a> <span class="ve-muted">{{ v[1] }}</span></li>
           }
         </ul>
-        <h2>Vulnerabilities</h2>
-        <p><a routerLink="/exploited" [queryParams]="{ q: id() }">Open these in the sortable table</a></p>
-        <div class="ve-scroll" role="region" tabindex="0" aria-label="Vulnerabilities table">
+        <h2>{{ 'Vulnerabilities' | t }}</h2>
+        <p><a routerLink="/exploited" [queryParams]="{ q: id() }">{{ 'Open these in the sortable table' | t }}</a></p>
+        <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Vulnerabilities table' | t">
           <table class="table table-compact">
-            <thead><tr><th>CVE</th><th>Vendor</th><th>Product</th><th>Added</th><th>Ransomware</th><th>CVSS</th><th>EPSS</th></tr></thead>
+            <thead><tr><th>{{ 'CVE' | t }}</th><th>{{ 'Vendor' | t }}</th><th>{{ 'Product' | t }}</th><th>{{ 'Added' | t }}</th><th>{{ 'Ransomware' | t }}</th><th>{{ 'CVSS' | t }}</th><th>{{ 'EPSS' | t }}</th></tr></thead>
             <tbody>
               @for (r of visible(); track r.cve) {
                 <tr>
@@ -48,8 +48,8 @@
                   <td>{{ r.vendor }}</td>
                   <td>{{ r.product }}</td>
                   <td class="ve-nowrap">{{ r.added }}</td>
-                  <td>@if (r.ransomwareKnown) { <span class="label label-danger">Known</span> } @else { <span class="ve-muted">Not known</span> }</td>
-                  <td>@if (r.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">No score</span> }</td>
+                  <td>@if (r.ransomwareKnown) { <span class="label label-danger">{{ 'Known' | t }}</span> } @else { <span class="ve-muted">{{ 'Not known' | t }}</span> }</td>
+                  <td>@if (r.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">{{ 'No score' | t }}</span> }</td>
                   <td>{{ fmtScore(r.epss) }}</td>
                 </tr>
               }
@@ -57,12 +57,12 @@
           </table>
         </div>
         @if (rows().length > visible().length) {
-          <p><button type="button" class="btn btn-sm btn-outline" (click)="shown.set(shown() + 100)">Show 100 more ({{ rows().length - visible().length }} left)</button></p>
+          <p><button type="button" class="btn btn-sm btn-outline" (click)="shown.set(shown() + 100)">{{ 'Show 100 more ({0} left)' | t: [(rows().length - visible().length)] }}</button></p>
         }
       }
     }
   }
   @default {
-    <p class="ve-muted" role="status">Loading data...</p>
+    <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
   }
 }

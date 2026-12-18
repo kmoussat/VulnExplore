@@ -1,8 +1,10 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { DataService } from '../data/data.service';
 import { Bucket, computeTrends } from '../shared/trends';
+import { TPipe } from '../i18n/t.pipe';
 
 @Component({
+  imports: [TPipe],
   selector: 'app-trends',
   templateUrl: './trends.html',
   styleUrl: './trends.scss',

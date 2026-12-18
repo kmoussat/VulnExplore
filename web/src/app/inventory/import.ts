@@ -1,4 +1,5 @@
 import { parseCpe } from '../shared/format';
+import { tr } from '../i18n/tr';
 
 /**
  * Parsers for software inventories: CycloneDX JSON, SPDX JSON, npm package-lock.json and pinned requirements.txt.
@@ -66,14 +67,14 @@ function fromCpe(cpe: unknown, version: unknown): ImportedItem | null {
 
 function cycloneDx(doc: Record<string, unknown>): ImportResult {
   const comps = Array.isArray(doc['components']) ? (doc['components'] as Record<string, unknown>[]) : [];
-  if (comps.length > MAX_COMPONENTS * 2) throw new ImportError('This file has too many components.');
+  if (comps.length > MAX_COMPONENTS * 2) throw new ImportError(tr('This file has too many components.'));
   const out = comps.map((c) => (c && typeof c === 'object' ? fromCpe(c['cpe'], c['version']) ?? make('', c['name'], c['version']) : null));
   return finish('CycloneDX', out);
 }
 
 function spdx(doc: Record<string, unknown>): ImportResult {
   const pkgs = Array.isArray(doc['packages']) ? (doc['packages'] as Record<string, unknown>[]) : [];
-  if (pkgs.length > MAX_COMPONENTS * 2) throw new ImportError('This file has too many packages.');
+  if (pkgs.length > MAX_COMPONENTS * 2) throw new ImportError(tr('This file has too many packages.'));
   const out = pkgs.map((p) => {
     if (!p || typeof p !== 'object') return null;
     const refs = Array.isArray(p['externalRefs']) ? (p['externalRefs'] as Record<string, unknown>[]) : [];
@@ -113,7 +114,7 @@ function npmLock(doc: Record<string, unknown>): ImportResult {
         const p = npmProduct(name);
         out.push(p ? make('', p.product, v['version']) : null);
         if (v['dependencies'] && typeof v['dependencies'] === 'object') walk(v['dependencies'] as Record<string, Record<string, unknown>>, depth + 1);
-        if (out.length > MAX_COMPONENTS * 2) throw new ImportError('This file has too many packages.');
+        if (out.length > MAX_COMPONENTS * 2) throw new ImportError(tr('This file has too many packages.'));
       }
     };
     walk(doc['dependencies'] as Record<string, Record<string, unknown>>, 0);
@@ -143,7 +144,7 @@ function requirements(text: string): ImportResult {
 export function parseInventory(text: string): ImportResult {
   if (text.length > MAX_FILE_BYTES) throw new ImportError('This file is larger than 20 MB.');
   const trimmed = text.replace(/^\ufeff/, '').trim();
-  if (!trimmed) throw new ImportError('The file is empty.');
+  if (!trimmed) throw new ImportError(tr('The file is empty.'));
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     let doc: unknown;
     try {

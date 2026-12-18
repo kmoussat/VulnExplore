@@ -1,33 +1,31 @@
 <section class="ve-hero">
-  <h1>Which known exploited vulnerabilities matter to you?</h1>
+  <h1>{{ 'Which known exploited vulnerabilities matter to you?' | t }}</h1>
   <p class="ve-lede">
-    VulnExplore puts three public sources side by side: the CISA catalog of vulnerabilities that are being exploited right now,
-    the EPSS forecast of what will be exploited next, and NVD's descriptions and scores. It also covers the newest CVEs, including
-    the ones nobody has scored yet, and checks them against the products you run.
+    {{ 'VulnExplore puts three public sources side by side: the CISA catalog of vulnerabilities that are being exploited right now, the EPSS forecast of what will be exploited next, and NVD\'s descriptions and scores. It also covers the newest CVEs, including the ones nobody has scored yet, and checks them against the products you run.' | t }}
   </p>
   <p class="ve-cta">
-    <a class="btn btn-primary" routerLink="/exploited">See what is being exploited</a>
-    <a class="btn btn-outline" routerLink="/recent">What is new this week</a>
-    <a class="btn btn-outline" routerLink="/my-stack">Check my stack</a>
+    <a class="btn btn-primary" routerLink="/exploited">{{ 'See what is being exploited' | t }}</a>
+    <a class="btn btn-outline" routerLink="/recent">{{ 'What is new this week' | t }}</a>
+    <a class="btn btn-outline" routerLink="/my-stack">{{ 'Check my stack' | t }}</a>
   </p>
 </section>
 
 @if (data.state().status === 'ready') {
-  <section class="ve-stats" aria-label="Right now">
-    <div class="ve-stat"><span class="ve-stat-n">{{ stats().kev }}</span><span class="ve-stat-l">known exploited CVEs</span></div>
-    <div class="ve-stat"><span class="ve-stat-n">{{ stats().ransomware }}</span><span class="ve-stat-l">used in ransomware</span></div>
+  <section class="ve-stats" [attr.aria-label]="'Right now' | t">
+    <div class="ve-stat"><span class="ve-stat-n">{{ stats().kev }}</span><span class="ve-stat-l">{{ 'known exploited CVEs' | t }}</span></div>
+    <div class="ve-stat"><span class="ve-stat-n">{{ stats().ransomware }}</span><span class="ve-stat-l">{{ 'used in ransomware' | t }}</span></div>
     @if (stats().hasRecent) {
-      <div class="ve-stat"><span class="ve-stat-n">{{ stats().recent }}</span><span class="ve-stat-l">new CVEs in 7 days</span></div>
-      <div class="ve-stat"><span class="ve-stat-n">{{ stats().unscored }}</span><span class="ve-stat-l">of them not scored yet</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().recent }}</span><span class="ve-stat-l">{{ 'new CVEs in 7 days' | t }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().unscored }}</span><span class="ve-stat-l">{{ 'of them not scored yet' | t }}</span></div>
     }
   </section>
 
   <section class="ve-digest" aria-labelledby="ve-digest-h">
-    <h2 id="ve-digest-h">Today</h2>
+    <h2 id="ve-digest-h">{{ 'Today' | t }}</h2>
     <div class="ve-digest-grid">
       <div class="ve-card">
         @if (seen.baseline() !== null) {
-          <h3>Added since your last visit</h3>
+          <h3>{{ 'Added since your last visit' | t }}</h3>
           @if (newSince().total) {
             <ul class="ve-plain">
               @for (r of newSince().shown; track r.cve) {
@@ -35,23 +33,23 @@
               }
             </ul>
             @if (newSince().total > newSince().shown.length) {
-              <p><a routerLink="/exploited" [queryParams]="{ new: '1' }">All {{ newSince().total }} new entries</a></p>
+              <p><a routerLink="/exploited" [queryParams]="{ new: '1' }">{{ 'All {0} new entries' | t: [(newSince().total)] }}</a></p>
             }
           } @else {
-            <p class="ve-muted">Nothing new in the catalog since you last looked.</p>
+            <p class="ve-muted">{{ 'Nothing new in the catalog since you last looked.' | t }}</p>
           }
         } @else {
-          <h3>Latest additions to the catalog</h3>
+          <h3>{{ 'Latest additions to the catalog' | t }}</h3>
           <ul class="ve-plain">
             @for (r of latest(); track r.cve) {
               <li><a [routerLink]="['/cve', r.cve]">{{ r.cve }}</a> <span class="ve-muted">{{ r.vendor }} {{ r.product }}, {{ r.added }}</span></li>
             }
           </ul>
-          <p class="ve-muted">From your next visit, this box will show what was added since you were last here.</p>
+          <p class="ve-muted">{{ 'From your next visit, this box will show what was added since you were last here.' | t }}</p>
         }
       </div>
       <div class="ve-card">
-        <h3>Federal deadlines in the next 7 days</h3>
+        <h3>{{ 'Federal deadlines in the next 7 days' | t }}</h3>
         @if (dueSoon().total) {
           <ul class="ve-plain">
             @for (x of dueSoon().shown; track x.r.cve) {
@@ -59,32 +57,32 @@
             }
           </ul>
           @if (dueSoon().total > dueSoon().shown.length) {
-            <p><a routerLink="/exploited" [queryParams]="{ due: '1' }">All {{ dueSoon().total }} upcoming deadlines</a></p>
+            <p><a routerLink="/exploited" [queryParams]="{ due: '1' }">{{ 'All {0} upcoming deadlines' | t: [(dueSoon().total)] }}</a></p>
           }
         } @else {
-          <p class="ve-muted">No remediation deadline falls in the next 7 days.</p>
+          <p class="ve-muted">{{ 'No remediation deadline falls in the next 7 days.' | t }}</p>
         }
       </div>
       @if (stats().hasRecent) {
         <div class="ve-card">
-          <h3>New CVEs</h3>
-          <p>{{ stats().recent }} CVEs were published in the last 7 days; {{ stats().unscored }} have no severity score yet.</p>
-          <p><a routerLink="/recent" [queryParams]="{ state: 'none' }">See the ones with no score</a></p>
+          <h3>{{ 'New CVEs' | t }}</h3>
+          <p>{{ '{0} CVEs were published in the last 7 days; {1} have no severity score yet.' | t: [(stats().recent), (stats().unscored)] }}</p>
+          <p><a routerLink="/recent" [queryParams]="{ state: 'none' }">{{ 'See the ones with no score' | t }}</a></p>
         </div>
       }
     </div>
   </section>
 } @else if (data.state().status === 'error') {
-  <p class="ve-muted" role="status">The data could not be loaded right now. You can still <a routerLink="/exploited">open the table</a> or <a routerLink="/about">read how this works</a>.</p>
+  <p class="ve-muted" role="status">{{ 'The data could not be loaded right now. You can still' | t }} <a routerLink="/exploited">{{ 'open the table' | t }}</a> {{ 'or' | t }} <a routerLink="/about">{{ 'read how this works' | t }}</a>.</p>
 } @else {
-  <p class="ve-muted" role="status">Loading data...</p>
+  <p class="ve-muted" role="status">{{ 'Loading data...' | t }}</p>
 }
 
 <section class="ve-how" aria-labelledby="ve-how-h">
-  <h2 id="ve-how-h">What this is, and is not</h2>
+  <h2 id="ve-how-h">{{ 'What this is, and is not' | t }}</h2>
   <ul>
-    <li><strong>It is a reading aid.</strong> It combines public data and shows where each number comes from. Estimates are always labelled.</li>
-    <li><strong>It is not a scanner.</strong> Your stack list stays in your browser; nothing is uploaded, and there are no accounts or trackers.</li>
-    <li><strong>It is open source.</strong> The code, the data files and the models' held-out results are public. <a routerLink="/about">About and methodology</a></li>
+    <li><strong>{{ 'It is a reading aid.' | t }}</strong> {{ 'It combines public data and shows where each number comes from. Estimates are always labelled.' | t }}</li>
+    <li><strong>{{ 'It is not a scanner.' | t }}</strong> {{ 'Your stack list stays in your browser; nothing is uploaded, and there are no accounts or trackers.' | t }}</li>
+    <li><strong>{{ 'It is open source.' | t }}</strong> {{ 'The code, the data files and the models\' held-out results are public.' | t }} <a routerLink="/about">{{ 'About and methodology' | t }}</a></li>
   </ul>
 </section>
