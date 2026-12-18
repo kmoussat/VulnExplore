@@ -21,7 +21,7 @@
     } @else if (row(); as r) {
       <h1>{{ r.cve }}</h1>
       <p class="ve-badges">
-        <span class="label" [class.label-danger]="r.state === 'none'">{{ STATE_LABEL[r.state] }}</span>
+        <span class="label" [class.label-danger]="r.state === 'none'">{{ stateLabel(r.state) }}</span>
         @if (inKev()) { <a class="label label-danger" [routerLink]="['/cve', r.cve]">Known exploited: see the KEV page</a> }
         @if (r.rec.status) { <span class="label">NVD status: {{ r.rec.status }}</span> }
       </p>

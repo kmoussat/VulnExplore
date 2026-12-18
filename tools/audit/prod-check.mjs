@@ -9,7 +9,7 @@ const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } });
 const p = await ctx.newPage();
 const errs = []; p.on('console', m => { if (['error', 'warning'].includes(m.type())) errs.push(m.type() + ': ' + m.text().slice(0, 200)); }); p.on('pageerror', e => errs.push('pageerror: ' + String(e).slice(0, 200)));
 const out = {};
-await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); out.rowsOnline = await p.locator('clr-dg-row').count();
+await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); out.rowsOnline = await p.locator('clr-dg-row').count();
 out.cspErrors = errs.filter(e => /Content Security Policy|Refused/i.test(e));
 // service worker: wait until it controls the page
 await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true), null, { timeout: 60000 });
@@ -17,7 +17,7 @@ await p.reload(); await p.waitForSelector('clr-dg-row');
 out.swControls = await p.evaluate(() => !!navigator.serviceWorker.controller);
 // visit a detail page online so its (lazy) chunk and data get cached
 await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals');
-await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.waitForTimeout(1500);
+await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await p.waitForTimeout(1500);
 await ctx.setOffline(true);
 await p.reload({ waitUntil: 'load' }); 
 try { await p.waitForSelector('clr-dg-row', { timeout: 15000 }); out.rowsOffline = await p.locator('clr-dg-row').count(); } catch (e) { out.rowsOffline = 'FAILED: ' + String(e).slice(0, 80); }

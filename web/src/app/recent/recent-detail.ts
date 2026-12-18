@@ -6,7 +6,7 @@ import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { isCveId, isSafeUrl, sevLabel } from '../shared/format';
 import { cweLabel } from '../shared/cwe-names';
-import { METRIC_ORDER, STATE_LABEL, bandLabel, groupAffected, metricText, pct } from './recent-model';
+import { metricOrder, STATE_LABEL, ScoreState, bandLabel, groupAffected, metricText, pct } from './recent-model';
 
 @Component({
   selector: 'app-recent-detail',
@@ -21,13 +21,17 @@ export class RecentDetail implements OnInit {
   protected readonly calc = inject(CalculatorService);
   private readonly title = inject(Title);
   protected readonly sevLabel = sevLabel;
-  protected readonly STATE_LABEL = STATE_LABEL;
+  protected stateLabel(s: ScoreState): string {
+    return STATE_LABEL[s];
+  }
   protected readonly bandLabel = bandLabel;
   protected readonly pct = pct;
   protected readonly cweLabel = cweLabel;
   protected readonly groupAffected = groupAffected;
   protected readonly metricText = metricText;
-  protected readonly metricOrder = METRIC_ORDER;
+  protected get metricOrder(): string[] {
+    return metricOrder();
+  }
 
   protected readonly valid = computed(() => isCveId(this.id()));
   protected readonly row = computed(() => this.fresh.find(this.id()));

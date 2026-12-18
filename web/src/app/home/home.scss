@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+.ve-hero {
+  max-width: 52rem;
+  margin-bottom: 1rem;
+}
+.ve-lede {
+  color: var(--ve-text-muted);
+  font-size: 1.05rem;
+}
+.ve-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.ve-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.ve-stat {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 8.5rem;
+  max-width: 14rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cds-alias-object-border-color);
+  border-left: 0.35rem solid var(--ve-yellow-500);
+  border-radius: 4px;
+  background: var(--cds-alias-object-container-background);
+}
+.ve-stat-n {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--ve-accent);
+}
+.ve-stat-l {
+  color: var(--ve-text-muted);
+}
+.ve-digest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.ve-card {
+  padding: 0.5rem 1rem 0.75rem;
+  border: 1px solid var(--cds-alias-object-border-color);
+  border-radius: 4px;
+  background: var(--cds-alias-object-container-background);
+}
+.ve-card h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+.ve-muted {
+  color: var(--ve-text-muted);
+}
+.ve-how {
+  max-width: 52rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 600px) {
+  .ve-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .ve-stat {
+    max-width: none;
+    padding: 0.5rem 0.6rem;
+  }
+  .ve-stat-n {
+    font-size: 1.3rem;
+  }
+}

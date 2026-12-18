@@ -10,12 +10,16 @@
       </a>
     </div>
     <nav class="ve-nav" aria-label="Main">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Exploited</a>
+      <a routerLink="/exploited" routerLinkActive="active" ariaCurrentWhenActive="page">Exploited</a>
       <a routerLink="/recent" routerLinkActive="active" ariaCurrentWhenActive="page">Recent</a>
       <a routerLink="/my-stack" routerLinkActive="active" ariaCurrentWhenActive="page">My stack</a>
       <a routerLink="/trends" routerLinkActive="active" ariaCurrentWhenActive="page">Trends</a>
       <a class="ve-nav-extra" routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
     </nav>
+    <form class="ve-search" role="search" aria-label="Site search" (submit)="$event.preventDefault(); search.go(q.value); q.blur()">
+      <label for="ve-global-search" class="ve-sr-only">Search a CVE id, vendor, product or CWE</label>
+      <input #q id="ve-global-search" class="ve-search-input" type="search" autocomplete="off" placeholder="Search CVE, vendor, CWE ( / )" maxlength="200" />
+    </form>
     <div class="header-actions">
       <button type="button" class="ve-calc-btn" (click)="calc.open()">CVSS calculator</button>
       <button type="button" class="ve-theme-btn" (click)="theme.cycle()" [attr.aria-label]="'Colour theme: ' + theme.mode() + '. Activate to change.'">

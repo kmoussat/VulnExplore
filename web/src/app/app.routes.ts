@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { Home } from './home/home';
 import { KevTable } from './kev-table/kev-table';
 
 export const routes: Routes = [
-  { path: '', component: KevTable, title: 'Known exploited vulnerabilities | VulnExplore' },
+  { path: '', component: Home, title: 'VulnExplore: which known exploited vulnerabilities matter to you' },
+  { path: 'exploited', component: KevTable, title: 'Known exploited vulnerabilities | VulnExplore' },
   {
     path: 'cve/:id',
     loadComponent: () => import('./cve-detail/cve-detail').then((m) => m.CveDetail),
@@ -31,5 +33,9 @@ export const routes: Routes = [
     loadComponent: () => import('./about/about').then((m) => m.About),
     title: 'About and methodology | VulnExplore',
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound),
+    title: 'Page not found | VulnExplore',
+  },
 ];

@@ -58,15 +58,15 @@ export function countStates(rows: RecentRow[]): Record<ScoreState, number> {
   return out;
 }
 
-const METRIC_DEFS = V3_GROUPS.flatMap((g) => g.metrics);
+const metricDefs = () => V3_GROUPS.flatMap((g) => g.metrics);
 
 /** Readable name and value of a CVSS 3 base metric, for example AV/N -> "Attack vector", "Network". */
 export function metricText(key: string, value: string): { name: string; label: string } {
-  const d = METRIC_DEFS.find((m) => m.key === key);
+  const d = metricDefs().find((m) => m.key === key);
   return { name: d?.name ?? key, label: d?.options.find((o) => o.value === value)?.label ?? value };
 }
 
-export const METRIC_ORDER = METRIC_DEFS.map((d) => d.key);
+export const metricOrder = (): string[] => metricDefs().map((d) => d.key);
 
 export function bandLabel(band: string): string {
   return band.charAt(0).toUpperCase() + band.slice(1);

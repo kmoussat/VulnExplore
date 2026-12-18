@@ -59,6 +59,17 @@ export class FreshService {
     this.shards.update((s) => ({ ...s, [date]: Object.entries(body).map(([cve, rec]) => toRecentRow(cve, rec, est[cve] ?? null, inf[cve] ?? null)) }));
   }
 
+  /** Just the per-day counts (a few kB), for summaries on other pages. Does not load any day and leaves `state` alone. */
+  async loadIndex(): Promise<void> {
+    if (this.index().length) return;
+    try {
+      const { body } = await getJson<FreshIndex>('fresh/index.json');
+      if (body) this.index.set(body.days);
+    } catch (err) {
+      console.warn('Recent-CVE index unavailable:', err);
+    }
+  }
+
   async load(): Promise<void> {
     if (this.state().status !== 'idle') return;
     this.state.set({ status: 'loading' });

@@ -1,0 +1,90 @@
+<section class="ve-hero">
+  <h1>Which known exploited vulnerabilities matter to you?</h1>
+  <p class="ve-lede">
+    VulnExplore puts three public sources side by side: the CISA catalog of vulnerabilities that are being exploited right now,
+    the EPSS forecast of what will be exploited next, and NVD's descriptions and scores. It also covers the newest CVEs, including
+    the ones nobody has scored yet, and checks them against the products you run.
+  </p>
+  <p class="ve-cta">
+    <a class="btn btn-primary" routerLink="/exploited">See what is being exploited</a>
+    <a class="btn btn-outline" routerLink="/recent">What is new this week</a>
+    <a class="btn btn-outline" routerLink="/my-stack">Check my stack</a>
+  </p>
+</section>
+
+@if (data.state().status === 'ready') {
+  <section class="ve-stats" aria-label="Right now">
+    <div class="ve-stat"><span class="ve-stat-n">{{ stats().kev }}</span><span class="ve-stat-l">known exploited CVEs</span></div>
+    <div class="ve-stat"><span class="ve-stat-n">{{ stats().ransomware }}</span><span class="ve-stat-l">used in ransomware</span></div>
+    @if (stats().hasRecent) {
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().recent }}</span><span class="ve-stat-l">new CVEs in 7 days</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ stats().unscored }}</span><span class="ve-stat-l">of them not scored yet</span></div>
+    }
+  </section>
+
+  <section class="ve-digest" aria-labelledby="ve-digest-h">
+    <h2 id="ve-digest-h">Today</h2>
+    <div class="ve-digest-grid">
+      <div class="ve-card">
+        @if (seen.baseline() !== null) {
+          <h3>Added since your last visit</h3>
+          @if (newSince().total) {
+            <ul class="ve-plain">
+              @for (r of newSince().shown; track r.cve) {
+                <li><a [routerLink]="['/cve', r.cve]">{{ r.cve }}</a> <span class="ve-muted">{{ r.vendor }} {{ r.product }}, {{ r.added }}</span></li>
+              }
+            </ul>
+            @if (newSince().total > newSince().shown.length) {
+              <p><a routerLink="/exploited" [queryParams]="{ new: '1' }">All {{ newSince().total }} new entries</a></p>
+            }
+          } @else {
+            <p class="ve-muted">Nothing new in the catalog since you last looked.</p>
+          }
+        } @else {
+          <h3>Latest additions to the catalog</h3>
+          <ul class="ve-plain">
+            @for (r of latest(); track r.cve) {
+              <li><a [routerLink]="['/cve', r.cve]">{{ r.cve }}</a> <span class="ve-muted">{{ r.vendor }} {{ r.product }}, {{ r.added }}</span></li>
+            }
+          </ul>
+          <p class="ve-muted">From your next visit, this box will show what was added since you were last here.</p>
+        }
+      </div>
+      <div class="ve-card">
+        <h3>Federal deadlines in the next 7 days</h3>
+        @if (dueSoon().total) {
+          <ul class="ve-plain">
+            @for (x of dueSoon().shown; track x.r.cve) {
+              <li><a [routerLink]="['/cve', x.r.cve]">{{ x.r.cve }}</a> <span class="ve-muted">{{ x.r.vendor }} {{ x.r.product }}: {{ x.d.label.toLowerCase() }}</span></li>
+            }
+          </ul>
+          @if (dueSoon().total > dueSoon().shown.length) {
+            <p><a routerLink="/exploited" [queryParams]="{ due: '1' }">All {{ dueSoon().total }} upcoming deadlines</a></p>
+          }
+        } @else {
+          <p class="ve-muted">No remediation deadline falls in the next 7 days.</p>
+        }
+      </div>
+      @if (stats().hasRecent) {
+        <div class="ve-card">
+          <h3>New CVEs</h3>
+          <p>{{ stats().recent }} CVEs were published in the last 7 days; {{ stats().unscored }} have no severity score yet.</p>
+          <p><a routerLink="/recent" [queryParams]="{ state: 'none' }">See the ones with no score</a></p>
+        </div>
+      }
+    </div>
+  </section>
+} @else if (data.state().status === 'error') {
+  <p class="ve-muted" role="status">The data could not be loaded right now. You can still <a routerLink="/exploited">open the table</a> or <a routerLink="/about">read how this works</a>.</p>
+} @else {
+  <p class="ve-muted" role="status">Loading data...</p>
+}
+
+<section class="ve-how" aria-labelledby="ve-how-h">
+  <h2 id="ve-how-h">What this is, and is not</h2>
+  <ul>
+    <li><strong>It is a reading aid.</strong> It combines public data and shows where each number comes from. Estimates are always labelled.</li>
+    <li><strong>It is not a scanner.</strong> Your stack list stays in your browser; nothing is uploaded, and there are no accounts or trackers.</li>
+    <li><strong>It is open source.</strong> The code, the data files and the models' held-out results are public. <a routerLink="/about">About and methodology</a></li>
+  </ul>
+</section>

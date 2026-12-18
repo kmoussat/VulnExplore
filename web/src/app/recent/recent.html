@@ -86,7 +86,7 @@
             <span class="label" [class.label-danger]="c.sev === 'critical' || c.sev === 'high'" [class.label-warning]="c.sev === 'medium'">{{ sevLabel(c.sev) }}</span>
           } @else { <span class="ve-muted">None</span> }
         </clr-dg-cell>
-        <clr-dg-cell><span [class.ve-unscored]="r.state === 'none'">{{ STATE_LABEL[r.state] }}</span></clr-dg-cell>
+        <clr-dg-cell><span [class.ve-unscored]="r.state === 'none'">{{ stateLabel(r.state) }}</span></clr-dg-cell>
         @if (fresh.estimateInfo()) {
           <clr-dg-cell>
             @if (r.est; as e) {

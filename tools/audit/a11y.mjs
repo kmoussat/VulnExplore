@@ -18,7 +18,11 @@ async function audit(name, exclude = []) {
 }
 async function theme(mode) { await p.evaluate((m) => { if (m === 'dark') document.body.setAttribute('cds-theme', 'dark'); else document.body.removeAttribute('cds-theme'); }, mode); await p.waitForTimeout(300); }
 for (const mode of ['light', 'dark']) {
-  await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await theme(mode);
+  await p.goto(BASE + '/'); await p.waitForSelector('.ve-hero'); await p.waitForSelector('.ve-digest'); await theme(mode);
+  await audit(`home-${mode}`);
+  await p.goto(BASE + '/definitely-not-a-page'); await p.waitForSelector('#ve-nf-q'); await theme(mode);
+  await audit(`not-found-page-${mode}`);
+  await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await theme(mode);
   await audit(`list-${mode}`);
   await p.getByRole('button', { name: /show columns|column/i }).first().click().catch(() => {}); await p.waitForTimeout(300);
   await audit(`list-column-chooser-${mode}`);

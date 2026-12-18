@@ -37,7 +37,8 @@ async function run(name, mode) {
   await p.waitForTimeout(300); report[`${name}-${mode}`] = await p.evaluate(scan);
 }
 for (const mode of ['light', 'dark']) {
-  await p.goto(BASE + '/'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
+  await p.goto(BASE + '/'); await p.waitForSelector('.ve-digest'); await run('home', mode);
+  await p.goto(BASE + '/exploited'); await p.waitForSelector('clr-dg-row'); await p.hover('clr-dg-row >> nth=2'); await run('list', mode);
   await p.goto(BASE + '/trends'); await p.waitForSelector('.ve-col'); await run('trends', mode);
   await p.goto(BASE + '/cve/' + SAMPLE.cve); await p.waitForSelector('.ve-signals'); await run('detail', mode);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);

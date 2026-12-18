@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { sevLabel } from '../shared/format';
-import { STATE_LABEL, StateFilter, bandLabel, countStates, filterRecent, isStateFilter, pct } from './recent-model';
+import { STATE_LABEL, ScoreState, StateFilter, bandLabel, countStates, filterRecent, isStateFilter, pct } from './recent-model';
 
 @Component({
   selector: 'app-recent',
@@ -18,7 +18,9 @@ export class Recent implements OnInit {
   private readonly router = inject(Router);
   protected readonly SortDesc = ClrDatagridSortOrder.DESC;
   protected readonly sevLabel = sevLabel;
-  protected readonly STATE_LABEL = STATE_LABEL;
+  protected stateLabel(s: ScoreState): string {
+    return STATE_LABEL[s];
+  }
   protected readonly bandLabel = bandLabel;
   protected readonly pct = pct;
 
