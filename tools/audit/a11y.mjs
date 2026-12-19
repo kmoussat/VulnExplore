@@ -16,6 +16,8 @@ const mp = await mobile.newPage();
 // Clarity's modal template puts one screen-reader-only live node outside any landmark (axe 'region'). It is inside the component and cannot be fixed here; only that node is excluded, only for the modal audits (docs/ACCESSIBILITY.md).
 const MODAL_UPSTREAM = ['.modal > .clr-sr-only'];
 async function audit(name, exclude = [], page = p) {
+  // Let finite animations (page and panel fade-ins) finish: axe would otherwise measure half-transparent text and report false contrast failures. Looping animations (loading skeletons) are left alone.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   await page.evaluate(axeSrc);
   const r = await page.evaluate(async (exclude) => await window.axe.run(exclude.length ? { exclude: exclude.map((x) => [x]) } : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }), exclude);
   results[name] = r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, sample: v.nodes[0].html.slice(0, 160), target: v.nodes[0].target.join(' ') }));
