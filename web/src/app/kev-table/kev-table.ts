@@ -8,6 +8,8 @@ import { dueInfo, today } from '../shared/dates';
 import { fmtScore, sevLabel } from '../shared/format';
 import { SeenService } from '../shared/seen.service';
 import { narrowSignal } from '../shared/narrow';
+import { Icon } from '../icons/icon';
+import { Sparkline } from '../sparkline/sparkline';
 import { CardItem, CardList } from '../cards/card-list';
 import { Drawer, DrawerData } from '../drawer/drawer';
 import { SavedViewsBar } from '../saved-views/saved-views-bar';
@@ -21,7 +23,7 @@ export const DUE_SOON_DAYS = 30;
 
 @Component({
   selector: 'app-kev-table',
-  imports: [Skeleton, TPipe, ClrDatagridModule, RouterLink, CardList, Drawer, SavedViewsBar],
+  imports: [Skeleton, TPipe, ClrDatagridModule, RouterLink, CardList, Drawer, SavedViewsBar, Icon, Sparkline],
   templateUrl: './kev-table.html',
   styleUrl: './kev-table.scss',
 })

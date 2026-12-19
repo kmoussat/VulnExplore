@@ -14,6 +14,24 @@
       <div class="ve-stat"><span class="ve-stat-n">{{ t().last90 }}</span><span class="ve-stat-l">{{ 'added in the 90 days up to {0}' | t: [(t().asOf)] }}</span></div>
     </section>
 
+    <section class="ve-chart" aria-labelledby="c-area">
+      <h2 id="c-area">{{ 'Additions and ransomware over time' | t }}</h2>
+      <app-area-chart [labels]="monthLabels()" [series]="areaSeries()" [label]="'Area chart of entries added per month, with the ones used in ransomware as a dashed line. A table of values follows.' | t" />
+    </section>
+    <section class="ve-chart" aria-labelledby="c-tree">
+      <h2 id="c-tree">{{ 'Biggest vendors' | t }}</h2>
+      <p class="ve-lede">{{ 'Each tile is a vendor; the area is its number of known exploited CVEs. Select a tile to open the vendor.' | t }}</p>
+      <app-treemap [items]="vendorTiles()" [link]="vendorLink" [label]="'Treemap of the vendors with the most known exploited CVEs' | t" />
+    </section>
+    <section class="ve-chart" aria-labelledby="c-cwe">
+      <h2 id="c-cwe">{{ 'Most common weakness types' | t }}</h2>
+      <ul class="ve-rank">
+        @for (c of cweRank(); track c.id) {
+          <li><a [routerLink]="['/cwe', c.id]">{{ cweLabel(c.id) }}</a><span class="ve-rank-bar" aria-hidden="true"><span [style.width.%]="(c.count / cweMax()) * 100"></span></span><span class="ve-rank-n">{{ c.count }}</span></li>
+        }
+      </ul>
+    </section>
+
     <div class="ve-charts">
       <section class="ve-chart" aria-labelledby="c-months">
         <h2 id="c-months">{{ 'Additions per month' | t }}</h2>

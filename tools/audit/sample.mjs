@@ -33,5 +33,6 @@ export async function sample(base) {
     const day = await get(`inferred/${days[0].date}.json`);
     inferred = Object.keys(day).sort().find((k) => day[k].cwe && day[k].affected) ?? Object.keys(day).sort()[0] ?? '';
   } catch { /* inferred data is optional */ }
-  return { cve, vendor, product, fresh, estimated, inferred, vendorSlug, cweId, second, rows: Object.keys(items).length };
+  const productSlug = slugOf(items[cve].product);
+  return { cve, vendor, product, productSlug, fresh, estimated, inferred, vendorSlug, cweId, second, rows: Object.keys(items).length };
 }

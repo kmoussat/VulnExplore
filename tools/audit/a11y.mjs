@@ -64,10 +64,15 @@ for (const mode of ['light', 'dark']) {
   await p.getByLabel('CVSS 3.1 / 3.0').check(); await p.waitForTimeout(200);
   await audit(`calculator-v3-${mode}`, MODAL_UPSTREAM);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale'], ['vendors', '/vendors', 'clr-dg-row'], ['digest', '/digest', 'h2']]) {
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale'], ['vendors', '/vendors', 'clr-dg-row'], ['digest', '/digest', 'h2'], ['check', '/check', 'h1'], ['changelog', '/changelog', 'h1'], ['accessibility', '/accessibility', 'h1'], ['product', '/product/' + SAMPLE.vendorSlug + '/' + SAMPLE.productSlug, 'h1'], ['watchlist-empty', '/watchlist', 'h1']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await theme(mode);
     await audit(`${name}-${mode}`);
   }
+  await p.goto(BASE + '/watchlist'); await p.evaluate((id) => localStorage.setItem('ve-watch-v1', JSON.stringify([{ id, since: '2020-01-01', state: { kev: false, score: 'none', exploit: false, cwe: false } }])), SAMPLE.cve); await p.goto(BASE + '/watchlist'); await p.waitForSelector('table, .ve-wl'); await theme(mode);
+  await audit(`watchlist-items-${mode}`);
+  await p.evaluate(() => localStorage.removeItem('ve-watch-v1'));
+  await p.goto(BASE + `/check?product=${encodeURIComponent(SAMPLE.product)}&version=1.0`); await p.waitForSelector('h1'); await theme(mode); await p.waitForTimeout(500);
+  await audit(`check-result-${mode}`);
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await theme(mode);
   await p.keyboard.press('Control+k'); await p.waitForSelector('#ve-pal-q'); await p.fill('#ve-pal-q', 'forti'); await p.waitForTimeout(300);
   await audit(`palette-${mode}`);

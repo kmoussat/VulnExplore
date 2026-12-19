@@ -140,18 +140,19 @@ export function slug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
 }
 
-export const STATIC_ROUTES = ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about'];
+export const STATIC_ROUTES = ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about', '/check', '/changelog', '/accessibility', '/compare'];
 
 /**
  * sitemap.xml: the fixed pages, one page per vendor and per weakness type, and one per known exploited CVE.
- * `extra` = { lastmod, vendors: [slug], cwes: [id], cveDates: {id: 'YYYY-MM-DD'} }; every date is optional.
+ * `extra` = { lastmod, vendors: [slug], products: ['vendor-slug/product-slug'], cwes: [id], cveDates: {id: 'YYYY-MM-DD'} }; every date is optional.
  */
 export function sitemap(site, ids, extra = {}) {
-  const { lastmod = null, vendors = [], cwes = [], cveDates = {} } = extra;
+  const { lastmod = null, vendors = [], products = [], cwes = [], cveDates = {} } = extra;
   const entry = (loc, date) => `  <url><loc>${esc(loc)}</loc>${date ? `<lastmod>${esc(date)}</lastmod>` : ''}</url>`;
   const lines = [
     ...STATIC_ROUTES.map((r) => entry(`${site}${r === '/' ? '/' : r}`, lastmod)),
     ...vendors.map((v) => entry(`${site}/vendor/${v}`, lastmod)),
+    ...products.map((v) => entry(`${site}/product/${v}`, lastmod)),
     ...cwes.map((c) => entry(`${site}/cwe/${c}`, lastmod)),
     ...ids.map((id) => entry(`${site}/cve/${id}`, cveDates[id] ?? lastmod)),
   ];
@@ -257,10 +258,11 @@ export function run(dist, siteEnv) {
   writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}`);
   if (site) {
     const vendors = [...new Set(ids.map((id) => slug(kev[id].vendor)))].sort();
+    const products = [...new Set(ids.map((id) => `${slug(kev[id].vendor)}/${slug(kev[id].product)}`))].sort();
     const cwes = [...new Set(ids.flatMap((id) => [...(kev[id].cwes ?? []), ...(nvd[id]?.cwes ?? [])]).filter((c) => /^CWE-\d{1,5}$/.test(c)))].sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
     const lastmod = String(manifest.generated_at ?? '').slice(0, 10) || null;
     const cveDates = Object.fromEntries(ids.map((id) => [id, (nvd[id]?.modified ?? '').slice(0, 10) || kev[id].added]));
-    writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(site, ids, { lastmod, vendors, cwes, cveDates }));
+    writeFileSync(path.join(dist, 'sitemap.xml'), sitemap(site, ids, { lastmod, vendors, products, cwes, cveDates }));
     writeFileSync(path.join(dist, 'llms.txt'), llmsTxt(site, { kev: ids.length }));
     const shell = withJsonLd(withShellSocial(template, site), datasetJsonLd(site, manifest));
     writeFileSync(path.join(dist, 'index.html'), shell);

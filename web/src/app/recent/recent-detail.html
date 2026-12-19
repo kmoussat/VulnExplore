@@ -26,6 +26,8 @@
         @if (r.rec.status) { <span class="label">{{ 'NVD status: {0}' | t: [(r.rec.status)] }}</span> }
       </p>
 
+      <p class="ve-copy"><app-watch-button [cve]="r.cve" /></p>
+
       <h2>{{ 'Description' | t }}</h2>
       <app-mt-box [text]="r.rec.desc" />
       @if (r.rec.desc.length >= 1500) { <p class="ve-muted">{{ 'The description is shortened here. See the NVD record for the full text.' | t }}</p> }

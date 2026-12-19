@@ -1,5 +1,5 @@
 import { isSafeUrl } from '../shared/format';
-import { EpssShard, KevItem, KevRow, Manifest, NvdShard, SignalShard } from './models';
+import { EpssShard, EpssTrend, KevItem, KevRow, Manifest, NvdShard, SignalShard } from './models';
 
 /** CVE years whose EPSS/NVD shards contain at least one KEV entry (only these need to be fetched). */
 export function neededYears(ids: string[], manifest: Manifest): { epss: number[]; nvd: number[] } {
@@ -11,7 +11,7 @@ export function neededYears(ids: string[], manifest: Manifest): { epss: number[]
 }
 
 /** Joins the three published sources into one row per KEV entry. Framework-free: used by the web app and the MCP server. */
-export function joinRows(kevItems: Record<string, KevItem>, epss: EpssShard, nvd: NvdShard, signals: SignalShard = {}): KevRow[] {
+export function joinRows(kevItems: Record<string, KevItem>, epss: EpssShard, nvd: NvdShard, signals: SignalShard = {}, trend: EpssTrend | null = null): KevRow[] {
   return Object.keys(kevItems).map((cve) => {
     const item = kevItems[cve];
     const score = epss[cve];
@@ -35,6 +35,7 @@ export function joinRows(kevItems: Record<string, KevItem>, epss: EpssShard, nvd
       allRefs: refs,
       signals: signals[cve] ?? null,
       exploitCode: !!(signals[cve]?.edb?.length || signals[cve]?.msf?.length),
+      trend: trend?.items[cve] && score ? [...trend.items[cve], score[0]] : null,
     };
   });
 }

@@ -1,0 +1,18 @@
+<div class="ve-rm" [class.compact]="compact()" [attr.data-level]="risk().level">
+  <p class="ve-rm-head">
+    <strong class="ve-rm-level">{{ label() | t }}</strong>
+    <span class="ve-rm-pts">{{ '{0} of 100' | t: [(risk().points)] }}</span>
+  </p>
+  <div class="ve-rm-track" role="img" [attr.aria-label]="'Urgency {0} of 100: {1}' | t: [(risk().points), (label() | t)]">
+    <span class="ve-rm-fill" [style.width.%]="pct()"></span>
+    @for (t of ticks; track t) { <span class="ve-rm-tick" [style.left.%]="t"></span> }
+  </div>
+  @if (!compact()) {
+    <ul class="ve-rm-reasons">
+      @for (r of risk().reasons; track r.key) {
+        <li><app-icon [name]="iconOf(r.key)" /> <span class="ve-rm-pt">+{{ r.points }}</span> {{ r.text | t: r.params }}</li>
+      }
+    </ul>
+    <p class="ve-rm-note">{{ 'A reading aid that adds up the signals above to put a long list in order. It is not a CVSS score and not a prediction for your systems.' | t }}</p>
+  }
+</div>

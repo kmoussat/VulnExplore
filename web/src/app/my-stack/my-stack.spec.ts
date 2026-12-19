@@ -48,7 +48,7 @@ describe('MyStack', () => {
 
   it('lists only the vulnerabilities that affect the listed version, with counts', async () => {
     const { el } = await setup([['fortinet', 'fortios', '6.0.3']]);
-    const cves = Array.from(el.querySelectorAll('tbody tr td:first-child')).map((c) => c.textContent?.trim());
+    const cves = Array.from(el.querySelectorAll('table:not(app-stack-overview table) tbody tr td:first-child')).map((c) => c.textContent?.trim());
     expect(cves).toEqual(['CVE-1']);
     expect(el.textContent).toContain('1 found');
     expect(el.textContent).toContain('Affects your version');
@@ -56,7 +56,7 @@ describe('MyStack', () => {
 
   it('without a version shows every CVE for the product as possible, ransomware first', async () => {
     const { el } = await setup([['fortinet', 'fortios', '']]);
-    const cves = Array.from(el.querySelectorAll('tbody tr td:first-child')).map((c) => c.textContent?.trim());
+    const cves = Array.from(el.querySelectorAll('table:not(app-stack-overview table) tbody tr td:first-child')).map((c) => c.textContent?.trim());
     expect(cves).toEqual(['CVE-2', 'CVE-1']);
     expect(el.textContent).toContain('Version not given');
   });
@@ -81,7 +81,7 @@ describe('MyStack', () => {
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
     f.detectChanges();
     expect(inv.items().length).toBe(1);
-    expect(el.querySelector('tbody tr td:first-child')?.textContent?.trim()).toBe('CVE-1');
+    expect(el.querySelector('table:not(app-stack-overview table) tbody tr td:first-child')?.textContent?.trim()).toBe('CVE-1');
     expect((el.querySelector('#ve-product') as HTMLInputElement).value).toBe('');
   });
 

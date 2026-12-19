@@ -9,6 +9,7 @@ import { ResultRow, checkInventory, itemLabel } from '../inventory/results';
 import { downloadText, toCsv } from '../shared/csv';
 import { stackReport } from '../inventory/report';
 import { AlertService } from '../alerts/alert.service';
+import { StackOverview } from '../stack-overview/stack-overview';
 import { diffSnapshot, loadSnapshot, saveSnapshot } from '../inventory/history';
 import { SeenService } from '../shared/seen.service';
 import { today } from '../shared/dates';
@@ -18,7 +19,7 @@ import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-my-stack',
-  imports: [Skeleton, TPipe, RouterLink],
+  imports: [Skeleton, TPipe, RouterLink, StackOverview],
   templateUrl: './my-stack.html',
   styleUrl: './my-stack.scss',
 })

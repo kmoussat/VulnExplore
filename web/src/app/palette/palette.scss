@@ -12,3 +12,5 @@
 .ve-pal-empty, .ve-pal-foot { color: var(--ve-text-muted); font-size: 0.75rem; }
 .ve-pal-foot { margin: 0.5rem 0 0; }
 .ve-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes ve-pop { from { transform: translateY(-0.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.ve-pal { animation: ve-pop 0.15s ease-out; }

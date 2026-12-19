@@ -20,6 +20,7 @@ const PAGE = 100;
   styleUrl: './vendor.scss',
 })
 export class Vendor implements OnInit {
+  protected readonly productSlug = slug;
   readonly id = input<string>('');
   protected readonly data = inject(DataService);
   private readonly title = inject(Title);

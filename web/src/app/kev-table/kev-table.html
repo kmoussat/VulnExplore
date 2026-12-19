@@ -76,7 +76,7 @@
       <app-card-list [items]="cards()" [label]="'Known exploited vulnerabilities' | t" />
     } @else {
     <clr-datagrid>
-      <clr-dg-placeholder>{{ 'No vulnerabilities match these filters.' | t }}</clr-dg-placeholder>
+      <clr-dg-placeholder><app-icon name="search" /> {{ 'No vulnerabilities match these filters.' | t }} {{ 'Clear a filter or shorten the search to see more.' | t }}</clr-dg-placeholder>
       <clr-dg-column [clrDgSortBy]="'cve'">{{ 'CVE' | t }}</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'vendor'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Vendor' | t }}</ng-container></clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'product'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Product' | t }}</ng-container></clr-dg-column>
@@ -85,6 +85,7 @@
       <clr-dg-column [clrDgSortBy]="'ransomwareKnown'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Ransomware' | t }}</ng-container></clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'cvssSort'"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'CVSS' | t }}</ng-container></clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'epssSort'" [clrDgSortOrder]="SortDesc"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'EPSS' | t }}</ng-container></clr-dg-column>
+      <clr-dg-column><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'EPSS trend' | t }}</ng-container></clr-dg-column>
 
       <clr-dg-row *clrDgItems="let r of filtered()">
         <clr-dg-cell><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a> <button type="button" class="btn btn-sm btn-link ve-prev" (click)="preview(r, $event)" [attr.aria-label]="'Preview {0}' | t: [(r.cve)]">{{ 'Preview' | t }}</button>@if (r.exploitCode) { <span class="ve-exploit" [attr.title]="'Public exploit code exists (Exploit-DB or Metasploit)' | t">{{ 'Exploit' | t }}</span> }</clr-dg-cell>
@@ -98,7 +99,7 @@
         </clr-dg-cell>
         <clr-dg-cell>
           @if (r.ransomwareKnown) {
-            <span class="label label-danger">{{ 'Known' | t }}</span>
+            <span class="label label-danger"><app-icon name="ransomware" /> {{ 'Known' | t }}</span>
           } @else {
             <span class="ve-muted">{{ 'Not known' | t }}</span>
           }
@@ -120,6 +121,9 @@
           } @else {
             <span class="ve-muted">{{ 'No score' | t }}</span>
           }
+        </clr-dg-cell>
+        <clr-dg-cell>
+          @if (r.trend) { <app-sparkline [values]="r.trend" /> } @else { <span class="ve-muted">-</span> }
         </clr-dg-cell>
 
       </clr-dg-row>

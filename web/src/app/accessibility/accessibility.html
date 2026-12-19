@@ -1,0 +1,29 @@
+<h1>{{ 'Accessibility statement' | t }}</h1>
+<p class="ve-lede">{{ 'We aim for WCAG 2.2 level AA. This page says what we check, what we have found, and what we have not been able to test. Last reviewed 2026-12-19.' | t }}</p>
+
+<h2>{{ 'What is checked on every change' | t }}</h2>
+<ul>
+  <li>{{ 'An automated axe-core audit (WCAG 2.0, 2.1 and 2.2 level A and AA, plus best practices) runs in the project\'s continuous integration against the production build, in the light and the dark theme, on every page and on the dialogs (calculator, quick actions, preview panel, first-visit tips), and on the mobile card view. At the last review it reported no violations.' | t }}</li>
+  <li>{{ 'The same run checks the four colour palettes. In every palette the text pairs have a contrast of at least 5.7 to 1.' | t }}</li>
+  <li>{{ 'A keyboard check confirms that the skip link appears on the first Tab key press and moves focus to the content.' | t }}</li>
+  <li>{{ 'Links and buttons in tables and the footer have a target of at least 24 by 24 pixels (WCAG 2.2 target size).' | t }}</li>
+</ul>
+
+<h2>{{ 'What you can adjust' | t }}</h2>
+<ul>
+  <li><a routerLink="/settings">{{ 'Settings' | t }}</a>{{ ': light or dark, a high-contrast palette with underlined links, text size up to 150%, compact or comfortable tables, and 20 interface languages (Arabic and Hebrew switch the page to right-to-left).' | t }}</li>
+  <li>{{ 'Animations are switched off when your system asks for reduced motion.' | t }}</li>
+  <li>{{ 'Everything can be used with the keyboard:' | t }} <kbd>/</kbd> {{ 'searches,' | t }} <kbd>c</kbd> {{ 'opens the calculator,' | t }} <kbd>Ctrl</kbd>+<kbd>K</kbd> {{ 'opens quick actions, and dialogs close with' | t }} <kbd>Esc</kbd> {{ 'and return focus to where you were.' | t }}</li>
+  <li>{{ 'Charts have a text table of the same values under them; icons always sit next to a text label.' | t }}</li>
+</ul>
+
+<h2>{{ 'Known limits' | t }}</h2>
+<ul>
+  <li>{{ 'The automated audit finds roughly a third of the possible problems. We have not yet tested the site by hand with a screen reader, with magnification at 400%, or with Windows high-contrast mode. We would like to.' | t }}</li>
+  <li>{{ 'The audit excludes one element that the Clarity modal component places outside any landmark (a hidden live-region node). It is inside the component and we cannot change it here.' | t }}</li>
+  <li>{{ 'The interface translations were made with the help of a language model and have not been read by native speakers; some sentences built from fragments may read awkwardly. Text from NVD, CISA and the CVE records is in English unless you ask for an on-device translation.' | t }}</li>
+  <li>{{ 'Estimates and extracted data are labelled in words as well as by their dashed outline, but their wording has not been tested with users.' | t }}</li>
+</ul>
+
+<h2>{{ 'Tell us' | t }}</h2>
+<p>{{ 'If something does not work for you, open an issue at' | t }} <a [href]="repo + '/issues'" target="_blank" rel="noopener noreferrer">{{ '{0}/issues' | t: [(repo)] }}</a>{{ '. Say what you were trying to do, what happened, and which browser and assistive technology you use.' | t }}</p>

@@ -1,0 +1,47 @@
+<h1>{{ 'Watchlist' | t }}</h1>
+<p class="ve-lede">{{ 'CVEs you follow. Each time you open this page, what changed since you last looked is marked. The list is kept in this browser only.' | t }}</p>
+@if (watch.items().length === 0) {
+  <div class="ve-empty">
+    <app-icon name="star" />
+    <p><strong>{{ 'You are not watching any CVE yet.' | t }}</strong></p>
+    <p>{{ 'Open a CVE page and press "Watch this CVE". Good candidates: one you are patching, one that has no score yet, or one that is not in the catalog but worries you.' | t }}</p>
+    <p><a class="btn btn-sm btn-outline" routerLink="/recent">{{ 'Browse recent CVEs' | t }}</a> <a class="btn btn-sm btn-outline" routerLink="/exploited">{{ 'Browse exploited CVEs' | t }}</a></p>
+  </div>
+} @else if (data.state().status === 'ready') {
+  <p role="status">{{ '{0} watched, {1} with changes since you last looked.' | t: [(watch.items().length), (changed())] }}</p>
+  <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Watched CVEs table' | t">
+    <table class="table table-compact">
+      <thead><tr><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'What it is' | t }}</th><th scope="col">{{ 'Status' | t }}</th><th scope="col">{{ 'Changes' | t }}</th><th scope="col"><span class="ve-sr-only">{{ 'Actions' | t }}</span></th></tr></thead>
+      <tbody>
+        @for (r of rows(); track r.w.id) {
+          <tr>
+            <td>
+              @if (r.kev) { <a class="ve-cve" [routerLink]="['/cve', r.w.id]">{{ r.w.id }}</a> }
+              @else { <a class="ve-cve" [routerLink]="['/recent', r.w.id]">{{ r.w.id }}</a> }
+              <br /><span class="ve-muted">{{ 'Since {0}' | t: [(r.w.since)] }}</span>
+            </td>
+            <td>{{ r.title || ('Not in the data loaded here' | t) }}</td>
+            <td>
+              @if (r.cur.kev) { <span class="label label-danger"><app-icon name="exploited" /> {{ 'Known exploited' | t }}</span> }
+              @if (r.cur.score === 'none') { <span class="label">{{ 'Not scored yet' | t }}</span> }
+              @if (r.cur.score === 'cna') { <span class="label">{{ 'Scored by its CNA' | t }}</span> }
+              @if (r.cur.score === 'nvd') { <span class="label">{{ 'Scored by NVD' | t }}</span> }
+              @if (r.cur.score === 'unknown' && !r.cur.kev) { <span class="ve-muted">{{ 'Unknown' | t }}</span> }
+              @if (r.cur.exploit) { <span class="label label-warning"><app-icon name="exploit" /> {{ 'Exploit code' | t }}</span> }
+            </td>
+            <td>
+              @for (c of r.changes; track c) { <span class="ve-chg"><app-icon name="fresh" /> {{ c | t }}</span><br /> }
+              @if (!r.changes.length) { <span class="ve-muted">{{ 'No change' | t }}</span> }
+            </td>
+            <td class="ve-nowrap">
+              @if (r.changes.length) { <button type="button" class="btn btn-sm btn-link" (click)="seen(r)">{{ 'Mark as seen' | t }}</button> }
+              <button type="button" class="btn btn-sm btn-link" (click)="watch.remove(r.w.id)" [attr.aria-label]="'Stop watching {0}' | t: [(r.w.id)]">{{ 'Stop watching' | t }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-skeleton />
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema/v1/epss-trend.schema.json",
+  "title": "EPSS trend of the known exploited CVEs (v1)",
+  "description": "epss_trend.json. The EPSS score (FIRST) of each known exploited CVE on up to three earlier dates, oldest first; null where FIRST's file had no score that day.",
+  "type": "object",
+  "required": [
+    "dates",
+    "items"
+  ],
+  "properties": {
+    "dates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+    },
+    "items": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

@@ -91,10 +91,13 @@ test('slug matches the pipeline rule', () => {
 });
 
 test('the sitemap lists fixed pages, vendors, weaknesses and CVEs, with dates, and escapes everything', () => {
-  const xml = sitemap('https://s.example', ['CVE-2024-0001'], { lastmod: '2026-12-18', vendors: ['acme', 'a&b'], cwes: ['CWE-79'], cveDates: { 'CVE-2024-0001': '2026-01-02' } });
-  for (const loc of ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about']) assert.ok(xml.includes(`<loc>https://s.example${loc}</loc>`), loc);
+  const xml = sitemap('https://s.example', ['CVE-2024-0001'], { lastmod: '2026-12-18', vendors: ['acme', 'a&b'], products: ['acme/widget', 'a&b/x'], cwes: ['CWE-79'], cveDates: { 'CVE-2024-0001': '2026-01-02' } });
+  for (const loc of ['/', '/exploited', '/recent', '/my-stack', '/trends', '/scoreboard', '/status', '/about', '/check', '/changelog', '/accessibility', '/compare']) assert.ok(xml.includes(`<loc>https://s.example${loc}</loc>`), loc);
   assert.ok(xml.includes('<loc>https://s.example/vendor/acme</loc><lastmod>2026-12-18</lastmod>'));
   assert.ok(xml.includes('<loc>https://s.example/vendor/a&amp;b</loc>'));
+  assert.ok(xml.includes('<loc>https://s.example/product/acme/widget</loc><lastmod>2026-12-18</lastmod>'));
+  assert.ok(xml.includes('<loc>https://s.example/product/a&amp;b/x</loc>'));
+  assert.ok(!xml.includes('/watchlist'));
   assert.ok(xml.includes('<loc>https://s.example/cwe/CWE-79</loc>'));
   assert.ok(xml.includes('<loc>https://s.example/cve/CVE-2024-0001</loc><lastmod>2026-01-02</lastmod>'));
 });

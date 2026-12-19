@@ -225,10 +225,12 @@
   margin-inline: auto 0.5rem;
   display: flex;
   align-items: center;
+  flex: 0 1 15rem; /* shrinks when the nav and the buttons need the room, so the theme button is never pushed off screen */
+  min-width: 6rem;
 }
 .ve-search-input {
-  width: 15rem;
-  max-width: 28vw;
+  width: 100%;
+  min-width: 0;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--ve-cream);
   border-radius: 4px;
@@ -490,7 +492,13 @@ body[data-ve-density='compact'] .ve-stat {
   font-size: 0.75rem;
   cursor: pointer;
 }
-@media (max-width: 760px) {
+@media (max-width: 1280px) {
+  .ve-nav .ve-nav-extra,
+  .ve-theme-prefix {
+    display: none; /* About stays reachable from the footer; the theme button keeps its label */
+  }
+}
+@media (max-width: 1100px) {
   .ve-search,
   .ve-header .ve-calc-btn,
   .ve-header a.ve-settings-link {
@@ -498,6 +506,11 @@ body[data-ve-density='compact'] .ve-stat {
   }
   .ve-search-btn {
     display: inline-flex;
+  }
+}
+@media (max-width: 760px) {
+  .ve-nav a:nth-child(n + 4) {
+    display: none; /* Trends and the rest stay reachable from the footer and the quick-actions dialog */
   }
 }
 
@@ -513,5 +526,22 @@ a.ve-cve {
   }
   .ve-nav a:nth-child(n + 4) {
     display: none; /* Trends, Vendors... stay reachable from the footer and the quick-actions dialog */
+  }
+}
+
+/* Motion: a short fade when a page appears, a slide for panels. All of it is off when the system asks for reduced motion. */
+@keyframes ve-fade-in {
+  from { opacity: 0; transform: translateY(0.25rem); }
+  to { opacity: 1; transform: none; }
+}
+router-outlet + * {
+  animation: ve-fade-in 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  router-outlet + *,
+  .ve-dr,
+  .ve-pal,
+  .ve-tour {
+    animation: none !important;
   }
 }

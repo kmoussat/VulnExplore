@@ -1,0 +1,20 @@
+:host { display: block; margin: 1rem 0 1.5rem; }
+.ve-so-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0; }
+.ve-so-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5rem; align-items: center; min-width: 9rem; flex: 1 1 9rem; padding: 0.5rem 0.75rem; border: 1px solid var(--cds-alias-object-border-color); border-inline-start: 0.35rem solid var(--ve-yellow-500); border-radius: 4px; background: var(--cds-alias-object-container-background); }
+.ve-so-n { font-size: 1.6rem; font-weight: 600; color: var(--ve-accent); }
+.ve-so-l { grid-column: 1 / -1; color: var(--ve-text-muted); font-size: 0.75rem; }
+.ve-so-cmp, .ve-so-sub { color: var(--ve-text-muted); font-size: 0.8rem; margin: 0.25rem 0; }
+.ve-so-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; margin: 0.5rem 0; }
+.ve-so-bars { list-style: none; margin: 0; padding: 0; }
+.ve-so-bars li { display: grid; grid-template-columns: minmax(6rem, 40%) 1fr 2rem; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
+.ve-so-bl { overflow-wrap: anywhere; font-size: 0.8rem; }
+.ve-so-bar { display: block; height: 0.6rem; background: var(--cds-alias-object-border-color); border-radius: 3px; overflow: hidden; }
+.ve-so-bar span { display: block; height: 100%; background: var(--ve-accent-fill); }
+.ve-so-bn { text-align: end; font-variant-numeric: tabular-nums; }
+.ve-so-urg { min-width: 9rem; }
+.ve-so-chip { display: inline-block; margin: 0.1rem 0.25rem 0.1rem 0; padding: 0 0.4rem; border: 1px solid var(--cds-alias-object-border-color); border-radius: 3px; font-size: 0.7rem; }
+.ve-yearly { display: flex; align-items: flex-end; gap: 0.35rem; height: 8rem; padding-top: 1.2rem; overflow-x: auto; }
+.ve-year { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 2.2rem; }
+.ve-year-bar { display: block; width: 1.4rem; min-height: 2px; background: var(--ve-accent-fill); border-radius: 2px 2px 0 0; }
+.ve-year-n, .ve-year-l { font-size: 0.65rem; color: var(--ve-text-muted); }
+.ve-cve { font-family: monospace; white-space: nowrap; }

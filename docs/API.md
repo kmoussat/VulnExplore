@@ -63,4 +63,4 @@ The same data is available to AI assistants through a local, read-only MCP serve
 
 
 ## Signals and badges
-`signals.json` (see DATA_LAYOUT.md) lists public exploit code per CVE as links. Badges: `https://<site>/badges/<CVE>.svg`.
+`signals.json` (see DATA_LAYOUT.md) lists public exploit code per CVE as links. `epss_trend.json` gives the EPSS score of each catalog CVE 30, 14 and 7 days ago (schema `schema/v1/epss-trend.schema.json`). Badges: `https://<site>/badges/<CVE>.svg`.

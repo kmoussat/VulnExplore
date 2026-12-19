@@ -46,3 +46,6 @@ Source: https://www.cve.org/Legal/TermsOfUse (JavaScript-rendered; read in headl
 - **Metasploit** `db/modules_metadata_base.json` (github.com/rapid7/metasploit-framework, BSD-3-Clause, about 11 MB, 7,300 modules). We keep exploit modules only, with path, name and rank, and link to the module source. Paths are matched against `/modules/exploits/...rb` before a link is built.
 - **FIRST EPSS API** (`api.first.org/data/v1/epss`, `Access-Control-Allow-Origin: *`): called from the visitor's browser only when they click "Show EPSS history" on a CVE page; allowed by `connect-src` in firebase.json. The build and the pipeline never call it.
 - Not used: PoC-in-GitHub (CC0) because it needs one request per CVE (the file for Log4Shell alone is 600 kB).
+
+## FIRST EPSS daily archive: verified 2026-12-19
+Past daily files are at `https://epss.empiricalsecurity.com/epss_scores-YYYY-MM-DD.csv.gz` (about 3 MB each, same format as the current file). The pipeline reads three of them (30, 14 and 7 days back) for the trend file. Same terms as the current file (see the EPSS section above): free, attribution requested.

@@ -10,3 +10,7 @@
 .ve-dr-facts dt { color: var(--ve-text-muted); }
 .ve-dr-facts dd { margin: 0; }
 .ve-dr-desc { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes ve-slide-in { from { transform: translateX(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.ve-dr { animation: ve-slide-in 0.18s ease-out; }
+:host-context([dir='rtl']) .ve-dr { animation-name: ve-slide-in-rtl; }
+@keyframes ve-slide-in-rtl { from { transform: translateX(-2rem); opacity: 0; } to { transform: none; opacity: 1; } }

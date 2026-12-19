@@ -8,6 +8,7 @@ Layout under <out>/:
   feeds/vendor/<slug>.xml  the same per vendor; feeds/unscored.xml: recent CVEs with no score yet (only with a site URL)
   nvd/<year>.json          {CVE: {published, modified, status, desc, cvss[], best, cwes[], ssvc, cpes[], refs[], tags[]}}
                            (NVD records for the KEV CVEs only, sharded by CVE year)
+  epss_trend.json          {dates: [3 dates, oldest first], items: {CVE: [EPSS on each date or null]}} for the known exploited CVEs (only with --trend)
   signals.json             {items: {CVE: {edb: [...], msf: [...], edb_total, msf_total}}} public exploit code (Exploit-DB, Metasploit) for the CVEs shown
   fresh/index.json         {window, days: [{date, count, unscored, bytes}]} newest first (only with a fresh window)
   fresh/<YYYY-MM-DD>.json  {CVE: {published, modified, status, desc, cvss[], best, state, cwes[], ssvc, products[], refs[], refs_total}}
@@ -42,7 +43,7 @@ def _guard(previous: dict | None, metas: dict[str, dict]) -> None:
             raise ContractError(f"{name}: record count fell from {old} to {meta['count']} (more than {MAX_DROP:.0%}); use --force to publish anyway")
 
 
-def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None, site_url: str | None = None, fresh: tuple[dict, dict] | None = None, signals: tuple[dict, dict] | None = None) -> dict:
+def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fetch_info: dict, now: dt.datetime | None = None, force: bool = False, nvd: tuple[dict, dict] | None = None, previous_manifest: dict | None = None, site_url: str | None = None, fresh: tuple[dict, dict] | None = None, signals: tuple[dict, dict] | None = None, trend: dict | None = None) -> dict:
     out_dir = pathlib.Path(out_dir)
     previous = previous_manifest  # e.g. the manifest of the live site, when the output directory is fresh (CI)
     if previous is None and (out_dir / "manifest.json").exists():
@@ -80,6 +81,8 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
             index.append({"date": date, "count": len(recs), "unscored": sum(1 for r in recs.values() if r["state"] == "none"), "bytes": len(blob)})
         files["fresh/index.json"] = dumps({"days": index})
 
+    if trend and trend.get("items"):
+        files["epss_trend.json"] = dumps(trend)
     if signals:
         files["signals.json"] = dumps({"items": signals[1]})
 
@@ -98,6 +101,7 @@ def build(out_dir: pathlib.Path, kev_meta, kev_items, epss_meta, epss_scores, fe
             **({"nvd": {**nvd[0], **fetch_info.get("nvd", {})}} if nvd else {}),
             **({"fresh": {**fresh[0], **fetch_info.get("fresh", {})}} if fresh else {}),
             **({"signals": {**signals[0], **fetch_info.get("signals", {})}} if signals else {}),
+            **({"trend": {"dates": trend["dates"], "count": len(trend["items"])}} if trend and trend.get("items") else {}),
         },
         **({"fresh_days": sorted(fresh_days)} if fresh else {}),
         "epss_years": sorted(shards),

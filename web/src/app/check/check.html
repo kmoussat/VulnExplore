@@ -1,0 +1,43 @@
+<h1>{{ 'Quick version check' | t }}</h1>
+<p class="ve-lede">{{ 'Type a product and, if you know it, a version. You get the known exploited vulnerabilities that match, without saving anything.' | t }}</p>
+<form class="ve-cmp-form" (submit)="$event.preventDefault(); submit(v.value, p.value, ver.value)">
+  <div class="clr-control-container"><label for="ve-ck-v" class="clr-control-label">{{ 'Vendor (optional)' | t }}</label>
+    <div class="clr-input-wrapper"><input #v id="ve-ck-v" class="clr-input" autocomplete="off" maxlength="100" [placeholder]="'fortinet' | t" [value]="vendor()" /></div></div>
+  <div class="clr-control-container"><label for="ve-ck-p" class="clr-control-label">{{ 'Product' | t }}</label>
+    <div class="clr-input-wrapper"><input #p id="ve-ck-p" class="clr-input" list="ve-ck-products" autocomplete="off" maxlength="100" [placeholder]="'fortios' | t" [value]="product()" /></div>
+    <datalist id="ve-ck-products">@for (x of products(); track x) { <option [value]="x"></option> }</datalist></div>
+  <div class="clr-control-container"><label for="ve-ck-ver" class="clr-control-label">{{ 'Version (optional)' | t }}</label>
+    <div class="clr-input-wrapper"><input #ver id="ve-ck-ver" class="clr-input" autocomplete="off" maxlength="100" placeholder="6.0.3" [value]="version()" /></div></div>
+  <button type="submit" class="btn btn-primary">{{ 'Check' | t }}</button>
+</form>
+
+@if (data.state().status === 'ready') {
+  @if (!asked()) {
+    <div class="ve-empty"><app-icon name="search" /><p>{{ 'Enter a product name to start. Spaces and hyphens do not matter: "palo alto networks" and "paloaltonetworks" are the same.' | t }}</p></div>
+  } @else if (results().length === 0) {
+    <div class="ve-empty">
+      <app-icon name="check" />
+      <p><strong>{{ 'No known exploited vulnerability matches "{0}"{1}.' | t: [(product()), (version() ? ' ' + version() : '')] }}</strong></p>
+      <p>{{ 'That is not a guarantee: the product may be named differently in NVD, may have other vulnerabilities, or may not be in the catalog at all. Try the vendor name, or a shorter product name.' | t }}</p>
+    </div>
+  } @else {
+    <p role="status">{{ '{0} found: {1} affect the version you gave, {2} possibly.' | t: [(results().length), (affected()), (results().length - affected())] }}</p>
+    <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Matching vulnerabilities table' | t">
+      <table class="table table-compact">
+        <thead><tr><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'Vulnerability' | t }}</th><th scope="col">{{ 'Match' | t }}</th><th scope="col">{{ 'Urgency' | t }}</th></tr></thead>
+        <tbody>
+          @for (x of results(); track x.r.match.row.cve) {
+            <tr>
+              <td><a class="ve-cve" [routerLink]="['/cve', x.r.match.row.cve]">{{ x.r.match.row.cve }}</a></td>
+              <td>{{ x.r.match.row.name }}</td>
+              <td>{{ x.r.status === 'affected' ? ('Affects your version' | t) : ('Version not given' | t) }}</td>
+              <td class="ve-so-urg"><app-risk-meter [risk]="x.risk" [compact]="true" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <app-skeleton />
+}

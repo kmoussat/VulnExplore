@@ -46,7 +46,7 @@ for (const mode of ['light', 'dark']) {
   await p.goto(BASE + '/about'); await p.waitForSelector('#sources'); await run('about', mode);
   await p.getByRole('button', { name: 'CVSS calculator' }).first().click(); await p.waitForSelector('#ve-calc-vector'); await p.waitForTimeout(1000); await run('calculator', mode);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale']]) {
+  for (const [name, url, wait] of [['vendor', '/vendor/' + SAMPLE.vendorSlug, '.ve-stat'], ['cwe', '/cwe/' + SAMPLE.cweId, '.ve-stat'], ['compare', `/compare?a=${SAMPLE.cve}&b=${SAMPLE.second}`, 'table.ve-cmp'], ['status', '/status', 'table'], ['scoreboard', '/scoreboard', 'h2'], ['settings', '/settings', '#ve-locale'], ['check', '/check', 'h1'], ['changelog', '/changelog', 'h1'], ['accessibility', '/accessibility', 'h1'], ['product', '/product/' + SAMPLE.vendorSlug + '/' + SAMPLE.productSlug, 'h1'], ['watchlist-empty', '/watchlist', 'h1']]) {
     await p.goto(BASE + url); await p.waitForSelector(wait); await run(name, mode);
   }
   if (SAMPLE.fresh) {

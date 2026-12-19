@@ -12,6 +12,7 @@ export interface Manifest {
     epss: { model_version: string; score_date: string; count: number; attribution: string };
     nvd?: { count: number; timestamp: string; notice: string; license: string };
     fresh?: { count: number; states: { nvd: number; cna: number; none: number }; notice: string; copyright: string };
+    trend?: { dates: string[]; count: number };
     signals?: { count: number; edb_cves?: number; msf_cves?: number; notices: string[] };
     estimates?: { count: number; model: string; min_conf: number; notice: string };
     inferred?: { cwe: number; affected: number; notice: string };
@@ -84,6 +85,8 @@ export interface KevRow extends KevItem {
   /** public exploit code listed for this CVE (Exploit-DB, Metasploit); absent when the data set has no signals */
   signals?: Signal | null;
   exploitCode?: boolean;
+  /** EPSS 30, 14 and 7 days ago and today, oldest first (null where FIRST had no score); absent without trend data */
+  trend?: (number | null)[] | null;
 }
 
 /** Recent-CVE record (fresh/<day>.json): NVD data, scored or not. */
@@ -164,3 +167,8 @@ export interface Signal {
   msf_total?: number;
 }
 export type SignalShard = Record<string, Signal>;
+
+export interface EpssTrend {
+  dates: string[];
+  items: Record<string, (number | null)[]>;
+}

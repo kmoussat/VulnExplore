@@ -240,6 +240,25 @@
               }
             }
           }
+        },
+        "trend": {
+          "type": "object",
+          "required": [
+            "dates",
+            "count"
+          ],
+          "properties": {
+            "dates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },

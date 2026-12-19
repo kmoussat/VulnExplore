@@ -9,7 +9,7 @@ import time
 from . import feed, publish
 from .errors import ContractError, FetchError
 from .http import fetch_cached
-from .sources import epss, fresh, kev, nvd, signals
+from .sources import epss, fresh, kev, nvd, signals, trend
 
 
 def _load(name, url, file_arg, cache, offline):
@@ -74,6 +74,8 @@ def main(argv=None) -> int:
     b.add_argument("--signals", action="store_true", help="also publish public exploit code signals (Exploit-DB and Metasploit; two downloads of about 11 MB each)")
     b.add_argument("--edb-file", help="read the Exploit-DB CSV from this file instead of downloading (implies --signals)")
     b.add_argument("--msf-file", help="read the Metasploit metadata JSON from this file instead of downloading (implies --signals)")
+    b.add_argument("--trend", action="store_true", help="also publish the EPSS of the known exploited CVEs 30, 14 and 7 days ago (three daily archive files of about 3 MB)")
+    b.add_argument("--trend-file", action="append", help="DATE=path of an EPSS archive file (repeatable) instead of downloading; implies --trend")
     b.add_argument("--min-edb", type=int, default=signals.MIN_EDB_ROWS)
     b.add_argument("--min-msf", type=int, default=signals.MIN_MSF_MODULES)
     b.add_argument("--min-kev", type=int, default=500)
@@ -120,8 +122,24 @@ def main(argv=None) -> int:
             sigs = signals.build_signals(signals.parse_edb(eraw, args.min_edb), signals.parse_msf(mraw, args.min_msf), wanted)
             signals_result = ({"count": len(sigs), "edb_cves": sum(1 for v in sigs.values() if "edb" in v), "msf_cves": sum(1 for v in sigs.values() if "msf" in v), "notices": [signals.EDB_NOTICE, signals.MSF_NOTICE]}, sigs)
             sinfo = {"edb": einfo2, "msf": minfo}
+        trend_result = None
+        if args.trend or args.trend_file:
+            files_by_date = dict(x.split("=", 1) for x in (args.trend_file or []))
+
+            def fetch_day(d):
+                if files_by_date:
+                    if d not in files_by_date:
+                        raise FetchError("no file given for this date")
+                    return pathlib.Path(files_by_date[d]).read_bytes()
+                return fetch_cached(f"epss_{d}.csv.gz", trend.ARCHIVE_URL.format(date=d), args.cache, args.offline)[0]
+
+            snaps, twarn = trend.load_snapshots(emeta["score_date"], fetch_day, args.min_epss)
+            for w in twarn:
+                print("warning:", w, file=sys.stderr)
+            if snaps:
+                trend_result = trend.build_trend(snaps, set(kitems))
         fetch_info = {"kev": kinfo, "epss": einfo, **({"nvd": ninfo} if ninfo else {}), **({"fresh": finfo} if finfo else {}), **({"signals": sinfo} if sinfo else {})}
-        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url, fresh=fresh_result, signals=signals_result)
+        manifest = publish.build(args.out, kmeta, kitems, emeta, escores, fetch_info, force=args.force, nvd=nvd_result, previous_manifest=previous, site_url=site_url, fresh=fresh_result, signals=signals_result, trend=trend_result)
     except (ContractError, FetchError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

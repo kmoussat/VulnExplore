@@ -1,0 +1,14 @@
+:host { display: block; }
+.ve-rm-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 0.25rem; }
+.ve-rm-level { font-size: 1.6rem; color: var(--ve-accent); }
+.compact .ve-rm-level { font-size: 0.9rem; }
+.ve-rm-pts { color: var(--ve-text-muted); }
+.ve-rm-track { position: relative; height: 0.7rem; border-radius: 0.35rem; background: var(--cds-alias-object-border-color); overflow: hidden; }
+.compact .ve-rm-track { height: 0.45rem; }
+.ve-rm-fill { display: block; height: 100%; background: var(--ve-accent-fill); border-radius: 0.35rem; transition: width 0.35s ease; }
+.ve-rm-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cds-alias-object-app-background); }
+.ve-rm-reasons { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.ve-rm-reasons li { margin: 0.2rem 0; }
+.ve-rm-pt { display: inline-block; min-width: 2rem; font-weight: 600; color: var(--ve-accent); }
+.ve-rm-note { margin: 0.6rem 0 0; font-size: 0.7rem; color: var(--ve-text-muted); }
+@media (prefers-reduced-motion: reduce) { .ve-rm-fill { transition: none; } }

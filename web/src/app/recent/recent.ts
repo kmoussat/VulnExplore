@@ -2,6 +2,7 @@ import { Component, OnInit, computed, effect, inject, signal, untracked } from '
 import { tr } from '../i18n/tr';
 import { ClrDatagridModule, ClrDatagridSortOrder } from '@clr/angular';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Icon } from '../icons/icon';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
 import { fmtScore, sevLabel } from '../shared/format';
@@ -17,7 +18,7 @@ import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-recent',
-  imports: [Skeleton, TPipe, ClrDatagridModule, RouterLink, CardList, Drawer, SavedViewsBar],
+  imports: [Skeleton, TPipe, ClrDatagridModule, RouterLink, CardList, Drawer, SavedViewsBar, Icon],
   templateUrl: './recent.html',
   styleUrl: './recent.scss',
 })

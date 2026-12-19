@@ -35,6 +35,9 @@ def main(argv) -> int:
         for f in sorted((root / kind).glob("*.json")) if (root / kind).exists() else []:
             check(f"{kind}/{f.name}", json.loads(f.read_text()), schema_file, problems)
             n += 1
+    if (root / "epss_trend.json").exists():
+        check("epss_trend.json", json.loads((root / "epss_trend.json").read_text()), "epss-trend.schema.json", problems)
+        n += 1
     if (root / "signals.json").exists():
         check("signals.json", json.loads((root / "signals.json").read_text()), "signals.schema.json", problems)
         n += 1

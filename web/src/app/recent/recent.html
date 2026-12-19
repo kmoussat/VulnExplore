@@ -60,7 +60,7 @@
       <app-card-list [items]="cards()" [label]="'Recent CVEs' | t" />
     } @else {
     <clr-datagrid>
-      <clr-dg-placeholder>{{ 'No CVEs match these filters.' | t }}</clr-dg-placeholder>
+      <clr-dg-placeholder><app-icon name="search" /> {{ 'No CVEs match these filters.' | t }} {{ 'Clear a filter or shorten the search to see more.' | t }}</clr-dg-placeholder>
       <clr-dg-column [clrDgSortBy]="'cve'">{{ 'CVE' | t }}</clr-dg-column>
       <clr-dg-column [clrDgSortBy]="'day'" [clrDgSortOrder]="SortDesc"><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Published' | t }}</ng-container></clr-dg-column>
       <clr-dg-column><ng-container *clrDgHideableColumn="{ hidden: false }">{{ 'Description' | t }}</ng-container></clr-dg-column>

@@ -1,0 +1,54 @@
+<section class="ve-so" aria-labelledby="ve-so-h">
+  <h2 id="ve-so-h">{{ 'Overview' | t }}</h2>
+  <div class="ve-so-stats">
+    <div class="ve-so-stat"><app-icon name="shield" /><span class="ve-so-n">{{ o().affected }}</span><span class="ve-so-l">{{ 'affect the version you listed' | t }}</span></div>
+    <div class="ve-so-stat"><app-icon name="info" /><span class="ve-so-n">{{ o().possible }}</span><span class="ve-so-l">{{ 'possibly (no version given)' | t }}</span></div>
+    <div class="ve-so-stat"><app-icon name="ransomware" /><span class="ve-so-n">{{ o().ransomware }}</span><span class="ve-so-l">{{ 'used in ransomware' | t }}</span></div>
+    <div class="ve-so-stat"><app-icon name="exploit" /><span class="ve-so-n">{{ o().exploit }}</span><span class="ve-so-l">{{ 'with public exploit code' | t }}</span></div>
+    <div class="ve-so-stat"><app-icon name="deadline" /><span class="ve-so-n">{{ o().dueSoon }}</span><span class="ve-so-l">{{ 'deadlines within 30 days' | t }}</span></div>
+  </div>
+  <p class="ve-so-cmp">{{ 'Of the matches, {0} were used in ransomware, against {1} of the whole catalog.' | t: [(pct(o().share.mine)), (pct(o().share.catalog))] }}</p>
+
+  <div class="ve-so-cols">
+    <div>
+      <h3>{{ 'Where the exposure is' | t }}</h3>
+      <ul class="ve-so-bars">
+        @for (e of o().exposure; track e.item) {
+          <li><span class="ve-so-bl">{{ e.item }}</span><span class="ve-so-bar" aria-hidden="true"><span [style.width.%]="(e.count / maxExposure()) * 100"></span></span><span class="ve-so-bn">{{ e.count }}</span></li>
+        }
+      </ul>
+    </div>
+    @if (o().years.length > 1) {
+      <div>
+        <h3>{{ 'When the matching CVEs were added to the catalog' | t }}</h3>
+        <div class="ve-yearly" role="img" [attr.aria-label]="'Bar chart of when the matching CVEs were added, per year. The busiest year had {0}.' | t: [(maxYear())]">
+          @for (y of o().years; track y.year) {
+            <div class="ve-year"><span class="ve-year-n">{{ y.count }}</span><span class="ve-year-bar" [style.height.%]="(y.count / maxYear()) * 100"></span><span class="ve-year-l">{{ y.year }}</span></div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <h3>{{ 'What to look at first' | t }}</h3>
+  <p class="ve-so-sub">{{ 'Matches that affect the version you listed come first, then the most urgent. Urgency is a reading aid, not a score.' | t }}</p>
+  <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Matches in the order to look at them' | t">
+    <table class="table table-compact">
+      <thead><tr><th scope="col">#</th><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'Your product' | t }}</th><th scope="col">{{ 'Urgency' | t }}</th><th scope="col">{{ 'Why' | t }}</th></tr></thead>
+      <tbody>
+        @for (p of o().patchFirst; track p.row.cve; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td><a class="ve-cve" [routerLink]="['/cve', p.row.cve]">{{ p.row.cve }}</a></td>
+            <td>{{ p.items.join('; ') }}<br /><span class="ve-so-sub">{{ p.status === 'affected' ? ('Affects your version' | t) : ('Version not given' | t) }}</span></td>
+            <td class="ve-so-urg"><app-risk-meter [risk]="p.risk" [compact]="true" /></td>
+            <td>
+              @for (r of p.risk.reasons.slice(1, 4); track r.key) { <span class="ve-so-chip">+{{ r.points }} {{ r.text | t: r.params }}</span> }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-source-note kind="risk" />
+</section>

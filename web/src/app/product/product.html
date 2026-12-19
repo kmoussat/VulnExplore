@@ -1,0 +1,51 @@
+<nav class="ve-crumbs" [attr.aria-label]="'Breadcrumb' | t">
+  <a routerLink="/exploited">{{ 'Known exploited vulnerabilities' | t }}</a>
+  @if (rows().length) { <span aria-hidden="true"> / </span><a [routerLink]="['/vendor', vendorSlug()]">{{ vendorName() }}</a> }
+  <span aria-hidden="true"> / </span><span>{{ name() || 'Product' }}</span>
+</nav>
+@if (data.state().status === 'ready') {
+  @if (rows().length === 0) {
+    <h1>{{ 'Product not found' | t }}</h1>
+    <p>{{ 'No known exploited vulnerability is listed for this product.' | t }}</p>
+    <p><a routerLink="/vendors">{{ 'Browse vendors' | t }}</a></p>
+  } @else {
+    <h1>{{ name() }}</h1>
+    <section class="ve-stats" [attr.aria-label]="'Summary' | t">
+      <div class="ve-stat"><span class="ve-stat-n">{{ summary().count }}</span><span class="ve-stat-l">{{ 'in the catalog' | t }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ summary().ransomware }}</span><span class="ve-stat-l">{{ 'used in ransomware' | t }}</span></div>
+      <div class="ve-stat"><span class="ve-stat-n">{{ summary().likely }}</span><span class="ve-stat-l">{{ 'EPSS 10% or more' | t }}</span></div>
+    </section>
+    <p><a class="btn btn-sm btn-outline" routerLink="/check" [queryParams]="{ vendor: vendorName(), product: rows()[0].product }"><app-icon name="search" /> {{ 'Check a version of this product' | t }}</a></p>
+
+    @if (ranges().length) {
+      <h2>{{ 'Affected versions listed by NVD' | t }}</h2>
+      <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Affected versions table' | t">
+        <table class="table table-compact">
+          <thead><tr><th scope="col">{{ 'Product' | t }}</th><th scope="col">{{ 'Versions' | t }}</th><th scope="col">{{ 'CVEs' | t }}</th></tr></thead>
+          <tbody>@for (v of ranges().slice(0, 40); track $index) { <tr><td>{{ v.vendor }} {{ v.product }}</td><td>{{ v.versions }}</td><td>{{ v.cves }}</td></tr> }</tbody>
+        </table>
+      </div>
+      <p class="ve-muted">{{ 'The most common ranges first; see each CVE page for the full list.' | t }}</p>
+    }
+
+    <h2>{{ 'Vulnerabilities' | t }}</h2>
+    <div class="ve-scroll" role="region" tabindex="0" [attr.aria-label]="'Vulnerabilities table' | t">
+      <table class="table table-compact">
+        <thead><tr><th scope="col">{{ 'CVE' | t }}</th><th scope="col">{{ 'Vulnerability' | t }}</th><th scope="col">{{ 'Added' | t }}</th><th scope="col">{{ 'CVSS' | t }}</th><th scope="col">{{ 'EPSS' | t }}</th></tr></thead>
+        <tbody>
+          @for (r of rows().slice(0, shown()); track r.cve) {
+            <tr>
+              <td><a class="ve-cve" [routerLink]="['/cve', r.cve]">{{ r.cve }}</a></td>
+              <td>{{ r.name }}</td><td class="ve-nowrap">{{ r.added }}</td>
+              <td>@if (r.cvssBest; as c) { {{ c.score.toFixed(1) }} {{ sevLabel(c.sev) }} } @else { <span class="ve-muted">{{ 'No score' | t }}</span> }</td>
+              <td>{{ fmtScore(r.epss) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (rows().length > shown()) { <p><button type="button" class="btn btn-sm btn-outline" (click)="shown.set(shown() + 30)">{{ 'Show 30 more ({0} left)' | t: [(rows().length - shown())] }}</button></p> }
+  }
+} @else {
+  <app-skeleton />
+}

@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { joinRows, neededYears } from './join';
-import { EpssShard, KevItem, KevRow, Manifest, NvdShard, SignalShard } from './models';
+import { EpssShard, EpssTrend, KevItem, KevRow, Manifest, NvdShard, SignalShard } from './models';
 
 export type LoadState = { status: 'idle' | 'loading' | 'ready' } | { status: 'error'; message: string };
 
@@ -55,7 +55,15 @@ export class DataService {
           console.warn('Exploit signals unavailable:', err);
         }
       }
-      const rows = joinRows(kev.items, epss, nvd, signals);
+      let trend: EpssTrend | null = null;
+      if (manifest.sources.trend) {
+        try {
+          trend = await getJson<EpssTrend>('epss_trend.json');
+        } catch (err) {
+          console.warn('EPSS trend unavailable:', err);
+        }
+      }
+      const rows = joinRows(kev.items, epss, nvd, signals, trend);
       this.manifest.set(manifest);
       this.rows.set(rows);
       this.state.set({ status: 'ready' });

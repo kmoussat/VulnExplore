@@ -3,6 +3,7 @@ import { tr } from '../i18n/tr';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MtBox } from '../translate/mt-box';
+import { WatchButton } from '../watch/watch-button';
 import { CalculatorService } from '../cvss/calculator.service';
 import { DataService } from '../data/data.service';
 import { FreshService } from '../data/fresh.service';
@@ -14,7 +15,7 @@ import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-recent-detail',
-  imports: [Skeleton, TPipe, RouterLink, MtBox],
+  imports: [Skeleton, TPipe, RouterLink, MtBox, WatchButton],
   templateUrl: './recent-detail.html',
   styleUrl: './recent-detail.scss',
 })

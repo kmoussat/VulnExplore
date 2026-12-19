@@ -13,7 +13,7 @@ export interface ImportedItem {
 }
 
 export interface ImportResult {
-  format: 'CycloneDX' | 'SPDX' | 'npm package-lock' | 'requirements.txt';
+  format: 'CycloneDX' | 'SPDX' | 'npm package-lock' | 'requirements.txt' | 'npm ls' | 'apt list' | 'brew list' | 'CPE list';
   items: ImportedItem[];
   /** entries that could not be used (no name, over-long fields, unpinned version ranges are NOT counted here) */
   skipped: number;
@@ -141,6 +141,57 @@ function requirements(text: string): ImportResult {
   return finish('requirements.txt', out, warnings);
 }
 
+const lines = (text: string): string[] => text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+const mostly = (ls: string[], re: RegExp, share = 0.6): boolean => {
+  const sample = ls.slice(0, 60);
+  return sample.length > 0 && sample.filter((l) => re.test(l)).length / sample.length >= share;
+};
+
+/** One CPE 2.3 name per line (as exported by many scanners): vendor, product and version are read from the name. */
+const CPE_LINE = /^cpe:2\.3:[aoh]:/i;
+function cpeList(ls: string[]): ImportResult {
+  const out = ls.map((l) => {
+    const p = parseCpe(l);
+    return p ? make(p.vendor, p.product, p.version === '*' || p.version === '-' ? '' : p.version) : null;
+  });
+  return finish('CPE list', out);
+}
+
+/** `npm ls` / `npm ls --all` output: tree lines ending in name@version. */
+const NPM_LS = /^[\s│|]*[├└+`\\]?[─\-]*[┬─\-]*\s*((?:@[\w.-]+\/)?[\w.-]+)@(\d[^\s]*)/;
+function npmLs(ls: string[]): ImportResult {
+  const out: (ImportedItem | null)[] = [];
+  for (const l of ls) {
+    const m = NPM_LS.exec(l);
+    if (m) out.push(make('', m[1], m[2].replace(/[,;]$/, '')));
+  }
+  return finish('npm ls', out);
+}
+
+/** `apt list --installed` output: `name/suite version arch [installed]`. The "Listing..." header is ignored. */
+const APT = /^([a-z0-9][a-z0-9+.-]*)\/[^\s]+\s+(\S+)\s+\S+/;
+function aptList(ls: string[]): ImportResult {
+  const out: (ImportedItem | null)[] = [];
+  for (const l of ls) {
+    if (/^Listing/i.test(l) || /^WARNING/i.test(l)) continue;
+    const m = APT.exec(l);
+    // Debian versions carry an epoch ("1:") and a packaging suffix ("-3ubuntu1"): keep the upstream part
+    out.push(m ? make('', m[1], m[2].replace(/^\d+:/, '').replace(/[-~].*$/, '').replace(/\+(dfsg|ds|git|really).*$/i, '')) : null);
+  }
+  return finish('apt list', out);
+}
+
+/** `brew list --versions` output: `name 1.2.3` (several versions allowed; the first is used). */
+const BREW = /^([A-Za-z0-9@][A-Za-z0-9@._+-]*)\s+(\d[\w.+_-]*)(?:\s+\d[\w.+_-]*)*$/;
+function brewList(ls: string[]): ImportResult {
+  const out: (ImportedItem | null)[] = [];
+  for (const l of ls) {
+    const m = BREW.exec(l);
+    out.push(m ? make('', m[1], m[2]) : null);
+  }
+  return finish('brew list', out);
+}
+
 export function parseInventory(text: string): ImportResult {
   if (text.length > MAX_FILE_BYTES) throw new ImportError('This file is larger than 20 MB.');
   const trimmed = text.replace(/^\ufeff/, '').trim();
@@ -160,5 +211,10 @@ export function parseInventory(text: string): ImportResult {
     }
     throw new ImportError('Unrecognised JSON. Supported: CycloneDX, SPDX and npm package-lock.json.');
   }
+  const ls = lines(trimmed);
+  if (mostly(ls, CPE_LINE)) return cpeList(ls);
+  if (mostly(ls.filter((l) => /@\d/.test(l) || /^[\w.-]+@/.test(l)), NPM_LS, 0.8) && ls.some((l) => NPM_LS.test(l)) && ls.filter((l) => NPM_LS.test(l)).length >= Math.max(1, ls.length * 0.5)) return npmLs(ls);
+  if (mostly(ls.filter((l) => !/^Listing/i.test(l)), APT)) return aptList(ls);
+  if (!/==/.test(trimmed) && mostly(ls, BREW, 0.8)) return brewList(ls);
   return requirements(trimmed);
 }

@@ -49,3 +49,6 @@ Written by `ml/estimate.py`. NOT official. See docs/ml/INFERENCE_CARD.md.
 
 ## Badges (`/badges/<CVE>.svg`, written by the build step, not by the pipeline)
 A 20-pixel-high SVG badge per known exploited CVE for READMEs and tickets: `VulnExplore | KEV, ransomware, EPSS 97.4%`. Embed with `![KEV](https://<site>/badges/CVE-2021-44228.svg)`. Plain SVG, ASCII text only, about 1 kB each.
+
+## EPSS trend (`epss_trend.json`, added 2026-12-19; only with `--trend`)
+`{ "dates": ["2026-11-19", "2026-12-05", "2026-12-12"], "items": { "CVE-...": [0.91, null, 0.95] } }`. One value per snapshot date (oldest first) for each CVE in the catalog; `null` where that CVE had no score in that snapshot. The web app appends today's score to draw a sparkline. Schema: `schema/v1/epss-trend.schema.json`. Offsets are 30, 14 and 7 days back; an archive that cannot be fetched is skipped with a warning, a malformed one fails the build. The manifest lists the dates under `sources.trend`.

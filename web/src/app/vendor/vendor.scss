@@ -32,3 +32,9 @@
 .ve-year-l { font-size: 0.65rem; color: var(--ve-text-muted); margin-top: 0.2rem; }
 .ve-explain { max-width: 52rem; padding: 0.25rem 1rem; border: 1px solid var(--cds-alias-object-border-color); border-inline-start: 0.35rem solid var(--ve-yellow-500); border-radius: 4px; margin: 1rem 0; }
 @media print { .ve-noprint { display: none !important; } }
+
+.ve-empty { max-width: 40rem; padding: 1rem 1.25rem; border: 1px dashed var(--cds-alias-object-border-color); border-radius: 6px; color: var(--ve-text-muted); }
+.ve-empty p { margin: 0.4rem 0; }
+.ve-chg { color: var(--ve-accent); font-weight: 600; }
+.ve-cl-day h2 { font-family: monospace; font-size: 1rem; margin-bottom: 0.25rem; }
+.ve-cl-day ul { margin-top: 0.25rem; }

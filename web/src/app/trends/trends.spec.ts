@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Trends } from './trends';
 import { DataService } from '../data/data.service';
 import { KevRow } from '../data/models';
@@ -10,6 +11,7 @@ const row = (cve: string, added: string, over: Partial<KevRow> = {}): KevRow => 
 
 describe('Trends page', () => {
   function render(rows: KevRow[]) {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const data = TestBed.inject(DataService);
     data.rows.set(rows);
     data.state.set({ status: 'ready' });
@@ -26,7 +28,7 @@ describe('Trends page', () => {
     expect(t).toContain('Acme');
     expect(t).toContain('Known: 1 (33.3%)');
     const charts = Array.from(el.querySelectorAll('[role="img"]'));
-    expect(charts.length).toBe(2);
+    expect(charts.length).toBe(3);
     for (const c of charts) expect(c.getAttribute('aria-label')?.length).toBeGreaterThan(30);
     expect(el.querySelector('details table')).toBeTruthy(); // the monthly data is also available as a table
   });

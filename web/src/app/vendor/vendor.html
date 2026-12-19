@@ -29,7 +29,7 @@
       <h2>{{ 'Products' | t }}</h2>
       <ul class="ve-products">
         @for (p of summary().products.slice(0, 12); track p.name) {
-          <li><a routerLink="/exploited" [queryParams]="{ vendor: name(), q: p.name }">{{ p.name }}</a> <span class="ve-muted">{{ p.count }}</span></li>
+          <li><a [routerLink]="['/product', id(), productSlug(p.name)]">{{ p.name }}</a> <span class="ve-muted">{{ p.count }}</span></li>
         }
       </ul>
       @if (summary().products.length > 12) { <p class="ve-muted">{{ 'and {0} more products.' | t: [(summary().products.length - 12)] }}</p> }
